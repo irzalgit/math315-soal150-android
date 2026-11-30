@@ -6,10 +6,12 @@
   1. Salin satu blok soal di bawah, tempel di akhir daftar "soal" (sebelum tanda ]).
   2. Beri nomor "no" berikutnya (urut, tidak boleh sama dengan yang lama).
      Nomor inilah yang dipakai untuk menandai soal BARU bagi siswa.
-  3. Ganti "versi" dan "diperbarui" di bawah. Versi harus BERBEDA dari sebelumnya
-     (misal 2026-12-05-1). Tanpa mengganti versi, tombol "Cek pembaruan" tidak
-     mendeteksi apa pun.
-  4. Unggah ulang file ini ke hosting. File smpdiknas.html TIDAK perlu diubah.
+  3. Ganti "versi" dan "diperbarui" di bawah. Versi harus LEBIH BESAR dari sebelumnya,
+     dengan format TAHUN-BULAN-TANGGAL-nomor (misal 2026-12-05-1, lalu 2026-12-05-2).
+     Versi yang sama atau lebih kecil tidak dianggap pembaruan.
+  4. Kirim ke Firebase dengan: bash kirim_soal.sh  (siswa yang online langsung
+     mendapat soal baru). Boleh juga menaruh file ini di hosting sebagai cadangan
+     untuk siswa yang offline. File smpdiknas.html TIDAK perlu diubah.
 
   ISI TIAP SOAL
    tipe   : "PG" (pilihan ganda), "MCMA" (pilih semua yang benar), "KAT" (benar/salah)

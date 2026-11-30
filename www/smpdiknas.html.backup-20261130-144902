@@ -162,29 +162,76 @@ function hitungBaru(){
   if(seen===null){seen=all;simpanSeen(all);baruIds=new Set();}   // kunjungan pertama: semua dianggap sudah dilihat
   else baruIds=new Set(all.filter(n=>!seen.includes(n)));
 }
-function muatData(ok,gagal){
+/* ===== Sumber soal: Firebase (online) -> cache perangkat -> berkas soal_smp.js ===== */
+const FIREBASE_URL='https://math314-app-default-rtdb.firebaseio.com';   // kosongkan ('') untuk mematikan Firebase
+const FB_PATH='soal_smp';
+const KEY_CACHE='smpdiknas_soal_cache';
+let statusKoneksi='memeriksa';
+function bacaCache(){try{const v=JSON.parse(localStorage.getItem(KEY_CACHE));return v&&v.soal&&v.soal.length?v:null}catch(e){return null}}
+function simpanCache(d){try{localStorage.setItem(KEY_CACHE,JSON.stringify(d))}catch(e){}}
+const arr=x=>Array.isArray(x)?x:(x&&typeof x==='object'?Object.keys(x).sort((a,b)=>a-b).map(k=>x[k]):[]);
+function norm(d){   // Firebase mengubah array menjadi objek bila perlu; kembalikan ke bentuk array
+  if(!d||!d.soal)return null;
+  const soal=arr(d.soal).filter(Boolean).map(q=>({...q,opsi:arr(q.opsi),langkah:arr(q.langkah),kunci:q.tipe==='PG'?q.kunci:arr(q.kunci)})).sort((a,b)=>a.no-b.no);
+  return {...d,soal};
+}
+const verBaru=(a,b)=>String(a).localeCompare(String(b),'en',{numeric:true})>0;   // 2026-11-29-10 dianggap lebih baru dari 2026-11-29-2
+const lebihBaru=(a,b)=>!b||verBaru(a.versi,b.versi);   // versi berformat TAHUN-BULAN-TANGGAL-nomor
+function fbFetch(path,ms){
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);
+  return fetch(FIREBASE_URL+'/'+path+'.json',{cache:'no-store',signal:c.signal})
+    .then(r=>{clearTimeout(t);if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
+    .catch(e=>{clearTimeout(t);throw e;});
+}
+function muatBerkas(ok,gagal){
   const sc=document.createElement('script');
-  sc.src='soal_smp.js?t='+Date.now();   // t= supaya selalu mengambil data terbaru, bukan salinan lama
+  sc.src='soal_smp.js?t='+Date.now();   // t= supaya tidak memakai salinan lama
   sc.onload=()=>{sc.remove();window.SOAL_SMP&&window.SOAL_SMP.soal?ok(window.SOAL_SMP):gagal()};
   sc.onerror=()=>{sc.remove();gagal()};
   document.head.appendChild(sc);
 }
-function cekPembaruan(){
+async function ambilLokal(){   // yang paling baru antara cache perangkat dan berkas soal_smp.js
+  const kand=[];
+  const c=bacaCache();if(c){c._sumber='cache';kand.push(c);}
+  const b=await new Promise(r=>muatBerkas(d=>r(d),()=>r(null)));
+  if(b){b._sumber='berkas';kand.push(b);}
+  return kand.reduce((a,x)=>lebihBaru(x,a)?x:a,null);
+}
+async function ambilOnline(versiSekarang){
+  if(!FIREBASE_URL)return{status:'nonaktif'};
+  try{
+    const vOn=await fbFetch(FB_PATH+'/versi',6000);              // cek versi dulu (data kecil)
+    if(vOn&&verBaru(vOn,versiSekarang||'')){
+      const full=norm(await fbFetch(FB_PATH,15000));             // unduh penuh hanya bila ada versi lebih baru
+      if(full&&full.soal.length){full._sumber='firebase';simpanCache(full);return{status:'online',data:full};}
+    }
+    return{status:'online'};
+  }catch(e){return{status:navigator.onLine?'gagal':'offline'};}
+}
+function terapkan(d){if(d&&(!DATA||String(d.versi)!==String(DATA.versi))){DATA=d;bangun();hitungBaru();}}
+function ketSumber(){
+  const t={online:'terhubung ke server',offline:'offline, memakai soal tersimpan di perangkat',gagal:'server tidak terjangkau, memakai soal tersimpan',memeriksa:'memeriksa server...'}[statusKoneksi];
+  return t?' &middot; '+t:'';
+}
+async function cekPembaruan(){
   const lama=DATA?DATA.versi:null,jmlLama=Q.length;
   pesanCek='Memeriksa pembaruan...';renderInfo();
-  muatData(d=>{
-    if(d.versi!==lama){
-      DATA=d;bangun();hitungBaru();
-      const tambah=Q.length-jmlLama;
-      pesanCek='Pembaruan ditemukan: versi '+d.versi+(tambah>0?', '+tambah+' soal ditambahkan.':'.');
-    }else pesanCek='Belum ada pembaruan. Soal Anda sudah yang terbaru.';
-    render();
-  },()=>{pesanCek='Tidak bisa memeriksa pembaruan. Periksa koneksi internet lalu coba lagi.';renderInfo();});
+  const lokal=await ambilLokal();
+  if(lokal&&(!DATA||lebihBaru(lokal,DATA)))terapkan(lokal);
+  const on=await ambilOnline(DATA?DATA.versi:'');
+  statusKoneksi=on.status;if(on.data)terapkan(on.data);
+  if(DATA&&DATA.versi!==lama){
+    const tambah=Q.length-jmlLama;
+    pesanCek='Pembaruan ditemukan: versi '+DATA.versi+(tambah>0?', '+tambah+' soal ditambahkan.':'.');
+  }else if(on.status==='offline'||on.status==='gagal'){
+    pesanCek='Tidak bisa terhubung ke server, jadi pembaruan belum bisa diperiksa. Soal yang dipakai: versi '+(DATA?DATA.versi:'-')+'.';
+  }else pesanCek='Belum ada pembaruan. Soal Anda sudah yang terbaru.';
+  render();
 }
 function tandaiDilihat(){seen=Q.map(q=>q.no);simpanSeen(seen);baruIds=new Set();if(state.sub==='Baru')state.sub='Semua';pesanCek='';render();}
 function renderInfo(){
   const el=document.getElementById('info');if(!el||!DATA)return;
-  const meta='Versi '+DATA.versi+' &middot; diperbarui '+DATA.diperbarui+' &middot; '+Q.length+' soal';
+  const meta='Versi '+DATA.versi+' &middot; diperbarui '+DATA.diperbarui+' &middot; '+Q.length+' soal'+ketSumber();
   let h='';
   if(baruIds.size){
     h='<div class="info baru"><b>Ada '+baruIds.size+' soal baru</b> sejak kunjungan terakhir Anda.<div class="act"><button class="main" data-act="lihatbaru">Lihat soal baru</button> <button class="ghost" data-act="dilihat">Tandai sudah dilihat</button> <button class="ghost" data-act="cek">Cek pembaruan</button></div><div class="meta">'+meta+'</div>'+(pesanCek?'<div class="meta">'+pesanCek+'</div>':'')+'</div>';
@@ -441,9 +488,19 @@ document.getElementById('dlg').addEventListener('click',e=>{if(e.target.id==='dl
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){tutupDlg();tutupHasil();}});
 
 seen=bacaSeen();
-muatData(d=>{DATA=d;bangun();hitungBaru();render();},()=>{
-  document.getElementById('list').innerHTML='<div class="info"><b>File soal_smp.js tidak ditemukan.</b> Letakkan soal_smp.js di folder yang sama dengan smpdiknas.html, lalu muat ulang halaman.</div>';
-});
+(async()=>{
+  const pertama=(seen===null);   // kunjungan pertama: soal dari server tidak ditandai BARU
+  const lokal=await ambilLokal();
+  if(lokal){terapkan(lokal);render();}
+  const on=await ambilOnline(lokal?lokal.versi:'');
+  statusKoneksi=on.status;
+  if(on.data)terapkan(on.data);
+  if(pertama&&DATA){seen=Q.map(q=>q.no);simpanSeen(seen);baruIds=new Set();}
+  if(!DATA){
+    document.getElementById('list').innerHTML='<div class="info"><b>Soal belum bisa dimuat.</b> Tidak ada koneksi ke server dan file soal_smp.js tidak ditemukan. Letakkan soal_smp.js di folder yang sama dengan smpdiknas.html, atau sambungkan ke internet, lalu muat ulang halaman.</div>';
+  }else render();
+})();
+window.addEventListener('online',()=>{if(DATA)cekPembaruan();});
 </script>
 </body>
 </html>
