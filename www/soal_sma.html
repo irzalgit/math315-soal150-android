@@ -1,0 +1,1312 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{color-scheme:light}body{margin:0}[hidden]{display:none!important}</style>
+<title>Rumus TKA Matematika</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/* Layout: satu kolom referensi; tiap rumus satu baris dengan nomor berwarna di kiri dan garis penutup di bawahnya. */
+:root {
+  --bg: #f4f7fb;
+  --surface: #ffffff;
+  --fg: #14202e;
+  --muted: #566679;
+  --rule: #d3dce7;
+  --accent: #1f4e8c;
+  --chip: #e6edf6;
+  --n1: #c62828; --n2: #cc5f00; --n3: #2e7d32; --n4: #1565c0; --n5: #7b3fb5; --n6: #c2185b; --n7: #00796b;
+  --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1620; --surface: #152030; --fg: #e5ecf4; --muted: #9bb0c5; --rule: #29394d; --accent: #8ab4f8; --chip: #1d2b3e;
+    --n1: #ff7b72; --n2: #ffa657; --n3: #56d364; --n4: #79b8ff; --n5: #d2a8ff; --n6: #ff8ac2; --n7: #4fd1c5;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1620; --surface: #152030; --fg: #e5ecf4; --muted: #9bb0c5; --rule: #29394d; --accent: #8ab4f8; --chip: #1d2b3e;
+  --n1: #ff7b72; --n2: #ffa657; --n3: #56d364; --n4: #79b8ff; --n5: #d2a8ff; --n6: #ff8ac2; --n7: #4fd1c5;
+  color-scheme: dark;
+}
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.55;
+  padding-block: 28px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 860px; margin-inline: auto; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin: 0 0 8px; }
+h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(28px, 6vw, 42px); line-height: 1.1; margin: 0 0 12px; text-wrap: balance; }
+.lead { color: var(--muted); max-width: 62ch; margin: 0 0 18px; }
+.stats { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; font-family: var(--font-mono); font-size: 13px; color: var(--muted); margin: 0 0 20px; }
+.stats b { color: var(--fg); font-weight: 600; }
+nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; }
+nav a { font-size: 14px; font-weight: 500; color: var(--fg); text-decoration: none; background: var(--chip); border-radius: 999px; padding: 6px 14px; }
+nav a:hover, nav a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sec { margin-top: 44px; scroll-margin-top: 16px; }
+h2 { font-family: var(--font-display); font-weight: 700; font-size: clamp(22px, 4.5vw, 30px); margin: 0 0 4px; padding-bottom: 10px; border-bottom: 3px solid var(--accent); text-wrap: balance; }
+.range { font-family: var(--font-mono); font-size: 12px; color: var(--muted); margin: 8px 0 0; }
+.grp { margin-top: 26px; scroll-margin-top: 16px; }
+h3 { font-family: var(--font-display); font-weight: 600; font-size: 19px; margin: 0 0 10px; text-wrap: balance; }
+h4 { font-family: var(--font-body); font-weight: 600; font-size: 15px; color: var(--muted); margin: 0 0 8px; }
+.pre, .notes { color: var(--muted); font-size: 14.5px; margin: 0 0 10px; }
+.notes { margin: 10px 0 0; padding-left: 1.1em; }
+.notes li { margin-bottom: 4px; }
+.list { background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+.row { display: grid; grid-template-columns: 3.6rem minmax(0, 1fr); border-bottom: 1px solid var(--rule); }
+.row:last-child { border-bottom: 0; }
+.no { font-family: var(--font-mono); font-weight: 600; font-size: 14px; color: var(--c); display: flex; align-items: center; justify-content: center; padding: 12px 4px; border-right: 1px solid var(--rule); box-shadow: inset 0 -3px 0 var(--c); }
+.fx { min-width: 0; padding: 10px 14px; overflow-x: auto; font-size: 17px; display: flex; flex-direction: column; justify-content: center; }
+.lbl { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--c); margin-bottom: 2px; }
+.m { font-family: var(--font-mono); font-size: 13px; white-space: nowrap; }
+.m mjx-container { margin: 0 !important; }
+.inote { padding: 9px 14px; font-size: 14px; color: var(--muted); background: var(--chip); border-bottom: 1px solid var(--rule); }
+.tbl-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; margin-bottom: 12px; }
+table { border-collapse: collapse; width: 100%; min-width: 420px; font-size: 15px; }
+th, td { padding: 9px 12px; text-align: center; border-bottom: 1px solid var(--rule); }
+th { font-family: var(--font-mono); font-weight: 600; background: var(--chip); }
+tr:last-child td { border-bottom: 0; }
+td:first-child, th:first-child { text-align: left; font-family: var(--font-mono); font-weight: 600; }
+footer { margin-top: 48px; color: var(--muted); font-size: 13px; padding-bottom: 80px; }
+.vbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 14px; background: var(--surface); border-top: 1px solid var(--rule); font-size: 14px; padding-top: 10px; padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.vbar label { display: flex; align-items: center; gap: 6px; color: var(--muted); }
+.vbar select, .vbar button, .vbar a.btn-home { font: inherit; color: var(--fg); background: var(--chip); border: 1px solid var(--rule); border-radius: 6px; padding: 7px 12px; text-decoration: none; }
+.vbar button.go { background: var(--accent); color: var(--bg); border-color: var(--accent); font-weight: 600; }
+.vbar a.btn-home { background: var(--chip); color: var(--fg); font-weight: 500; }
+.vbar a.btn-home:hover, .vbar a.btn-home:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.vbar select:focus-visible, .vbar button:focus-visible, .vbar input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+body.rec .vbar { display: none; }
+/* Saat scroll otomatis: kunci jawaban tampil, langkah pembahasan disembunyikan */
+/* Mode gelap khusus saat scroll otomatis (nyaman di mata, kontras tinggi) */
+body.rec.dark {
+  --bg: #0a0f16; --surface: #121a26; --fg: #f1f5fa; --muted: #aebfd1; --rule: #2b3b50; --accent: #8ab4f8; --chip: #1b2839;
+  --n1: #ff7b72; --n2: #ffa657; --n3: #56d364; --n4: #79b8ff; --n5: #d2a8ff; --n6: #ff8ac2; --n7: #4fd1c5;
+  color-scheme: dark;
+}
+.keyline { display: none; }
+body.rec .jawab { display: none !important; }
+body.rec.showkey .keyline { display: block; margin: 10px 0 8px; padding: 9px 12px; background: var(--surface); border: 2px solid var(--c); color: var(--c); font-weight: 700; font-size: 1.08em; border-radius: 6px; }
+body.rec.showkey .opts li[data-ok="1"], body.rec.showkey .stms li[data-ok="1"] { outline: 2px solid var(--n3); font-weight: 600; }
+body.rec.showkey .stms li[data-ok="0"] { outline: 2px solid var(--n1); }
+.badge { position: fixed; top: calc(12px + env(safe-area-inset-top, 0px)); right: max(12px, env(safe-area-inset-right, 0px)); z-index: 20; font-family: var(--font-mono); font-weight: 600; font-size: 16px; color: var(--fg); background: var(--surface); border: 1px solid var(--rule); border-radius: 999px; padding: 6px 14px; }
+.count { position: fixed; inset: 0; z-index: 30; display: none; align-items: center; justify-content: center; font-family: var(--font-display); font-weight: 700; font-size: min(40vw, 220px); color: var(--accent); background: var(--bg); }
+.count.on { display: flex; }
+.ghead { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 10px; }
+.ghead h3, .ghead h4 { margin: 0; }
+.tag { font-family: var(--font-mono); font-size: 12px; font-weight: 600; letter-spacing: .04em; border: 1.5px solid currentColor; border-radius: 999px; padding: 1px 9px; white-space: nowrap; }
+.t-wajib { color: var(--n4); } .t-lanjut { color: var(--n5); } .t-dukung { color: var(--muted); }
+.knote { font-size: 13.5px; color: var(--muted); margin: -4px 0 10px; max-width: 70ch; }
+.kisi { margin: 22px 0 0; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 16px; }
+.kisi h2 { font-size: 20px; border: 0; padding: 0; margin: 0 0 10px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+.chips button { font: inherit; font-size: 14px; font-weight: 500; color: var(--fg); background: var(--chip); border: 1.5px solid transparent; border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+.chips button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.chips button.alt { margin-left: auto; }
+.legend { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 6px; font-size: 14.5px; color: var(--muted); }
+.legend li { display: flex; gap: 10px; align-items: baseline; }
+.legend .tag { flex: none; }
+.src { font-size: 13.5px; color: var(--muted); margin: 0; max-width: 78ch; }
+.src a { color: var(--accent); }
+.soal { grid-column: 1 / -1; border-top: 1px dashed var(--rule); }
+.soal > summary, .jawab > summary { cursor: pointer; list-style: none; }
+.soal > summary::-webkit-details-marker, .jawab > summary::-webkit-details-marker { display: none; }
+.soal > summary { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 9px 14px; font-size: 14px; font-weight: 600; color: var(--c); }
+.soal > summary::before { content: "▸"; display: inline-block; transition: transform .15s; }
+.soal[open] > summary::before { transform: rotate(90deg); }
+.pillm { font-family: var(--font-mono); font-size: 12px; font-weight: 500; color: var(--muted); background: var(--chip); border-radius: 999px; padding: 2px 9px; }
+.soal > summary:focus-visible, .jawab > summary:focus-visible, .chips button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sbody { padding: 2px 14px 16px; font-size: 16.5px; min-width: 0; overflow-x: auto; }
+.sq { margin: 0 0 10px; max-width: 70ch; }
+.opts { margin: 6px 0 12px; padding-left: 1.7em; list-style: upper-alpha; }
+.opts li, .stms li { padding: 3px 8px; margin-bottom: 3px; border-radius: 4px; }
+.stms { list-style: none; counter-reset: s; margin: 6px 0 12px; padding: 0; }
+.stms li { counter-increment: s; position: relative; padding-left: 2.6em; }
+.stms li::before { content: "(" counter(s) ")"; position: absolute; left: 6px; font-family: var(--font-mono); font-size: 14px; }
+.opts li.ok, .stms li.ok { outline: 2px solid var(--n3); font-weight: 600; }
+.stms li.bad { outline: 2px solid var(--n1); }
+.jawab > summary { display: inline-block; font-size: 14px; font-weight: 600; color: var(--accent); background: var(--chip); border-radius: 6px; padding: 6px 12px; }
+.ans { margin: 10px 0 8px; padding: 9px 12px; background: var(--chip); border-radius: 6px; }
+.jawab h5 { font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 12px 0 6px; }
+.steps { margin: 0; padding-left: 1.4em; }
+.steps li { margin-bottom: 5px; }
+.sbody .tbl-wrap { margin: 4px 0 12px; }
+/* Warna contoh soal dan jawaban: mengikuti warna nomor rumus (--c) seperti di video */
+.soal { border-top: 2px solid var(--c); background: color-mix(in srgb, var(--c) 5%, var(--surface)); }
+.sbody { margin: 0 14px 14px; padding: 12px 14px 16px; border-left: 6px solid var(--c); border-radius: 8px; background: var(--surface); }
+.sq { font-weight: 600; }
+.jawab > summary { background: var(--c); color: var(--bg); }
+.jawab[open] { margin-top: 10px; padding: 10px 12px 12px; border: 2px solid var(--c); border-radius: 10px; background: color-mix(in srgb, var(--c) 10%, var(--surface)); }
+.jawab[open] > summary { margin-bottom: 4px; }
+.ans { background: var(--surface); border: 2px solid var(--c); color: var(--c); font-weight: 700; font-size: 1.08em; }
+.jawab h5 { color: var(--c); }
+.steps li::marker { color: var(--c); font-weight: 700; }
+@media (max-width: 480px) { .row { grid-template-columns: 3rem minmax(0, 1fr); } .fx { padding: 10px; } .chips button.alt { margin-left: 0; } .sbody { font-size: 15px; padding: 2px 10px 14px; } }
+
+/* Premium Status Card & Pembahasan Protection */
+.prem-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  background: var(--surface);
+  border: 1.5px solid var(--rule);
+  border-radius: 10px;
+  padding: 12px 18px;
+  margin: 16px 0 20px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+}
+.prem-card.is-premium {
+  border-color: #10b981;
+  background: color-mix(in srgb, #10b981 8%, var(--surface));
+}
+.prem-card.not-premium {
+  border-color: #f59e0b;
+  background: color-mix(in srgb, #f59e0b 6%, var(--surface));
+}
+.prem-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14.5px;
+  min-width: 0;
+}
+.prem-info-text {
+  min-width: 0;
+  line-height: 1.4;
+}
+.prem-badge {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 999px;
+  letter-spacing: .04em;
+  white-space: nowrap;
+}
+.prem-badge.prem { background: #10b981; color: #fff; }
+.prem-badge.free { background: #f59e0b; color: #1e293b; }
+.prem-badge.load { background: var(--chip); color: var(--muted); }
+.prem-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.prem-btn {
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  padding: 7px 14px;
+  border-radius: 6px;
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  color: var(--fg);
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all .15s ease;
+}
+.prem-btn:hover {
+  transform: translateY(-1px);
+}
+.prem-btn-primary {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+.prem-btn-gold {
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  color: #fff;
+  border-color: #d97706;
+}
+.prem-btn-gold:hover {
+  background: linear-gradient(135deg, #fbbf24, #f59e0b);
+}
+.prem-btn-secondary {
+  background: var(--chip);
+  color: var(--fg);
+}
+.prem-btn-danger {
+  background: transparent;
+  color: #ef4444;
+  border-color: rgba(239, 68, 68, 0.4);
+}
+.prem-btn-danger:hover {
+  background: rgba(239, 68, 68, 0.1);
+}
+
+/* Locked Jawab Details */
+.jawab.locked {
+  margin-top: 10px;
+}
+.jawab.locked > summary {
+  background: var(--chip) !important;
+  color: var(--muted) !important;
+  border: 1.5px dashed var(--rule);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.jawab.locked > summary:hover {
+  border-color: #f59e0b;
+  color: var(--fg) !important;
+}
+.jawab.locked > :not(summary) {
+  display: none !important;
+}
+.lock-tag {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  background: #f59e0b;
+  color: #111;
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-weight: 700;
+  margin-left: 4px;
+}
+
+/* Modal Popup */
+.prem-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.65);
+  backdrop-filter: blur(4px);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  animation: premFadeIn .2s ease;
+}
+@keyframes premFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.prem-modal {
+  background: var(--surface);
+  border: 2px solid var(--accent);
+  border-radius: 12px;
+  max-width: 480px;
+  width: 100%;
+  padding: 24px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+  position: relative;
+  animation: premScaleUp .2s ease;
+}
+@keyframes premScaleUp {
+  from { transform: scale(0.95); }
+  to { transform: scale(1); }
+}
+.prem-modal h3 {
+  margin: 0 0 12px;
+  font-family: var(--font-display);
+  font-size: 20px;
+  color: var(--fg);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.prem-modal p {
+  color: var(--muted);
+  font-size: 14.5px;
+  margin: 0 0 14px;
+  line-height: 1.5;
+}
+.prem-modal-perks {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 20px;
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+}
+.prem-modal-perks li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.prem-modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+}
+.prem-modal-close {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  background: none;
+  border: none;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  color: var(--muted);
+  padding: 4px;
+}
+.prem-modal-close:hover {
+  color: var(--fg);
+}
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+window.MathJax = { 
+  tex: { inlineMath: [['\\(', '\\)']] }, 
+  svg: { fontCache: 'global' }, 
+  options: { enableMenu: false }, 
+  startup: { 
+    typeset: false,
+    ready: () => {
+      MathJax.startup.defaultReady();
+      MathJax.startup.promise.then(() => {
+        if (window.runAfterMathJax) window.runAfterMathJax();
+      });
+    }
+  } 
+};
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.js"></script>
+
+
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="eyebrow">TKA Matematika 2026 · Kelas 12</p>
+    <h1>Rumus TKA Matematika</h1>
+    <p class="lead">Rumus lima elemen untuk siswa kelas 12. Tiap rumus punya nomor berwarna, garis penutup, dan satu contoh soal lengkap dengan jawaban dan pembahasan.</p>
+    <p class="stats"><span><b id="total">0</b> rumus</span><span><b id="nsec">0</b> elemen</span><span><b id="nsoal">0</b> contoh soal</span><span><img src="https://hits.sh/www.math315.id/soal175.html.svg?label=Pengunjung&color=1f4e8c&labelColor=566679" alt="Jumlah Pengunjung" style="height: 20px; vertical-align: middle; border-radius: 4px;" loading="lazy"></span></p>
+    <div id="premiumStatusBar" class="prem-card not-premium">
+      <div class="prem-info">
+        <span id="premBadge" class="prem-badge load">Memeriksa...</span>
+        <div class="prem-info-text" id="premText">Memeriksa status langganan akun Anda...</div>
+      </div>
+      <div class="prem-actions" id="premActions"></div>
+    </div>
+    <nav id="nav" aria-label="Loncat ke elemen"></nav>
+    <section class="kisi" aria-labelledby="kisi-h">
+      <h2 id="kisi-h">Cocokkan dengan kisi-kisi TKA 2026</h2>
+      <div class="chips" id="filter" role="group" aria-label="Saring menurut kisi-kisi">
+        <button type="button" data-f="semua" aria-pressed="true">Semua (<span class="cnt">0</span>)</button>
+        <button type="button" data-f="wajib" aria-pressed="false">Wajib (<span class="cnt">0</span>)</button>
+        <button type="button" data-f="lanjut" aria-pressed="false">Lanjut (<span class="cnt">0</span>)</button>
+        <button type="button" data-f="dukung" aria-pressed="false">Pendukung (<span class="cnt">0</span>)</button>
+        <button type="button" class="alt" id="openall">Tutup semua contoh soal</button>
+      </div>
+      <ul class="legend">
+        <li><span class="tag t-wajib">Wajib</span><span>Materinya disebut di kisi-kisi Matematika (Wajib) SMA/MA.</span></li>
+        <li><span class="tag t-lanjut">Lanjut</span><span>Materinya disebut di kisi-kisi Matematika Tingkat Lanjut.</span></li>
+        <li><span class="tag t-dukung">Pendukung</span><span>Tidak disebut eksplisit di kisi-kisi yang saya temukan. Berguna sebagai dasar atau pengayaan.</span></li>
+      </ul>
+    
+    </section>
+  </header>
+  <main id="content"></main>
+  <footer>Nomor bergilir dalam tujuh warna. Kunci jawaban 175 contoh soal sudah dicocokkan ulang dengan perhitungan terpisah. Rumus digambar dengan MathJax.</footer>
+</div>
+
+<div class="vbar" id="vbar" role="group" aria-label="Mode video">
+  <label for="dur">Durasi
+    <select id="dur">
+      <option value="300">5 menit</option>
+      <option value="600">10 menit</option>
+      <option value="900" selected>15 menit</option>
+      <option value="1200">20 menit</option>
+      <option value="1800">30 menit</option>
+    </select>
+  </label>
+  <label for="showno"><input type="checkbox" id="showno" checked> Penunjuk nomor</label>
+  <label for="showdark"><input type="checkbox" id="showdark" checked> Layar gelap</label>
+  <label for="showsoal"><input type="checkbox" id="showsoal" checked> Soal</label>
+  <label for="showans" id="lblShowAns" style="cursor: pointer;"><input type="checkbox" id="showans" checked> Kunci jawaban <span id="vbarPremBadge" class="lock-tag" hidden>Premium</span></label>
+  <button type="button" class="go" id="go">Mulai scroll otomatis</button>
+  <a href="https://www.math315.id" class="btn-home">Kembali ke Beranda</a>
+</div>
+<div class="badge" id="badge" hidden></div>
+<div class="count" id="count" aria-live="polite"></div>
+
+<script>
+const R = String.raw;
+let currentUser = null;
+let isPremium = false;
+let premiumUntil = null;
+let authLoaded = false;
+const JAWAB_REGISTRY = [];
+
+const DATA = [
+  { id: 'aljabar', title: 'Aljabar', groups: [
+    { h: 'Eksponen dan logaritma', items: [
+      R`a^m\cdot a^n=a^{m+n}`,
+      R`\frac{a^m}{a^n}=a^{m-n}`,
+      R`(a^m)^n=a^{mn}`,
+      R`a^{-n}=\frac{1}{a^n}`,
+      R`a^{m/n}=\sqrt[n]{a^m}`,
+      R`{}^a\log(bc)={}^a\log b+{}^a\log c`,
+      R`{}^a\log\frac{b}{c}={}^a\log b-{}^a\log c`,
+      R`{}^a\log b^n=n\,{}^a\log b`,
+      R`{}^a\log b=\frac{{}^c\log b}{{}^c\log a}`,
+      R`{}^a\log b\cdot{}^b\log c={}^a\log c`,
+      R`a^{{}^a\log b}=b`
+    ], notes: ['ᵃlog b dibaca logaritma b dengan basis a.'] },
+    { h: 'Persamaan dan fungsi kuadrat', pre: 'Untuk ax² + bx + c = 0 dengan diskriminan D = b² − 4ac:', items: [
+      [R`x_{1,2}=\frac{-b\pm\sqrt{D}}{2a}`, 'Rumus ABC'],
+      R`x_1+x_2=-\frac{b}{a}`,
+      R`x_1x_2=\frac{c}{a}`,
+      R`x_1^2+x_2^2=(x_1+x_2)^2-2x_1x_2`,
+      R`\text{Titik puncak}=\left(-\frac{b}{2a},\,-\frac{D}{4a}\right)`,
+      R`x^2-(\alpha+\beta)x+\alpha\beta=0\ \text{(persamaan kuadrat baru, akar }\alpha,\beta)`
+    ], notes: ['D > 0: dua akar real berbeda. D = 0: akar kembar. D < 0: tidak punya akar real.', 'Grafik selalu di atas sumbu-x (definit positif) jika a > 0 dan D < 0.'] },
+    { h: 'Pertidaksamaan', items: [
+      R`|x|<a\Leftrightarrow -a<x<a`,
+      R`|x|>a\Leftrightarrow x<-a\ \text{atau}\ x>a`
+    ], notes: ['Bentuk pecahan: cari pembuat nol pembilang dan penyebut, lalu uji tanda tiap interval (penyebut ≠ 0).'] },
+    { h: 'Fungsi', items: [
+      R`(f\circ g)(x)=f(g(x))`,
+      R`f(x)=\frac{ax+b}{cx+d}\;\Rightarrow\; f^{-1}(x)=\frac{-dx+b}{cx-a}`
+    ], notes: ['Invers: f(x) = y ⟹ f⁻¹(y) = x. Fungsi logaritma ᵃlog x adalah invers dari aˣ.'] },
+    { h: 'Barisan dan deret', items: [
+      R`U_n=a+(n-1)b`,
+      R`S_n=\frac{n}{2}\bigl(2a+(n-1)b\bigr)=\frac{n}{2}(a+U_n)`,
+      R`U_n=a\,r^{n-1}`,
+      R`S_n=\frac{a(r^n-1)}{r-1}\ (r>1)`,
+      R`S_n=\frac{a(1-r^n)}{1-r}\ (r<1)`,
+      R`S_\infty=\frac{a}{1-r}\ (|r|<1)`,
+      R`U_t=\frac{a+U_n}{2}\ (\text{suku tengah aritmetika})`
+    ] },
+    { h: 'Sistem persamaan linear dua variabel', pre: 'Selesaikan dengan eliminasi, substitusi, atau aturan Cramer:', items: [
+      R`x=\frac{D_x}{D},\qquad y=\frac{D_y}{D}`
+    ] },
+    { h: 'Matriks', pre: 'For A = [[a, b], [c, d]]:', items: [
+      R`\det A=ad-bc`,
+      R`A^{-1}=\frac{1}{\det A}\begin{pmatrix} d & -b\\ -c & a\end{pmatrix}`,
+      R`(AB)^{-1}=B^{-1}A^{-1}`,
+      R`(AB)^T=B^TA^T`,
+      R`AX=B\Rightarrow X=A^{-1}B`,
+      R`XA=B\Rightarrow X=BA^{-1}`
+    ] },
+    { h: 'Polinomial', items: [
+      R`\text{Teorema sisa: }f(x)\text{ dibagi }(x-k)\text{ bersisa }f(k)`,
+      R`\text{Teorema faktor: }f(k)=0\Leftrightarrow(x-k)\text{ adalah faktor}`,
+      { n: 'Untuk x³ + ax² + bx + c = 0:' },
+      R`x_1+x_2+x_3=-a`,
+      R`x_1x_2+x_1x_3+x_2x_3=b`,
+      R`x_1x_2x_3=-c`
+    ] }
+  ] },
+
+  { id: 'bilangan', title: 'Bilangan', groups: [
+    { h: 'Bentuk akar', items: [
+      R`\sqrt{a}\cdot\sqrt{b}=\sqrt{ab}`,
+      R`\frac{a}{\sqrt{b}}=\frac{a\sqrt{b}}{b}`,
+      R`\frac{1}{\sqrt{a}+\sqrt{b}}=\frac{\sqrt{a}-\sqrt{b}}{a-b}`,
+      R`\sqrt{(a+b)\pm2\sqrt{ab}}=\sqrt{a}\pm\sqrt{b}`
+    ] },
+    { h: 'FPB, KPK, dan bunga', items: [
+      R`\text{FPB}\times\text{KPK}=a\times b`,
+      R`M=P(1+r\,t)\ \text{(bunga tunggal)}`,
+      R`M=P(1+r)^t\ \text{(bunga majemuk)}`
+    ] },
+    { h: 'Bilangan kompleks', items: [
+      R`i^2=-1`,
+      R`|a+bi|=\sqrt{a^2+b^2}`
+    ] }
+  ] },
+
+  { id: 'geometri', title: 'Geometri dan Pengukuran', groups: [
+    { h: 'Bangun datar', items: [
+      R`L_{\triangle}=\tfrac12 a t=\tfrac12 ab\sin C`,
+      R`L_{\triangle}=\sqrt{s(s-a)(s-b)(s-c)},\ s=\tfrac{a+b+c}{2}`,
+      R`L_{\text{trapesium}}=\tfrac12(a+b)\,t`,
+      R`L_{\text{layang-layang / belah ketupat}}=\tfrac12 d_1 d_2`,
+      R`L_{\text{lingkaran}}=\pi r^2`,
+      R`K_{\text{lingkaran}}=2\pi r`,
+      R`\text{Panjang busur}=\frac{\theta}{360^\circ}\cdot2\pi r`,
+      R`L_{\text{juring}}=\frac{\theta}{360^\circ}\cdot\pi r^2`
+    ] },
+    { h: 'Bangun ruang', pre: 'V = volume, L = luas permukaan.', items: [
+      R`V_{\text{kubus}}=s^3`,
+      R`L_{\text{kubus}}=6s^2`,
+      R`V_{\text{balok}}=p\,l\,t`,
+      R`L_{\text{balok}}=2(pl+pt+lt)`,
+      R`V_{\text{prisma}}=L_{\text{alas}}\times t`,
+      R`L_{\text{prisma}}=K_{\text{alas}}\times t+2L_{\text{alas}}`,
+      R`V_{\text{limas}}=\tfrac13 L_{\text{alas}}\,t`,
+      R`L_{\text{limas}}=L_{\text{alas}}+\text{jumlah luas sisi tegak}`,
+      R`V_{\text{tabung}}=\pi r^2t`,
+      R`L_{\text{tabung}}=2\pi r(r+t)`,
+      R`V_{\text{kerucut}}=\tfrac13\pi r^2t`,
+      R`L_{\text{kerucut}}=\pi r(r+s),\ s=\sqrt{r^2+t^2}`,
+      R`V_{\text{bola}}=\tfrac43\pi r^3`,
+      R`L_{\text{bola}}=4\pi r^2`
+    ] },
+    { h: 'Trigonometri', id: 'trigonometri', head: true },
+    { h: 'Nilai sudut istimewa', lvl: 4, html: '<div class="tbl-wrap"><table><thead><tr><th>Sudut</th><th>0°</th><th>30°</th><th>45°</th><th>60°</th><th>90°</th></tr></thead><tbody><tr><td>sin</td><td>0</td><td>½</td><td>½√2</td><td>½√3</td><td>1</td></tr><tr><td>cos</td><td>1</td><td>½√3</td><td>½√2</td><td>½</td><td>0</td></tr><tr><td>tan</td><td>0</td><td>⅓√3</td><td>1</td><td>√3</td><td>tak terdefinisi</td></tr></tbody></table></div>' },
+    { h: 'Perbandingan dasar dan identitas', lvl: 4, items: [
+      R`\sin\theta=\frac{\text{depan}}{\text{miring}}`,
+      R`\cos\theta=\frac{\text{samping}}{\text{miring}}`,
+      R`\tan\theta=\frac{\text{depan}}{\text{samping}}=\frac{\sin\theta}{\cos\theta}`,
+      R`\sin^2x+\cos^2x=1`,
+      R`1+\tan^2x=\sec^2x`,
+      R`1+\cot^2x=\csc^2x`
+    ] },
+    { h: 'Sudut berelasi', lvl: 4, items: [
+      R`\sin(90^\circ-x)=\cos x`,
+      R`\cos(90^\circ-x)=\sin x`,
+      R`\sin(180^\circ-x)=\sin x`,
+      R`\cos(180^\circ-x)=-\cos x`,
+      R`\sin(-x)=-\sin x`,
+      R`\cos(-x)=\cos x`
+    ], notes: ['Tanda per kuadran: sin positif di kuadran I dan II, cos positif di I dan IV, tan positif di I dan III.'] },
+    { h: 'Jumlah, selisih, dan sudut ganda', lvl: 4, items: [
+      R`\sin(A\pm B)=\sin A\cos B\pm\cos A\sin B`,
+      R`\cos(A\pm B)=\cos A\cos B\mp\sin A\sin B`,
+      R`\tan(A\pm B)=\frac{\tan A\pm\tan B}{1\mp\tan A\tan B}`,
+      R`\sin2A=2\sin A\cos A`,
+      R`\cos2A=\cos^2A-\sin^2A=2\cos^2A-1=1-2\sin^2A`,
+      R`\tan2A=\frac{2\tan A}{1-\tan^2A}`
+    ] },
+    { h: 'Perkalian dan penjumlahan', lvl: 4, items: [
+      R`2\sin A\cos B=\sin(A+B)+\sin(A-B)`,
+      R`2\cos A\sin B=\sin(A+B)-\sin(A-B)`,
+      R`2\cos A\cos B=\cos(A+B)+\cos(A-B)`,
+      R`-2\sin A\sin B=\cos(A+B)-\cos(A-B)`,
+      R`\sin A+\sin B=2\sin\frac{A+B}{2}\cos\frac{A-B}{2}`,
+      R`\cos A+\cos B=2\cos\frac{A+B}{2}\cos\frac{A-B}{2}`
+    ] },
+    { h: 'Aturan pada segitiga sembarang', lvl: 4, items: [
+      [R`\frac{a}{\sin A}=\frac{b}{\sin B}=\frac{c}{\sin C}=2R`, 'Aturan sinus'],
+      [R`a^2=b^2+c^2-2bc\cos A`, 'Aturan kosinus'],
+      [R`L=\tfrac12 bc\sin A`, 'Luas segitiga']
+    ] },
+    { h: 'Bentuk a cos x + b sin x dan persamaan trigonometri', lvl: 4, items: [
+      R`a\cos x+b\sin x=k\cos(x-\alpha),\quad k=\sqrt{a^2+b^2},\ \tan\alpha=\frac{b}{a}`,
+      R`\sin x=\sin\alpha\Rightarrow x=\alpha+n\cdot360^\circ\ \text{atau}\ x=(180^\circ-\alpha)+n\cdot360^\circ`,
+      R`\cos x=\cos\alpha\Rightarrow x=\pm\alpha+n\cdot360^\circ`,
+      R`\tan x=\tan\alpha\Rightarrow x=\alpha+n\cdot180^\circ`
+    ], notes: ['Nilai maksimum dan minimum a cos x + b sin x adalah +k dan −k, dengan k = √(a² + b²).', 'Konversi: 180° = π radian.'] },
+    { h: 'Geometri analitik', items: [
+      R`d=\sqrt{(x_2-x_1)^2+(y_2-y_1)^2}`,
+      R`m=\frac{y_2-y_1}{x_2-x_1}`,
+      R`y-y_1=m(x-x_1)`,
+      R`\text{sejajar: }m_1=m_2`,
+      R`\text{tegak lurus: }m_1m_2=-1`,
+      R`d_{\text{titik-garis}}=\frac{|ax_1+by_1+c|}{\sqrt{a^2+b^2}}`,
+      R`(x-a)^2+(y-b)^2=r^2`,
+      R`x^2+y^2+Ax+By+C=0:\ \text{pusat }\left(-\tfrac A2,-\tfrac B2\right),\ r=\sqrt{\tfrac{A^2}{4}+\tfrac{B^2}{4}-C}`,
+      R`(x_1-a)(x-a)+(y_1-b)(y-b)=r^2\ \text{(garis singgung di }(x_1,y_1))`
+    ] },
+    { h: 'Transformasi geometri', items: [
+      R`(x,y)\to(x+a,\,y+b)\ \text{(translasi }(a,b))`,
+      R`(x,y)\to(x,-y)\ \text{(refleksi sumbu-}x)`,
+      R`(x,y)\to(-x,y)\ \text{(refleksi sumbu-}y)`,
+      R`(x,y)\to(y,x)\ \text{(refleksi garis }y=x)`,
+      R`(x,y)\to(-x,-y)\ \text{(refleksi terhadap titik asal)}`,
+      R`(x,y)\to(x\cos\theta-y\sin\theta,\ x\sin\theta+y\cos\theta)\ \text{(rotasi }\theta\text{ terhadap }O)`,
+      R`(x,y)\to(kx,ky)\ \text{(dilatasi faktor }k\text{ terhadap }O)`
+    ] },
+    { h: 'Vektor', items: [
+      R`|\vec a|=\sqrt{x^2+y^2+z^2}`,
+      R`\vec a\cdot\vec b=|\vec a||\vec b|\cos\theta=x_1x_2+y_1y_2+z_1z_2`,
+      R`\text{proyeksi skalar }\vec a\text{ pada }\vec b=\frac{\vec a\cdot\vec b}{|\vec b|}`,
+      R`\text{proyeksi vektor}=\frac{\vec a\cdot\vec b}{|\vec b|^2}\,\vec b`,
+      R`AP:PB=m:n\Rightarrow \vec p=\frac{n\vec a+m\vec b}{m+n}`,
+      R`\vec a\perp\vec b\Leftrightarrow\vec a\cdot\vec b=0`
+    ] }
+  ] },
+
+  { id: 'data-peluang', title: 'Data dan Peluang', groups: [
+    { h: 'Statistika', pre: 'Tb = tepi bawah kelas, p = panjang kelas, F = frekuensi kumulatif sebelum kelas, f = frekuensi kelas.', items: [
+      R`\bar x=\frac{\sum fx}{\sum f}`,
+      R`\text{Median}=T_b+\frac{\frac n2-F}{f}\,p`,
+      R`\text{Modus}=T_b+\frac{d_1}{d_1+d_2}\,p`,
+      R`Q_i=T_b+\frac{\frac{i\,n}{4}-F}{f}\,p`,
+      R`\text{Jangkauan}=x_{\max}-x_{\min}`,
+      R`\text{IQR}=Q_3-Q_1`,
+      R`s^2=\frac{\sum(x-\bar x)^2}{n}`,
+      R`s=\sqrt{s^2}`
+    ] },
+    { h: 'Kaidah pencacahan', items: [
+      R`n!=n(n-1)\cdots1`,
+      R`{}_nP_r=\frac{n!}{(n-r)!}`,
+      R`{}_nC_r=\frac{n!}{r!\,(n-r)!}`,
+      R`\text{Unsur sama: }\frac{n!}{k_1!\,k_2!\cdots}`,
+      R`\text{Permutasi siklis: }(n-1)!`
+    ] },
+    { h: 'Peluang', items: [
+      R`P(A)=\frac{n(A)}{n(S)}`,
+      R`P(A')=1-P(A)`,
+      R`P(A\cup B)=P(A)+P(B)-P(A\cap B)`,
+      R`P(A\mid B)=\frac{P(A\cap B)}{P(B)}`,
+      R`\text{saling bebas: }P(A\cap B)=P(A)P(B)`,
+      R`F_h=n\cdot P(A)`
+    ] },
+    { h: 'Distribusi binomial dan normal', items: [
+      R`P(X=k)={}_nC_k\,p^k q^{\,n-k},\quad q=1-p`,
+      R`\mu=np`,
+      R`\sigma^2=npq`,
+      R`z=\frac{x-\mu}{\sigma}`
+    ], notes: ['Pada distribusi normal, sekitar 68% data berada dalam μ ± σ, 95% dalam μ ± 2σ, dan 99,7% dalam μ ± 3σ.'] }
+  ] },
+
+  { id: 'kalkulus', title: 'Kalkulus', groups: [
+    { h: 'Limit', items: [
+      R`\lim_{x\to0}\frac{\sin x}{x}=1`,
+      R`\lim_{x\to0}\frac{\tan x}{x}=1`,
+      R`\lim_{x\to\infty}\left(1+\frac1x\right)^x=e`,
+      R`\lim_{x\to a}\frac{x^n-a^n}{x-a}=n\,a^{n-1}`,
+      R`\lim_{x\to\infty}\frac{ax^n+\cdots}{bx^m+\cdots}=\begin{cases}\dfrac ab & n=m\\ 0 & n<m\\ \infty & n>m\end{cases}`
+    ], notes: ['Bentuk 0/0: faktorkan, kalikan sekawan, atau gunakan L\'Hôpital (turunkan pembilang dan penyebut).'] },
+    { h: 'Turunan', items: [
+      R`(x^n)'=nx^{n-1}`,
+      R`(e^x)'=e^x`,
+      R`(a^x)'=a^x\ln a`,
+      R`(\ln x)'=\frac1x`,
+      R`(\sin x)'=\cos x`,
+      R`(\cos x)'=-\sin x`,
+      R`(\tan x)'=\sec^2x`,
+      R`(uv)'=u'v+uv'`,
+      R`\left(\frac uv\right)'=\frac{u'v-uv'}{v^2}`,
+      R`\bigl[f(g(x))\bigr]'=f'(g(x))\cdot g'(x)`,
+      R`y-f(a)=f'(a)(x-a)\ \text{(garis singgung di }x=a)`
+    ], notes: ['f′(x) > 0: fungsi naik. f′(x) < 0: fungsi turun. f′(x) = 0: titik stasioner.', 'f″(x) > 0: cekung ke atas (minimum). f″(x) < 0: cekung ke bawah (maksimum).'] },
+    { h: 'Integral', items: [
+      R`\int x^n\,dx=\frac{x^{n+1}}{n+1}+C\ (n\neq-1)`,
+      R`\int\frac1x\,dx=\ln|x|+C`,
+      R`\int e^x\,dx=e^x+C`,
+      R`\int\sin x\,dx=-\cos x+C`,
+      R`\int\cos x\,dx=\sin x+C`,
+      R`\int\sec^2x\,dx=\tan x+C`,
+      R`\int_a^b f(x)\,dx=F(b)-F(a)`,
+      R`\int f(g(x))\,g'(x)\,dx=\int f(u)\,du\ \text{(substitusi)}`,
+      R`\int u\,dv=uv-\int v\,du\ \text{(parsial)}`
+    ] },
+    { h: 'Luas dan volume benda putar', items: [
+      R`L=\int_a^b\bigl(f(x)-g(x)\bigr)\,dx`,
+      R`V_x=\pi\int_a^b\bigl[f(x)\bigr]^2dx`,
+      R`V_x=\pi\int_a^b\bigl(f(x)^2-g(x)^2\bigr)dx`
+    ] }
+  ] }
+];
+
+const SOAL_LIST = [{"n":1,"f":"isian","lv":1,"q":"Nilai dari \\(3^{2}\\cdot 3^{4}\\) adalah ….","a":"\\(729\\)","s":["Basis sama, eksponen dijumlahkan: \\(3^{2}\\cdot3^{4}=3^{2+4}=3^{6}\\).","\\(3^{6}=729\\)."]},{"n":2,"f":"isian","lv":1,"q":"Bentuk paling sederhana dari \\(\\dfrac{x^{9}y^{4}}{x^{5}y}\\) adalah ….","a":"\\(x^{4}y^{3}\\)","s":["\\(\\dfrac{x^{9}}{x^{5}}=x^{9-5}=x^{4}\\) dan \\(\\dfrac{y^{4}}{y}=y^{4-1}=y^{3}\\).","Hasilnya \\(x^{4}y^{3}\\)."]},{"n":3,"f":"isian","lv":1,"q":"Nilai dari \\((2^{3})^{2}\\cdot 2^{-4}\\) adalah ….","a":"\\(4\\)","s":["\\((2^{3})^{2}=2^{6}\\).","\\(2^{6}\\cdot2^{-4}=2^{2}=4\\)."]},{"n":4,"f":"isian","lv":1,"q":"Nilai dari \\(2^{-3}+4^{-1}\\) adalah ….","a":"\\(\\dfrac{3}{8}\\)","s":["\\(2^{-3}=\\dfrac{1}{8}\\) dan \\(4^{-1}=\\dfrac{1}{4}=\\dfrac{2}{8}\\).","Jumlahnya \\(\\dfrac{1}{8}+\\dfrac{2}{8}=\\dfrac{3}{8}\\)."]},{"n":5,"f":"isian","lv":2,"q":"Nilai dari \\(8^{2/3}\\cdot 16^{-1/4}\\) adalah ….","a":"\\(2\\)","s":["\\(8^{2/3}=(\\sqrt[3]{8})^{2}=2^{2}=4\\).","\\(16^{-1/4}=\\dfrac{1}{\\sqrt[4]{16}}=\\dfrac{1}{2}\\).","Hasil kali \\(4\\cdot\\dfrac12=2\\)."]},{"n":6,"f":"isian","lv":1,"q":"Nilai dari \\({}^{3}\\log 6+{}^{3}\\log 4{,}5\\) adalah ….","a":"\\(3\\)","s":["Jumlah logaritma menjadi logaritma hasil kali: \\({}^{3}\\log(6\\cdot4{,}5)={}^{3}\\log 27\\).","Karena \\(27=3^{3}\\), hasilnya \\(3\\)."]},{"n":7,"f":"isian","lv":1,"q":"Nilai dari \\({}^{5}\\log 250-{}^{5}\\log 2\\) adalah ….","a":"\\(3\\)","s":["Selisih logaritma menjadi logaritma hasil bagi: \\({}^{5}\\log\\dfrac{250}{2}={}^{5}\\log125\\).","Karena \\(125=5^{3}\\), hasilnya \\(3\\)."]},{"n":8,"f":"isian","lv":1,"q":"Diketahui \\(\\log 2=0{,}301\\). Nilai \\(\\log 16\\) adalah ….","a":"\\(1{,}204\\)","s":["\\(\\log16=\\log2^{4}=4\\log2\\).","\\(4\\times0{,}301=1{,}204\\)."]},{"n":9,"f":"pg","lv":2,"q":"Jika \\({}^{2}\\log 3=p\\), maka \\({}^{9}\\log 8\\) dinyatakan dalam \\(p\\) adalah ….","opts":["\\(\\dfrac{2p}{3}\\)","\\(\\dfrac{3}{2p}\\)","\\(\\dfrac{3p}{2}\\)","\\(\\dfrac{2}{3p}\\)"],"key":"B","s":["Ubah ke basis 2: \\({}^{9}\\log8=\\dfrac{{}^{2}\\log8}{{}^{2}\\log9}\\).","\\({}^{2}\\log8=3\\) dan \\({}^{2}\\log9=2\\,{}^{2}\\log3=2p\\).","Jadi hasilnya \\(\\dfrac{3}{2p}\\) (pilihan B)."]},{"n":10,"f":"isian","lv":2,"q":"Nilai dari \\({}^{2}\\log 3\\cdot{}^{3}\\log 5\\cdot{}^{5}\\log 16\\) adalah ….","a":"\\(4\\)","s":["Pakai \\({}^{a}\\log b\\cdot{}^{b}\\log c={}^{a}\\log c\\) berantai: hasilnya \\({}^{2}\\log16\\).","Karena \\(16=2^{4}\\), hasilnya \\(4\\)."]},{"n":11,"f":"isian","lv":1,"q":"Nilai dari \\(4^{\\,{}^{4}\\log 6}-3^{\\,{}^{3}\\log 2}\\) adalah ….","a":"\\(4\\)","s":["\\(a^{\\,{}^{a}\\log b}=b\\), sehingga \\(4^{\\,{}^{4}\\log6}=6\\) dan \\(3^{\\,{}^{3}\\log2}=2\\).","\\(6-2=4\\)."]},{"n":12,"f":"isian","lv":2,"q":"Akar-akar persamaan \\(2x^{2}-5x-3=0\\) adalah \\(x_1\\) dan \\(x_2\\) dengan \\(x_1>x_2\\). Nilai \\(x_1\\) adalah ….","a":"\\(3\\)","s":["\\(D=(-5)^{2}-4(2)(-3)=25+24=49\\).","\\(x=\\dfrac{5\\pm7}{4}\\), sehingga \\(x_1=3\\) dan \\(x_2=-\\dfrac12\\)."]},{"n":13,"f":"isian","lv":1,"q":"Jika \\(x_1\\) dan \\(x_2\\) akar-akar persamaan \\(3x^{2}+9x-4=0\\), nilai \\(x_1+x_2\\) adalah ….","a":"\\(-3\\)","s":["\\(x_1+x_2=-\\dfrac{b}{a}=-\\dfrac{9}{3}=-3\\)."]},{"n":14,"f":"isian","lv":2,"q":"Salah satu akar persamaan \\(x^{2}-8x+c=0\\) adalah tiga kali akar yang lain. Nilai \\(c\\) adalah ….","a":"\\(12\\)","s":["Misalkan akarnya \\(p\\) dan \\(3p\\). Jumlah akar: \\(p+3p=8\\), sehingga \\(p=2\\).","Akarnya \\(2\\) dan \\(6\\). Hasil kali \\(c=2\\cdot6=12\\)."]},{"n":15,"f":"isian","lv":2,"q":"Akar-akar persamaan \\(x^{2}-5x+2=0\\) adalah \\(x_1\\) dan \\(x_2\\). Nilai \\(x_1^{2}+x_2^{2}\\) adalah ….","a":"\\(21\\)","s":["\\(x_1+x_2=5\\) dan \\(x_1x_2=2\\).","\\(x_1^{2}+x_2^{2}=(x_1+x_2)^{2}-2x_1x_2=25-4=21\\)."]},{"n":16,"f":"isian","lv":2,"q":"Tinggi sebuah bola yang ditendang dinyatakan oleh \\(h(t)=-5t^{2}+20t\\) (dalam meter) dengan \\(t\\) dalam detik. Tinggi maksimum bola adalah … meter.","a":"\\(20\\) meter","s":["Titik puncak di \\(t=-\\dfrac{b}{2a}=-\\dfrac{20}{2(-5)}=2\\) detik.","\\(h(2)=-5(4)+20(2)=-20+40=20\\) meter."]},{"n":17,"f":"pg","lv":3,"q":"Akar-akar persamaan \\(x^{2}-3x+1=0\\) adalah \\(\\alpha\\) dan \\(\\beta\\). Persamaan kuadrat baru yang akar-akarnya \\(\\alpha+1\\) dan \\(\\beta+1\\) adalah ….","opts":["\\(x^{2}-5x+5=0\\)","\\(x^{2}+5x+5=0\\)","\\(x^{2}-5x+3=0\\)","\\(x^{2}-3x+5=0\\)"],"key":"A","s":["\\(\\alpha+\\beta=3\\) dan \\(\\alpha\\beta=1\\).","Jumlah akar baru: \\((\\alpha+1)+(\\beta+1)=3+2=5\\).","Hasil kali akar baru: \\(\\alpha\\beta+(\\alpha+\\beta)+1=1+3+1=5\\).","Persamaannya \\(x^{2}-5x+5=0\\) (pilihan A)."]},{"n":18,"f":"isian","lv":2,"q":"Banyak bilangan bulat \\(x\\) yang memenuhi \\(|2x-3|<5\\) adalah ….","a":"\\(4\\)","s":["\\(-5<2x-3<5\\) sehingga \\(-2<2x<8\\), yaitu \\(-1<x<4\\).","Bilangan bulatnya \\(0,1,2,3\\): ada 4."]},{"n":19,"f":"bs","lv":2,"q":"Perhatikan pertidaksamaan \\(|x+1|>4\\). Tentukan benar atau salah tiap pernyataan berikut.","stm":[["\\(x=4\\) memenuhi pertidaksamaan.",true],["\\(x=-5\\) memenuhi pertidaksamaan.",false],["Himpunan penyelesaiannya adalah \\(x<-5\\) atau \\(x>3\\).",true]],"s":["\\(|x+1|>4\\) berarti \\(x+1<-4\\) atau \\(x+1>4\\), yaitu \\(x<-5\\) atau \\(x>3\\) (pernyataan 3 benar).","\\(x=4\\): \\(|5|=5>4\\), benar. \\(x=-5\\): \\(|-4|=4\\), tidak lebih dari 4, jadi salah."]},{"n":20,"f":"isian","lv":1,"q":"Diketahui \\(f(x)=3x-2\\) dan \\(g(x)=x^{2}+1\\). Nilai \\((f\\circ g)(2)\\) adalah ….","a":"\\(13\\)","s":["\\(g(2)=2^{2}+1=5\\).","\\((f\\circ g)(2)=f(5)=3(5)-2=13\\)."]},{"n":21,"f":"isian","lv":3,"q":"Diketahui \\(f(x)=\\dfrac{2x+1}{x-3}\\), \\(x\\neq3\\). Nilai \\(f^{-1}(5)\\) adalah ….","a":"\\(\\dfrac{16}{3}\\)","s":["Rumus invers: \\(f^{-1}(x)=\\dfrac{-dx+b}{cx-a}=\\dfrac{3x+1}{x-2}\\).","\\(f^{-1}(5)=\\dfrac{3(5)+1}{5-2}=\\dfrac{16}{3}\\).","Cek: \\(f\\!\\left(\\dfrac{16}{3}\\right)=\\dfrac{35/3}{7/3}=5\\)."]},{"n":22,"f":"isian","lv":2,"q":"Pada barisan aritmetika diketahui \\(U_3=7\\) dan \\(U_8=22\\). Suku ke-20 adalah ….","a":"\\(58\\)","s":["\\(U_8-U_3=5b=15\\), sehingga \\(b=3\\).","\\(a=U_3-2b=7-6=1\\).","\\(U_{20}=1+19(3)=58\\)."]},{"n":23,"f":"isian","lv":2,"q":"Jumlah 20 suku pertama deret aritmetika \\(5+8+11+\\cdots\\) adalah ….","a":"\\(670\\)","s":["\\(a=5\\) dan \\(b=3\\).","\\(S_{20}=\\dfrac{20}{2}\\bigl(2\\cdot5+19\\cdot3\\bigr)=10\\cdot67=670\\)."]},{"n":24,"f":"isian","lv":1,"q":"Pada barisan geometri \\(3,6,12,\\ldots\\), suku ke-8 adalah ….","a":"\\(384\\)","s":["\\(a=3\\) dan \\(r=2\\).","\\(U_8=3\\cdot2^{7}=3\\cdot128=384\\)."]},{"n":25,"f":"isian","lv":2,"q":"Jumlah 6 suku pertama deret geometri \\(2+6+18+\\cdots\\) adalah ….","a":"\\(728\\)","s":["\\(a=2\\) dan \\(r=3>1\\).","\\(S_6=\\dfrac{2(3^{6}-1)}{3-1}=3^{6}-1=728\\)."]},{"n":26,"f":"isian","lv":2,"q":"Jumlah 6 suku pertama deret geometri \\(64+32+16+\\cdots\\) adalah ….","a":"\\(126\\)","s":["\\(a=64\\) dan \\(r=\\tfrac12<1\\).","\\(S_6=\\dfrac{64\\left(1-\\frac{1}{64}\\right)}{1-\\frac12}=\\dfrac{63}{\\frac12}=126\\)."]},{"n":27,"f":"isian","lv":3,"q":"Sebuah bola dijatuhkan dari ketinggian 10 m. Setiap kali memantul, bola mencapai \\(\\tfrac34\\) dari tinggi pantulan sebelumnya. Panjang seluruh lintasan bola sampai berhenti adalah … m.","a":"\\(70\\) m","s":["Turun pertama 10 m. Tinggi pantulan: \\(7{,}5;\\ 5{,}625;\\ \\ldots\\), deret geometri tak hingga dengan \\(a=7{,}5\\) dan \\(r=\\tfrac34\\).","Jumlah tinggi pantulan: \\(S_\\infty=\\dfrac{7{,}5}{1-\\frac34}=30\\).","Tiap pantulan dilalui naik lalu turun, jadi \\(2\\times30=60\\). Total lintasan \\(10+60=70\\) m."]},{"n":28,"f":"isian","lv":1,"q":"Sebuah barisan aritmetika memiliki 11 suku. Suku pertamanya 4 dan suku terakhirnya 44. Suku tengahnya adalah ….","a":"\\(24\\)","s":["\\(U_t=\\dfrac{a+U_n}{2}=\\dfrac{4+44}{2}=24\\)."]},{"n":29,"f":"isian","lv":2,"q":"Diketahui sistem persamaan \\(2x+y=7\\) dan \\(x+3y=11\\). Nilai \\(x+2y\\) adalah ….","a":"\\(8\\)","s":["\\(D=\\begin{vmatrix}2&1\\\\1&3\\end{vmatrix}=5\\), \\(D_x=\\begin{vmatrix}7&1\\\\11&3\\end{vmatrix}=10\\), \\(D_y=\\begin{vmatrix}2&7\\\\1&11\\end{vmatrix}=15\\).","\\(x=\\dfrac{10}{5}=2\\) dan \\(y=\\dfrac{15}{5}=3\\).","\\(x+2y=2+6=8\\)."]},{"n":30,"f":"isian","lv":2,"q":"Matriks \\(A=\\begin{pmatrix}x&3\\\\4&x+1\\end{pmatrix}\\) tidak mempunyai invers. Nilai \\(x\\) positif yang memenuhi adalah ….","a":"\\(3\\)","s":["Tidak punya invers berarti \\(\\det A=0\\): \\(x(x+1)-12=0\\).","\\(x^{2}+x-12=0\\) sehingga \\((x+4)(x-3)=0\\).","\\(x=-4\\) atau \\(x=3\\). Nilai positif: \\(3\\)."]},{"n":31,"f":"isian","lv":1,"q":"Diketahui \\(A=\\begin{pmatrix}3&1\\\\5&2\\end{pmatrix}\\). Elemen baris kedua kolom pertama dari \\(A^{-1}\\) adalah ….","a":"\\(-5\\)","s":["\\(\\det A=3\\cdot2-1\\cdot5=1\\).","\\(A^{-1}=\\dfrac11\\begin{pmatrix}2&-1\\\\-5&3\\end{pmatrix}\\), elemen baris 2 kolom 1 adalah \\(-5\\)."]},{"n":32,"f":"isian","lv":2,"q":"Diketahui \\(A^{-1}=\\begin{pmatrix}1&2\\\\0&1\\end{pmatrix}\\) dan \\(B^{-1}=\\begin{pmatrix}1&0\\\\3&1\\end{pmatrix}\\). Matriks \\((AB)^{-1}\\) adalah ….","a":"\\(\\begin{pmatrix}1&2\\\\3&7\\end{pmatrix}\\)","s":["\\((AB)^{-1}=B^{-1}A^{-1}\\).","\\(\\begin{pmatrix}1&0\\\\3&1\\end{pmatrix}\\begin{pmatrix}1&2\\\\0&1\\end{pmatrix}=\\begin{pmatrix}1&2\\\\3&7\\end{pmatrix}\\)."]},{"n":33,"f":"isian","lv":2,"q":"Diketahui \\(A=\\begin{pmatrix}1&2\\\\3&4\\end{pmatrix}\\) dan \\(B=\\begin{pmatrix}0&1\\\\1&0\\end{pmatrix}\\). Elemen baris pertama kolom kedua dari \\((AB)^{T}\\) adalah ….","a":"\\(4\\)","s":["\\(AB=\\begin{pmatrix}2&1\\\\4&3\\end{pmatrix}\\).","\\((AB)^{T}=\\begin{pmatrix}2&4\\\\1&3\\end{pmatrix}\\), elemen baris 1 kolom 2 adalah \\(4\\)."]},{"n":34,"f":"isian","lv":2,"q":"Matriks \\(X\\) memenuhi \\(\\begin{pmatrix}2&1\\\\1&1\\end{pmatrix}X=\\begin{pmatrix}5\\\\3\\end{pmatrix}\\). Matriks \\(X\\) adalah ….","a":"\\(\\begin{pmatrix}2\\\\1\\end{pmatrix}\\)","s":["\\(\\det=2-1=1\\), sehingga \\(A^{-1}=\\begin{pmatrix}1&-1\\\\-1&2\\end{pmatrix}\\).","\\(X=A^{-1}B=\\begin{pmatrix}5-3\\\\-5+6\\end{pmatrix}=\\begin{pmatrix}2\\\\1\\end{pmatrix}\\)."]},{"n":35,"f":"isian","lv":2,"q":"Matriks \\(X\\) memenuhi \\(X\\begin{pmatrix}1&2\\\\0&1\\end{pmatrix}=\\begin{pmatrix}3&4\\\\1&2\\end{pmatrix}\\). Elemen baris pertama kolom kedua dari \\(X\\) adalah ….","a":"\\(-2\\)","s":["\\(XA=B\\) sehingga \\(X=BA^{-1}\\), dengan \\(A^{-1}=\\begin{pmatrix}1&-2\\\\0&1\\end{pmatrix}\\).","\\(X=\\begin{pmatrix}3&4\\\\1&2\\end{pmatrix}\\begin{pmatrix}1&-2\\\\0&1\\end{pmatrix}=\\begin{pmatrix}3&-2\\\\1&0\\end{pmatrix}\\).","Elemen baris 1 kolom 2 adalah \\(-2\\)."]},{"n":36,"f":"isian","lv":1,"q":"Sisa pembagian \\(f(x)=x^{3}-2x^{2}+3x-5\\) oleh \\((x-2)\\) adalah ….","a":"\\(1\\)","s":["Sisa \\(=f(2)=8-8+6-5=1\\)."]},{"n":37,"f":"isian","lv":2,"q":"Jika \\((x+2)\\) adalah faktor dari \\(f(x)=x^{3}+px^{2}-x-6\\), nilai \\(p\\) adalah ….","a":"\\(3\\)","s":["\\((x+2)\\) faktor berarti \\(f(-2)=0\\): \\(-8+4p+2-6=0\\).","\\(4p-12=0\\) sehingga \\(p=3\\)."]},{"n":38,"f":"isian","lv":1,"q":"Jumlah akar-akar persamaan \\(x^{3}-5x^{2}+2x+8=0\\) adalah ….","a":"\\(5\\)","s":["Untuk \\(x^{3}+ax^{2}+bx+c=0\\), \\(x_1+x_2+x_3=-a\\). Di sini \\(a=-5\\).","Jumlahnya \\(5\\)."]},{"n":39,"f":"isian","lv":3,"q":"Akar-akar persamaan \\(x^{3}-4x^{2}+x+6=0\\) adalah \\(x_1,x_2,x_3\\). Nilai \\(x_1^{2}+x_2^{2}+x_3^{2}\\) adalah ….","a":"\\(14\\)","s":["\\(x_1+x_2+x_3=4\\) dan \\(x_1x_2+x_1x_3+x_2x_3=1\\).","\\(x_1^{2}+x_2^{2}+x_3^{2}=(x_1+x_2+x_3)^{2}-2(x_1x_2+x_1x_3+x_2x_3)=16-2=14\\)."]},{"n":40,"f":"isian","lv":1,"q":"Hasil kali akar-akar persamaan \\(x^{3}+3x^{2}-4x-12=0\\) adalah ….","a":"\\(12\\)","s":["\\(x_1x_2x_3=-c=-(-12)=12\\)."]},{"n":41,"f":"isian","lv":1,"q":"Nilai dari \\(\\sqrt{12}\\cdot\\sqrt{27}\\) adalah ….","a":"\\(18\\)","s":["\\(\\sqrt{12}\\cdot\\sqrt{27}=\\sqrt{12\\cdot27}=\\sqrt{324}\\).","\\(\\sqrt{324}=18\\)."]},{"n":42,"f":"isian","lv":1,"q":"Bentuk dengan penyebut rasional dari \\(\\dfrac{6}{\\sqrt{3}}\\) adalah ….","a":"\\(2\\sqrt{3}\\)","s":["\\(\\dfrac{6}{\\sqrt3}\\cdot\\dfrac{\\sqrt3}{\\sqrt3}=\\dfrac{6\\sqrt3}{3}=2\\sqrt3\\)."]},{"n":43,"f":"isian","lv":2,"q":"Bentuk sederhana dari \\(\\dfrac{4}{\\sqrt{7}+\\sqrt{3}}\\) adalah ….","a":"\\(\\sqrt{7}-\\sqrt{3}\\)","s":["Kalikan dengan sekawan: \\(\\dfrac{4}{\\sqrt7+\\sqrt3}\\cdot\\dfrac{\\sqrt7-\\sqrt3}{\\sqrt7-\\sqrt3}=\\dfrac{4(\\sqrt7-\\sqrt3)}{7-3}\\).","Hasilnya \\(\\sqrt7-\\sqrt3\\)."]},{"n":44,"f":"pg","lv":2,"q":"Bentuk sederhana dari \\(\\sqrt{7+2\\sqrt{12}}\\) adalah ….","opts":["\\(3+\\sqrt{2}\\)","\\(2+\\sqrt{3}\\)","\\(4+\\sqrt{3}\\)","\\(1+2\\sqrt{3}\\)"],"key":"B","s":["Cari dua bilangan yang jumlahnya \\(7\\) dan hasil kalinya \\(12\\): yaitu \\(4\\) dan \\(3\\).","\\(\\sqrt{7+2\\sqrt{12}}=\\sqrt4+\\sqrt3=2+\\sqrt3\\) (pilihan B).","Cek: \\((2+\\sqrt3)^{2}=7+4\\sqrt3=7+2\\sqrt{12}\\)."]},{"n":45,"f":"isian","lv":3,"q":"Dua lampu menyala bersamaan pada detik ke-0. Lampu pertama berkedip setiap 12 detik dan lampu kedua setiap 18 detik. Kedua lampu menyala bersamaan lagi pada detik ke ….","a":"\\(36\\)","s":["Waktu menyala bersamaan berikutnya adalah KPK dari 12 dan 18.","\\(\\text{FPB}(12,18)=6\\), sehingga \\(\\text{KPK}=\\dfrac{12\\times18}{6}=36\\)."]},{"n":46,"f":"isian","lv":2,"q":"Pak Budi menabung Rp2.000.000 dengan bunga tunggal 6% per tahun. Setelah 3 tahun, tabungannya menjadi ….","a":"Rp2.360.000","s":["\\(M=P(1+rt)=2.000.000\\,(1+0{,}06\\cdot3)\\).","\\(M=2.000.000\\times1{,}18=2.360.000\\)."]},{"n":47,"f":"isian","lv":2,"q":"Modal Rp1.000.000 dibungakan dengan bunga majemuk 10% per tahun. Setelah 3 tahun, modal tersebut menjadi ….","a":"Rp1.331.000","s":["\\(M=P(1+r)^{t}=1.000.000\\,(1{,}1)^{3}\\).","\\(1{,}1^{3}=1{,}331\\), sehingga \\(M=1.331.000\\)."]},{"n":48,"f":"isian","lv":2,"q":"Jika \\(i^{2}=-1\\), nilai \\(i^{2026}\\) adalah ….","a":"\\(-1\\)","s":["\\(i^{4}=1\\), sehingga pangkat cukup dilihat sisa pembagian 4.","\\(2026=4\\cdot506+2\\), jadi \\(i^{2026}=i^{2}=-1\\)."]},{"n":49,"f":"isian","lv":1,"q":"Modulus bilangan kompleks \\(z=6-8i\\) adalah ….","a":"\\(10\\)","s":["\\(|z|=\\sqrt{6^{2}+(-8)^{2}}=\\sqrt{36+64}=\\sqrt{100}=10\\)."]},{"n":50,"f":"isian","lv":1,"q":"Pada segitiga \\(ABC\\), \\(AB=8\\) cm, \\(AC=5\\) cm, dan \\(\\angle A=30^\\circ\\). Luas segitiga \\(ABC\\) adalah … cm².","a":"\\(10\\) cm²","s":["\\(L=\\tfrac12\\cdot AB\\cdot AC\\cdot\\sin A=\\tfrac12\\cdot8\\cdot5\\cdot\\sin30^\\circ\\).","\\(L=20\\cdot\\tfrac12=10\\)."]},{"n":51,"f":"isian","lv":2,"q":"Sebuah segitiga memiliki panjang sisi 13 cm, 14 cm, dan 15 cm. Luas segitiga tersebut adalah … cm².","a":"\\(84\\) cm²","s":["Setengah keliling \\(s=\\dfrac{13+14+15}{2}=21\\).","\\(L=\\sqrt{21\\cdot8\\cdot7\\cdot6}=\\sqrt{7056}=84\\)."]},{"n":52,"f":"isian","lv":2,"q":"Sebidang tanah berbentuk trapesium dengan sisi sejajar 20 m dan 30 m, serta jarak kedua sisi sejajar itu 12 m. Luas tanah tersebut adalah … m².","a":"\\(300\\) m²","s":["\\(L=\\tfrac12(a+b)t=\\tfrac12(20+30)(12)\\).","\\(L=25\\cdot12=300\\)."]},{"n":53,"f":"isian","lv":2,"q":"Sebuah belah ketupat memiliki sisi 13 cm dan salah satu diagonalnya 10 cm. Luas belah ketupat tersebut adalah … cm².","a":"\\(120\\) cm²","s":["Diagonal saling tegak lurus dan berpotongan di tengah. Setengah diagonal pertama \\(=5\\).","Setengah diagonal kedua \\(=\\sqrt{13^{2}-5^{2}}=12\\), sehingga \\(d_2=24\\).","\\(L=\\tfrac12d_1d_2=\\tfrac12\\cdot10\\cdot24=120\\)."]},{"n":54,"f":"isian","lv":1,"q":"Sebuah lapangan berbentuk lingkaran dengan diameter 14 m. Dengan \\(\\pi=\\tfrac{22}{7}\\), luas lapangan tersebut adalah … m².","a":"\\(154\\) m²","s":["\\(r=7\\) m.","\\(L=\\pi r^{2}=\\tfrac{22}{7}\\cdot49=154\\)."]},{"n":55,"f":"isian","lv":2,"q":"Roda sepeda berjari-jari 35 cm. Dengan \\(\\pi=\\tfrac{22}{7}\\), jarak yang ditempuh sepeda ketika roda berputar 100 kali adalah … m.","a":"\\(220\\) m","s":["Keliling roda \\(K=2\\pi r=2\\cdot\\tfrac{22}{7}\\cdot35=220\\) cm.","Jarak \\(=100\\times220=22.000\\) cm \\(=220\\) m."]},{"n":56,"f":"isian","lv":1,"q":"Sebuah lingkaran berjari-jari 10 cm. Panjang busur dengan sudut pusat \\(72^\\circ\\) adalah … cm.","a":"\\(4\\pi\\) cm","s":["Panjang busur \\(=\\dfrac{72}{360}\\cdot2\\pi\\cdot10\\).","\\(=\\dfrac15\\cdot20\\pi=4\\pi\\)."]},{"n":57,"f":"isian","lv":1,"q":"Sebuah juring lingkaran berjari-jari 6 cm memiliki sudut pusat \\(120^\\circ\\). Luas juring tersebut adalah … cm².","a":"\\(12\\pi\\) cm²","s":["\\(L=\\dfrac{120}{360}\\cdot\\pi\\cdot6^{2}=\\dfrac13\\cdot36\\pi=12\\pi\\)."]},{"n":58,"f":"isian","lv":2,"q":"Sebuah bak berbentuk kubus dengan rusuk dalam 50 cm terisi penuh air. Volume air dalam bak adalah … liter.","a":"\\(125\\) liter","s":["\\(V=s^{3}=50^{3}=125.000\\) cm³.","\\(1\\) liter \\(=1.000\\) cm³, jadi volume air \\(=125\\) liter."]},{"n":59,"f":"isian","lv":2,"q":"Volume sebuah kubus adalah 64 cm³. Luas permukaan kubus tersebut adalah … cm².","a":"\\(96\\) cm²","s":["\\(s=\\sqrt[3]{64}=4\\) cm.","\\(L=6s^{2}=6\\cdot16=96\\)."]},{"n":60,"f":"isian","lv":2,"q":"Sebuah akuarium berbentuk balok berukuran \\(80\\text{ cm}\\times40\\text{ cm}\\times50\\text{ cm}\\) diisi air sampai \\(\\tfrac34\\) bagian. Volume air dalam akuarium adalah … liter.","a":"\\(120\\) liter","s":["\\(V_{\\text{akuarium}}=80\\cdot40\\cdot50=160.000\\) cm³.","Volume air \\(=\\tfrac34\\cdot160.000=120.000\\) cm³ \\(=120\\) liter."]},{"n":61,"f":"isian","lv":1,"q":"Sebuah kotak tertutup berbentuk balok berukuran panjang 10 cm, lebar 6 cm, dan tinggi 4 cm. Luas permukaan kotak adalah … cm².","a":"\\(248\\) cm²","s":["\\(L=2(pl+pt+lt)=2(60+40+24)\\).","\\(L=2\\cdot124=248\\)."]},{"n":62,"f":"isian","lv":1,"q":"Sebuah prisma tegak memiliki alas berbentuk segitiga siku-siku dengan sisi siku-siku 3 cm dan 4 cm. Jika tinggi prisma 10 cm, volume prisma adalah … cm³.","a":"\\(60\\) cm³","s":["Luas alas \\(=\\tfrac12\\cdot3\\cdot4=6\\) cm².","\\(V=6\\cdot10=60\\)."]},{"n":63,"f":"isian","lv":2,"q":"Sebuah prisma tegak memiliki alas segitiga siku-siku dengan sisi siku-siku 3 cm dan 4 cm, serta tinggi prisma 10 cm. Luas permukaan prisma adalah … cm².","a":"\\(132\\) cm²","s":["Sisi miring alas \\(=\\sqrt{3^{2}+4^{2}}=5\\), sehingga keliling alas \\(=3+4+5=12\\) cm.","Luas alas \\(=6\\) cm².","\\(L=12\\cdot10+2\\cdot6=132\\)."]},{"n":64,"f":"isian","lv":1,"q":"Sebuah limas memiliki alas berbentuk persegi dengan sisi 6 cm dan tinggi 8 cm. Volume limas adalah … cm³.","a":"\\(96\\) cm³","s":["\\(V=\\tfrac13\\cdot(6\\cdot6)\\cdot8=\\tfrac13\\cdot288=96\\)."]},{"n":65,"f":"isian","lv":3,"q":"Limas \\(T.ABCD\\) beralas persegi dengan sisi 6 cm. Tinggi limas 4 cm dan puncak \\(T\\) tepat di atas titik tengah alas. Luas permukaan limas adalah … cm².","a":"\\(96\\) cm²","s":["Jarak titik tengah alas ke sisi alas \\(=3\\) cm, sehingga tinggi sisi tegak \\(=\\sqrt{4^{2}+3^{2}}=5\\) cm.","Luas empat sisi tegak \\(=4\\cdot\\tfrac12\\cdot6\\cdot5=60\\) cm².","Luas alas \\(=36\\) cm². Jadi \\(L=36+60=96\\)."]},{"n":66,"f":"isian","lv":1,"q":"Sebuah tabung berjari-jari 7 cm dan tinggi 10 cm. Dengan \\(\\pi=\\tfrac{22}{7}\\), volume tabung adalah … cm³.","a":"\\(1.540\\) cm³","s":["\\(V=\\pi r^{2}t=\\tfrac{22}{7}\\cdot49\\cdot10=1.540\\)."]},{"n":67,"f":"isian","lv":1,"q":"Sebuah tabung tertutup berjari-jari 7 cm dan tinggi 10 cm. Dengan \\(\\pi=\\tfrac{22}{7}\\), luas permukaan tabung adalah … cm².","a":"\\(748\\) cm²","s":["\\(L=2\\pi r(r+t)=2\\cdot\\tfrac{22}{7}\\cdot7\\cdot(7+10)\\).","\\(L=44\\cdot17=748\\)."]},{"n":68,"f":"isian","lv":1,"q":"Sebuah kerucut berjari-jari 6 cm dan tinggi 8 cm. Volume kerucut adalah … cm³.","a":"\\(96\\pi\\) cm³","s":["\\(V=\\tfrac13\\pi r^{2}t=\\tfrac13\\pi\\cdot36\\cdot8=96\\pi\\)."]},{"n":69,"f":"isian","lv":2,"q":"Sebuah kerucut berjari-jari 5 cm dan tinggi 12 cm. Luas permukaan kerucut adalah … cm².","a":"\\(90\\pi\\) cm²","s":["Garis pelukis \\(s=\\sqrt{5^{2}+12^{2}}=13\\) cm.","\\(L=\\pi r(r+s)=\\pi\\cdot5\\cdot(5+13)=90\\pi\\)."]},{"n":70,"f":"isian","lv":1,"q":"Sebuah bola berdiameter 12 cm. Volume bola tersebut adalah … cm³.","a":"\\(288\\pi\\) cm³","s":["\\(r=6\\) cm.","\\(V=\\tfrac43\\pi r^{3}=\\tfrac43\\pi\\cdot216=288\\pi\\)."]},{"n":71,"f":"isian","lv":1,"q":"Luas permukaan sebuah bola adalah \\(144\\pi\\) cm². Jari-jari bola tersebut adalah … cm.","a":"\\(6\\) cm","s":["\\(4\\pi r^{2}=144\\pi\\) sehingga \\(r^{2}=36\\).","\\(r=6\\)."]},{"n":72,"f":"isian","lv":1,"q":"Segitiga \\(ABC\\) siku-siku di \\(B\\) dengan \\(AB=12\\) cm dan \\(BC=5\\) cm. Nilai \\(\\sin A\\) adalah ….","a":"\\(\\dfrac{5}{13}\\)","s":["\\(AC=\\sqrt{12^{2}+5^{2}}=13\\).","\\(\\sin A=\\dfrac{\\text{depan}}{\\text{miring}}=\\dfrac{BC}{AC}=\\dfrac{5}{13}\\)."]},{"n":73,"f":"isian","lv":1,"q":"Segitiga \\(ABC\\) siku-siku di \\(B\\) dengan \\(AB=8\\) cm dan \\(BC=6\\) cm. Nilai \\(\\cos A\\) adalah ….","a":"\\(\\dfrac{4}{5}\\)","s":["\\(AC=\\sqrt{8^{2}+6^{2}}=10\\).","\\(\\cos A=\\dfrac{\\text{samping}}{\\text{miring}}=\\dfrac{AB}{AC}=\\dfrac{8}{10}=\\dfrac45\\)."]},{"n":74,"f":"isian","lv":1,"q":"Sudut \\(\\theta\\) lancip dengan \\(\\sin\\theta=\\dfrac35\\). Nilai \\(\\tan\\theta\\) adalah ….","a":"\\(\\dfrac{3}{4}\\)","s":["Segitiga siku-siku dengan sisi depan 3 dan sisi miring 5, sehingga sisi samping \\(=4\\). Jadi \\(\\cos\\theta=\\tfrac45\\).","\\(\\tan\\theta=\\dfrac{\\sin\\theta}{\\cos\\theta}=\\dfrac{3/5}{4/5}=\\dfrac34\\)."]},{"n":75,"f":"pg","lv":2,"q":"Jika \\(\\sin x=0{,}6\\) dan \\(x\\) berada di kuadran II, nilai \\(\\cos x\\) adalah ….","opts":["\\(0{,}8\\)","\\(-0{,}8\\)","\\(0{,}4\\)","\\(-0{,}4\\)"],"key":"B","s":["\\(\\cos^{2}x=1-\\sin^{2}x=1-0{,}36=0{,}64\\), sehingga \\(\\cos x=\\pm0{,}8\\).","Di kuadran II nilai kosinus negatif, jadi \\(\\cos x=-0{,}8\\) (pilihan B)."]},{"n":76,"f":"isian","lv":2,"q":"Sudut \\(x\\) lancip dengan \\(\\tan x=\\dfrac34\\). Nilai \\(\\sec x\\) adalah ….","a":"\\(\\dfrac{5}{4}\\)","s":["\\(\\sec^{2}x=1+\\tan^{2}x=1+\\dfrac{9}{16}=\\dfrac{25}{16}\\).","Karena \\(x\\) lancip, \\(\\sec x=\\dfrac54\\)."]},{"n":77,"f":"isian","lv":2,"q":"Sudut \\(x\\) lancip dengan \\(\\cot x=\\dfrac{12}{5}\\). Nilai \\(\\csc x\\) adalah ….","a":"\\(\\dfrac{13}{5}\\)","s":["\\(\\csc^{2}x=1+\\cot^{2}x=1+\\dfrac{144}{25}=\\dfrac{169}{25}\\).","Karena \\(x\\) lancip, \\(\\csc x=\\dfrac{13}{5}\\)."]},{"n":78,"f":"isian","lv":1,"q":"Nilai dari \\(\\dfrac{\\sin80^\\circ}{\\cos10^\\circ}\\) adalah ….","a":"\\(1\\)","s":["\\(\\sin80^\\circ=\\sin(90^\\circ-10^\\circ)=\\cos10^\\circ\\).","Jadi hasilnya \\(1\\)."]},{"n":79,"f":"isian","lv":1,"q":"Jika \\(\\sin20^\\circ=a\\), maka nilai \\(\\cos70^\\circ+\\sin20^\\circ\\) adalah ….","a":"\\(2a\\)","s":["\\(\\cos70^\\circ=\\cos(90^\\circ-20^\\circ)=\\sin20^\\circ=a\\).","Jumlahnya \\(a+a=2a\\)."]},{"n":80,"f":"isian","lv":2,"q":"Nilai dari \\(\\sin120^\\circ+\\sin150^\\circ\\) adalah ….","a":"\\(\\dfrac{1+\\sqrt3}{2}\\)","s":["\\(\\sin120^\\circ=\\sin(180^\\circ-60^\\circ)=\\sin60^\\circ=\\tfrac12\\sqrt3\\).","\\(\\sin150^\\circ=\\sin30^\\circ=\\tfrac12\\).","Jumlahnya \\(\\dfrac{1+\\sqrt3}{2}\\)."]},{"n":81,"f":"isian","lv":1,"q":"Nilai dari \\(\\cos150^\\circ\\) adalah ….","a":"\\(-\\tfrac12\\sqrt3\\)","s":["\\(\\cos150^\\circ=\\cos(180^\\circ-30^\\circ)=-\\cos30^\\circ=-\\tfrac12\\sqrt3\\)."]},{"n":82,"f":"isian","lv":2,"q":"Nilai dari \\(\\sin(-150^\\circ)\\) adalah ….","a":"\\(-\\tfrac12\\)","s":["\\(\\sin(-150^\\circ)=-\\sin150^\\circ\\).","\\(\\sin150^\\circ=\\sin30^\\circ=\\tfrac12\\), jadi hasilnya \\(-\\tfrac12\\)."]},{"n":83,"f":"isian","lv":2,"q":"Nilai dari \\(\\cos(-60^\\circ)+\\cos(-120^\\circ)\\) adalah ….","a":"\\(0\\)","s":["\\(\\cos(-60^\\circ)=\\cos60^\\circ=\\tfrac12\\).","\\(\\cos(-120^\\circ)=\\cos120^\\circ=-\\tfrac12\\).","Jumlahnya \\(0\\)."]},{"n":84,"f":"isian","lv":2,"q":"Nilai dari \\(\\sin75^\\circ\\) adalah ….","a":"\\(\\dfrac{\\sqrt6+\\sqrt2}{4}\\)","s":["\\(\\sin75^\\circ=\\sin(45^\\circ+30^\\circ)=\\sin45^\\circ\\cos30^\\circ+\\cos45^\\circ\\sin30^\\circ\\).","\\(=\\tfrac{\\sqrt2}{2}\\cdot\\tfrac{\\sqrt3}{2}+\\tfrac{\\sqrt2}{2}\\cdot\\tfrac12=\\dfrac{\\sqrt6+\\sqrt2}{4}\\)."]},{"n":85,"f":"isian","lv":2,"q":"Nilai dari \\(\\cos105^\\circ\\) adalah ….","a":"\\(\\dfrac{\\sqrt2-\\sqrt6}{4}\\)","s":["\\(\\cos105^\\circ=\\cos(60^\\circ+45^\\circ)=\\cos60^\\circ\\cos45^\\circ-\\sin60^\\circ\\sin45^\\circ\\).","\\(=\\tfrac12\\cdot\\tfrac{\\sqrt2}{2}-\\tfrac{\\sqrt3}{2}\\cdot\\tfrac{\\sqrt2}{2}=\\dfrac{\\sqrt2-\\sqrt6}{4}\\)."]},{"n":86,"f":"isian","lv":2,"q":"Diketahui \\(\\tan A=\\tfrac12\\) dan \\(\\tan B=\\tfrac13\\) dengan \\(A\\) dan \\(B\\) sudut lancip. Nilai \\(\\tan(A+B)\\) adalah ….","a":"\\(1\\)","s":["\\(\\tan(A+B)=\\dfrac{\\tan A+\\tan B}{1-\\tan A\\tan B}=\\dfrac{\\frac12+\\frac13}{1-\\frac16}\\).","\\(=\\dfrac{5/6}{5/6}=1\\)."]},{"n":87,"f":"isian","lv":2,"q":"Sudut \\(A\\) lancip dengan \\(\\sin A=\\dfrac35\\). Nilai \\(\\sin2A\\) adalah ….","a":"\\(\\dfrac{24}{25}\\)","s":["\\(\\cos A=\\dfrac45\\).","\\(\\sin2A=2\\sin A\\cos A=2\\cdot\\dfrac35\\cdot\\dfrac45=\\dfrac{24}{25}\\)."]},{"n":88,"f":"isian","lv":1,"q":"Jika \\(\\sin x=\\dfrac13\\), nilai \\(\\cos2x\\) adalah ….","a":"\\(\\dfrac{7}{9}\\)","s":["\\(\\cos2x=1-2\\sin^{2}x=1-2\\cdot\\dfrac19=\\dfrac79\\)."]},{"n":89,"f":"isian","lv":2,"q":"Jika \\(\\tan A=\\dfrac13\\), nilai \\(\\tan2A\\) adalah ….","a":"\\(\\dfrac{3}{4}\\)","s":["\\(\\tan2A=\\dfrac{2\\tan A}{1-\\tan^{2}A}=\\dfrac{2/3}{1-1/9}\\).","\\(=\\dfrac{2/3}{8/9}=\\dfrac34\\)."]},{"n":90,"f":"isian","lv":2,"q":"Nilai dari \\(2\\sin75^\\circ\\cos15^\\circ\\) adalah ….","a":"\\(\\dfrac{2+\\sqrt3}{2}\\)","s":["\\(2\\sin A\\cos B=\\sin(A+B)+\\sin(A-B)\\) dengan \\(A=75^\\circ,\\ B=15^\\circ\\).","\\(=\\sin90^\\circ+\\sin60^\\circ=1+\\tfrac12\\sqrt3=\\dfrac{2+\\sqrt3}{2}\\)."]},{"n":91,"f":"isian","lv":2,"q":"Nilai dari \\(2\\cos75^\\circ\\sin15^\\circ\\) adalah ….","a":"\\(\\dfrac{2-\\sqrt3}{2}\\)","s":["\\(2\\cos A\\sin B=\\sin(A+B)-\\sin(A-B)\\) dengan \\(A=75^\\circ,\\ B=15^\\circ\\).","\\(=\\sin90^\\circ-\\sin60^\\circ=1-\\tfrac12\\sqrt3=\\dfrac{2-\\sqrt3}{2}\\)."]},{"n":92,"f":"isian","lv":2,"q":"Nilai dari \\(2\\cos75^\\circ\\cos15^\\circ\\) adalah ….","a":"\\(\\dfrac12\\)","s":["\\(2\\cos A\\cos B=\\cos(A+B)+\\cos(A-B)=\\cos90^\\circ+\\cos60^\\circ\\).","\\(=0+\\tfrac12=\\tfrac12\\)."]},{"n":93,"f":"isian","lv":2,"q":"Nilai dari \\(-2\\sin75^\\circ\\sin15^\\circ\\) adalah ….","a":"\\(-\\dfrac12\\)","s":["\\(-2\\sin A\\sin B=\\cos(A+B)-\\cos(A-B)=\\cos90^\\circ-\\cos60^\\circ\\).","\\(=0-\\tfrac12=-\\tfrac12\\)."]},{"n":94,"f":"isian","lv":2,"q":"Nilai dari \\(\\sin75^\\circ+\\sin15^\\circ\\) adalah ….","a":"\\(\\dfrac{\\sqrt6}{2}\\)","s":["\\(\\sin A+\\sin B=2\\sin\\dfrac{A+B}{2}\\cos\\dfrac{A-B}{2}=2\\sin45^\\circ\\cos30^\\circ\\).","\\(=2\\cdot\\tfrac{\\sqrt2}{2}\\cdot\\tfrac{\\sqrt3}{2}=\\dfrac{\\sqrt6}{2}\\)."]},{"n":95,"f":"isian","lv":2,"q":"Nilai dari \\(\\cos105^\\circ+\\cos15^\\circ\\) adalah ….","a":"\\(\\dfrac{\\sqrt2}{2}\\)","s":["\\(\\cos A+\\cos B=2\\cos\\dfrac{A+B}{2}\\cos\\dfrac{A-B}{2}=2\\cos60^\\circ\\cos45^\\circ\\).","\\(=2\\cdot\\tfrac12\\cdot\\tfrac{\\sqrt2}{2}=\\dfrac{\\sqrt2}{2}\\)."]},{"n":96,"f":"isian","lv":2,"q":"Pada segitiga \\(ABC\\), \\(\\angle A=30^\\circ\\), \\(\\angle B=45^\\circ\\), dan \\(BC=10\\) cm. Panjang \\(AC\\) adalah … cm.","a":"\\(10\\sqrt2\\) cm","s":["Aturan sinus: \\(\\dfrac{BC}{\\sin A}=\\dfrac{AC}{\\sin B}\\).","\\(AC=\\dfrac{10\\sin45^\\circ}{\\sin30^\\circ}=\\dfrac{10\\cdot\\frac{\\sqrt2}{2}}{\\frac12}=10\\sqrt2\\)."]},{"n":97,"f":"isian","lv":2,"q":"Pada segitiga \\(ABC\\), \\(AB=8\\) cm, \\(AC=5\\) cm, dan \\(\\angle A=60^\\circ\\). Panjang \\(BC\\) adalah … cm.","a":"\\(7\\) cm","s":["\\(BC^{2}=AB^{2}+AC^{2}-2\\cdot AB\\cdot AC\\cos A=64+25-80\\cdot\\tfrac12=49\\).","\\(BC=7\\)."]},{"n":98,"f":"isian","lv":2,"q":"Pada segitiga \\(ABC\\), \\(AB=10\\) cm, \\(AC=6\\) cm, dan \\(\\angle A=120^\\circ\\). Luas segitiga \\(ABC\\) adalah … cm².","a":"\\(15\\sqrt3\\) cm²","s":["\\(L=\\tfrac12\\cdot AB\\cdot AC\\cdot\\sin A=\\tfrac12\\cdot10\\cdot6\\cdot\\sin120^\\circ\\).","\\(=30\\cdot\\tfrac12\\sqrt3=15\\sqrt3\\)."]},{"n":99,"f":"isian","lv":3,"q":"Bentuk \\(\\sqrt3\\cos x+\\sin x\\) dapat ditulis sebagai \\(k\\cos(x-\\alpha)\\) dengan \\(k>0\\) dan \\(0^\\circ<\\alpha<90^\\circ\\). Bentuk tersebut adalah ….","a":"\\(2\\cos(x-30^\\circ)\\)","s":["\\(a=\\sqrt3\\) dan \\(b=1\\), sehingga \\(k=\\sqrt{a^{2}+b^{2}}=\\sqrt{3+1}=2\\).","\\(\\tan\\alpha=\\dfrac ba=\\dfrac1{\\sqrt3}\\) sehingga \\(\\alpha=30^\\circ\\)."]},{"n":100,"f":"pgk","lv":2,"q":"Pilih semua nilai \\(x\\) pada \\(0^\\circ\\le x\\le360^\\circ\\) yang memenuhi \\(\\sin x=\\tfrac12\\) (jawaban lebih dari satu).","opts":["\\(30^\\circ\\)","\\(60^\\circ\\)","\\(150^\\circ\\)","\\(210^\\circ\\)"],"key":["A","C"],"s":["\\(\\sin x=\\sin30^\\circ\\), sehingga \\(x=30^\\circ\\) atau \\(x=180^\\circ-30^\\circ=150^\\circ\\).","Pilihan yang benar: A dan C."]},{"n":101,"f":"isian","lv":2,"q":"Himpunan penyelesaian \\(\\cos x=-\\tfrac12\\) untuk \\(0^\\circ\\le x\\le360^\\circ\\) adalah ….","a":"\\(\\{120^\\circ,\\ 240^\\circ\\}\\)","s":["\\(\\cos x=\\cos120^\\circ\\), sehingga \\(x=\\pm120^\\circ+k\\cdot360^\\circ\\).","Pada \\(0^\\circ\\le x\\le360^\\circ\\): \\(x=120^\\circ\\) dan \\(x=-120^\\circ+360^\\circ=240^\\circ\\)."]},{"n":102,"f":"pgk","lv":2,"q":"Pilih semua nilai \\(x\\) pada \\(0^\\circ\\le x\\le360^\\circ\\) yang memenuhi \\(\\tan x=\\sqrt3\\) (jawaban lebih dari satu).","opts":["\\(60^\\circ\\)","\\(120^\\circ\\)","\\(240^\\circ\\)","\\(300^\\circ\\)"],"key":["A","C"],"s":["\\(\\tan x=\\tan60^\\circ\\), sehingga \\(x=60^\\circ+k\\cdot180^\\circ\\).","Pada selang tersebut: \\(60^\\circ\\) dan \\(240^\\circ\\). Pilihan yang benar: A dan C."]},{"n":103,"f":"isian","lv":1,"q":"Diketahui titik \\(A(-1,2)\\) dan \\(B(5,10)\\). Jarak \\(A\\) ke \\(B\\) adalah … satuan.","a":"\\(10\\)","s":["\\(d=\\sqrt{(5+1)^{2}+(10-2)^{2}}=\\sqrt{36+64}=10\\)."]},{"n":104,"f":"isian","lv":1,"q":"Gradien garis yang melalui titik \\((2,-1)\\) dan \\((6,7)\\) adalah ….","a":"\\(2\\)","s":["\\(m=\\dfrac{7-(-1)}{6-2}=\\dfrac84=2\\)."]},{"n":105,"f":"isian","lv":1,"q":"Persamaan garis yang melalui titik \\((3,2)\\) dengan gradien \\(-2\\) adalah ….","a":"\\(y=-2x+8\\)","s":["\\(y-2=-2(x-3)\\).","\\(y=-2x+6+2=-2x+8\\), atau \\(2x+y-8=0\\)."]},{"n":106,"f":"pg","lv":2,"q":"Persamaan garis yang melalui titik \\((1,3)\\) dan sejajar garis \\(2x-y+5=0\\) adalah ….","opts":["\\(y=2x+1\\)","\\(y=-2x+5\\)","\\(y=-\\tfrac12x+\\tfrac72\\)","\\(y=2x+5\\)"],"key":"A","s":["\\(2x-y+5=0\\) menjadi \\(y=2x+5\\), gradiennya \\(2\\).","Garis sejajar punya gradien sama: \\(y-3=2(x-1)\\), yaitu \\(y=2x+1\\) (pilihan A)."]},{"n":107,"f":"isian","lv":2,"q":"Persamaan garis yang melalui titik \\((4,1)\\) dan tegak lurus garis \\(3x+y=7\\) adalah ….","a":"\\(x-3y-1=0\\)","s":["Garis \\(3x+y=7\\) bergradien \\(m_1=-3\\). Gradien garis tegak lurus \\(m_2=\\tfrac13\\) (karena \\(m_1m_2=-1\\)).","\\(y-1=\\tfrac13(x-4)\\) sehingga \\(3y-3=x-4\\), yaitu \\(x-3y-1=0\\)."]},{"n":108,"f":"isian","lv":2,"q":"Jarak titik \\((2,-1)\\) ke garis \\(3x+4y-10=0\\) adalah … satuan.","a":"\\(\\dfrac85\\)","s":["\\(d=\\dfrac{|3(2)+4(-1)-10|}{\\sqrt{3^{2}+4^{2}}}=\\dfrac{|-8|}{5}=\\dfrac85\\)."]},{"n":109,"f":"isian","lv":2,"q":"Persamaan lingkaran yang berpusat di \\((1,2)\\) dan melalui titik \\((4,6)\\) adalah ….","a":"\\((x-1)^{2}+(y-2)^{2}=25\\)","s":["Jari-jari \\(r=\\sqrt{(4-1)^{2}+(6-2)^{2}}=\\sqrt{9+16}=5\\).","Persamaan: \\((x-1)^{2}+(y-2)^{2}=25\\)."]},{"n":110,"f":"isian","lv":2,"q":"Lingkaran \\(x^{2}+y^{2}-6x+4y-12=0\\) memiliki pusat dan jari-jari ….","a":"Pusat \\((3,-2)\\) dan jari-jari \\(5\\)","s":["\\(A=-6,\\ B=4,\\ C=-12\\). Pusat \\(\\left(-\\tfrac A2,-\\tfrac B2\\right)=(3,-2)\\).","\\(r=\\sqrt{\\tfrac{A^{2}}4+\\tfrac{B^{2}}4-C}=\\sqrt{9+4+12}=5\\)."]},{"n":111,"f":"isian","lv":3,"q":"Persamaan garis singgung lingkaran \\((x-1)^{2}+(y+2)^{2}=25\\) di titik \\((4,2)\\) adalah ….","a":"\\(3x+4y=20\\)","s":["Titik \\((4,2)\\) terletak pada lingkaran: \\(3^{2}+4^{2}=25\\).","Rumus: \\((x_1-a)(x-a)+(y_1-b)(y-b)=r^{2}\\), dengan pusat \\((1,-2)\\): \\(3(x-1)+4(y+2)=25\\).","\\(3x+4y+5=25\\) sehingga \\(3x+4y=20\\)."]},{"n":112,"f":"isian","lv":1,"q":"Titik \\(P(5,-2)\\) ditranslasi oleh \\(T=\\begin{pmatrix}-3\\\\6\\end{pmatrix}\\). Koordinat bayangan titik \\(P\\) adalah ….","a":"\\((2,4)\\)","s":["\\((x',y')=(5-3,\\ -2+6)=(2,4)\\)."]},{"n":113,"f":"isian","lv":1,"q":"Titik \\(B(-3,5)\\) dicerminkan terhadap sumbu-\\(x\\). Koordinat bayangannya adalah ….","a":"\\((-3,-5)\\)","s":["Refleksi terhadap sumbu-\\(x\\): \\((x,y)\\to(x,-y)\\).","Bayangannya \\((-3,-5)\\)."]},{"n":114,"f":"isian","lv":1,"q":"Titik \\(C(6,-2)\\) dicerminkan terhadap sumbu-\\(y\\). Koordinat bayangannya adalah ….","a":"\\((-6,-2)\\)","s":["Refleksi terhadap sumbu-\\(y\\): \\((x,y)\\to(-x,y)\\).","Bayangannya \\((-6,-2)\\)."]},{"n":115,"f":"isian","lv":3,"q":"Garis \\(y=2x+1\\) dicerminkan terhadap garis \\(y=x\\). Persamaan bayangannya adalah ….","a":"\\(y=\\dfrac{x-1}{2}\\)","s":["Refleksi terhadap \\(y=x\\): \\((x,y)\\to(y,x)\\). Titik \\((x,y)\\) pada garis menjadi \\((x',y')=(y,x)\\), sehingga \\(x=y'\\) dan \\(y=x'\\).","Substitusi ke \\(y=2x+1\\): \\(x'=2y'+1\\), sehingga \\(y'=\\dfrac{x'-1}{2}\\).","Bentuk lain: \\(x-2y-1=0\\)."]},{"n":116,"f":"isian","lv":2,"q":"Titik \\((a,b)\\) dicerminkan terhadap titik asal dan bayangannya adalah \\((3,-5)\\). Nilai \\(a+b\\) adalah ….","a":"\\(2\\)","s":["Refleksi terhadap titik asal: \\((a,b)\\to(-a,-b)=(3,-5)\\).","Maka \\(a=-3\\) dan \\(b=5\\), sehingga \\(a+b=2\\)."]},{"n":117,"f":"isian","lv":2,"q":"Titik \\((2,3)\\) diputar \\(90^\\circ\\) berlawanan arah jarum jam terhadap titik asal \\(O\\). Koordinat bayangannya adalah ….","a":"\\((-3,2)\\)","s":["\\(x'=x\\cos\\theta-y\\sin\\theta=2\\cdot0-3\\cdot1=-3\\).","\\(y'=x\\sin\\theta+y\\cos\\theta=2\\cdot1+3\\cdot0=2\\)."]},{"n":118,"f":"isian","lv":3,"q":"Segitiga \\(ABC\\) dengan \\(A(1,2)\\), \\(B(4,2)\\), dan \\(C(1,6)\\) didilatasi dengan pusat \\(O\\) dan faktor skala 3. Luas segitiga bayangannya adalah … satuan luas.","a":"\\(54\\)","s":["Bayangan: \\(A'(3,6)\\), \\(B'(12,6)\\), \\(C'(3,18)\\).","Alas \\(A'B'=9\\) dan tinggi \\(A'C'=12\\), sehingga \\(L'=\\tfrac12\\cdot9\\cdot12=54\\).","Cek: luas awal \\(\\tfrac12\\cdot3\\cdot4=6\\), dan \\(6\\times3^{2}=54\\)."]},{"n":119,"f":"isian","lv":1,"q":"Panjang vektor \\(\\vec a=(2,-3,6)\\) adalah ….","a":"\\(7\\)","s":["\\(|\\vec a|=\\sqrt{2^{2}+(-3)^{2}+6^{2}}=\\sqrt{4+9+36}=\\sqrt{49}=7\\)."]},{"n":120,"f":"isian","lv":2,"q":"Diketahui \\(\\vec a=(1,1,0)\\) dan \\(\\vec b=(0,1,1)\\). Besar sudut antara \\(\\vec a\\) dan \\(\\vec b\\) adalah ….","a":"\\(60^\\circ\\)","s":["\\(\\vec a\\cdot\\vec b=0+1+0=1\\), \\(|\\vec a|=\\sqrt2\\), \\(|\\vec b|=\\sqrt2\\).","\\(\\cos\\theta=\\dfrac{1}{\\sqrt2\\cdot\\sqrt2}=\\dfrac12\\) sehingga \\(\\theta=60^\\circ\\)."]},{"n":121,"f":"isian","lv":2,"q":"Diketahui \\(\\vec a=(4,3,1)\\) dan \\(\\vec b=(2,2,1)\\). Proyeksi skalar \\(\\vec a\\) pada \\(\\vec b\\) adalah ….","a":"\\(5\\)","s":["\\(\\vec a\\cdot\\vec b=8+6+1=15\\) dan \\(|\\vec b|=\\sqrt{4+4+1}=3\\).","Proyeksi skalar \\(=\\dfrac{\\vec a\\cdot\\vec b}{|\\vec b|}=\\dfrac{15}{3}=5\\)."]},{"n":122,"f":"isian","lv":2,"q":"Diketahui \\(\\vec a=(3,4)\\) dan \\(\\vec b=(1,1)\\). Proyeksi vektor \\(\\vec a\\) pada \\(\\vec b\\) adalah ….","a":"\\(\\left(\\dfrac72,\\dfrac72\\right)\\)","s":["\\(\\vec a\\cdot\\vec b=3+4=7\\) dan \\(|\\vec b|^{2}=2\\).","Proyeksi vektor \\(=\\dfrac{7}{2}(1,1)=\\left(\\dfrac72,\\dfrac72\\right)\\)."]},{"n":123,"f":"isian","lv":2,"q":"Diketahui titik \\(A(1,2,3)\\) dan \\(B(7,8,9)\\). Titik \\(P\\) terletak pada \\(AB\\) dengan \\(AP:PB=1:2\\). Koordinat \\(P\\) adalah ….","a":"\\(P(3,4,5)\\)","s":["\\(m=1\\) dan \\(n=2\\): \\(\\vec p=\\dfrac{n\\vec a+m\\vec b}{m+n}=\\dfrac{2(1,2,3)+(7,8,9)}{3}\\).","\\(\\vec p=\\dfrac{(9,12,15)}{3}=(3,4,5)\\)."]},{"n":124,"f":"isian","lv":2,"q":"Vektor \\(\\vec a=(2,k,-1)\\) tegak lurus dengan \\(\\vec b=(3,4,2)\\). Nilai \\(k\\) adalah ….","a":"\\(-1\\)","s":["Tegak lurus berarti \\(\\vec a\\cdot\\vec b=0\\): \\(6+4k-2=0\\).","\\(4k=-4\\) sehingga \\(k=-1\\)."]},{"n":125,"f":"isian","lv":2,"q":"Tabel berikut menunjukkan nilai ulangan 20 siswa. Rata-rata nilai ulangan tersebut adalah ….","tbl":[["Nilai","50–59","60–69","70–79","80–89"],["Frekuensi","4","6","8","2"]],"a":"\\(68{,}5\\)","s":["Titik tengah kelas: \\(54{,}5;\\ 64{,}5;\\ 74{,}5;\\ 84{,}5\\).","\\(\\sum fx=4(54{,}5)+6(64{,}5)+8(74{,}5)+2(84{,}5)=218+387+596+169=1.370\\).","\\(\\bar x=\\dfrac{1.370}{20}=68{,}5\\)."]},{"n":126,"f":"isian","lv":2,"q":"Tabel berikut menunjukkan data tinggi tanaman (cm) dari 40 tanaman. Median data tersebut adalah ….","tbl":[["Tinggi","41–50","51–60","61–70","71–80","81–90"],["Frekuensi","4","8","16","8","4"]],"a":"\\(65{,}5\\)","s":["\\(\\tfrac n2=20\\). Frekuensi kumulatif: \\(4,\\ 12,\\ 28,\\ \\ldots\\) sehingga kelas median adalah 61–70.","\\(T_b=60{,}5\\), \\(F=12\\), \\(f=16\\), \\(p=10\\).","Median \\(=60{,}5+\\dfrac{20-12}{16}\\cdot10=60{,}5+5=65{,}5\\)."]},{"n":127,"f":"isian","lv":2,"q":"Tabel berikut menunjukkan data umur 30 pengunjung perpustakaan. Modus data tersebut adalah ….","tbl":[["Umur","40–49","50–59","60–69","70–79"],["Frekuensi","6","12","8","4"]],"a":"\\(55{,}5\\)","s":["Kelas modus adalah kelas dengan frekuensi terbesar, yaitu 50–59. \\(T_b=49{,}5\\), \\(p=10\\).","\\(d_1=12-6=6\\) dan \\(d_2=12-8=4\\).","Modus \\(=49{,}5+\\dfrac{6}{6+4}\\cdot10=55{,}5\\)."]},{"n":128,"f":"isian","lv":2,"q":"Tabel berikut menunjukkan data tinggi tanaman (cm) dari 40 tanaman. Kuartil bawah (\\(Q_1\\)) data tersebut adalah ….","tbl":[["Tinggi","41–50","51–60","61–70","71–80","81–90"],["Frekuensi","4","8","16","8","4"]],"a":"\\(58\\)","s":["\\(\\tfrac n4=10\\). Frekuensi kumulatif: \\(4,\\ 12,\\ \\ldots\\) sehingga \\(Q_1\\) berada di kelas 51–60.","\\(T_b=50{,}5\\), \\(F=4\\), \\(f=8\\), \\(p=10\\).","\\(Q_1=50{,}5+\\dfrac{10-4}{8}\\cdot10=50{,}5+7{,}5=58\\)."]},{"n":129,"f":"isian","lv":1,"q":"Data tinggi lompatan (cm) sekelompok atlet: \\(12,\\ 7,\\ 15,\\ 9,\\ 20,\\ 4\\). Jangkauan data tersebut adalah ….","a":"\\(16\\)","s":["Jangkauan \\(=x_{\\max}-x_{\\min}=20-4=16\\)."]},{"n":130,"f":"isian","lv":3,"q":"Tabel berikut menunjukkan data tinggi tanaman (cm) dari 40 tanaman. Jangkauan antarkuartil (IQR) data tersebut adalah ….","tbl":[["Tinggi","41–50","51–60","61–70","71–80","81–90"],["Frekuensi","4","8","16","8","4"]],"a":"\\(15\\)","s":["\\(Q_1=58\\) (kelas 51–60: \\(50{,}5+\\tfrac{10-4}{8}\\cdot10\\)).","\\(\\tfrac{3n}{4}=30\\), kelas 71–80 (kumulatif sebelumnya 28): \\(Q_3=70{,}5+\\dfrac{30-28}{8}\\cdot10=73\\).","\\(\\text{IQR}=Q_3-Q_1=73-58=15\\)."]},{"n":131,"f":"isian","lv":2,"q":"Varians (ragam) dari data \\(4,\\ 6,\\ 8,\\ 10,\\ 12\\) adalah ….","a":"\\(8\\)","s":["\\(\\bar x=\\dfrac{4+6+8+10+12}{5}=8\\).","\\(\\sum(x-\\bar x)^{2}=16+4+0+4+16=40\\).","\\(s^{2}=\\dfrac{40}{5}=8\\)."]},{"n":132,"f":"isian","lv":2,"q":"Simpangan baku dari data \\(2,\\ 4,\\ 4,\\ 4,\\ 5,\\ 5,\\ 7,\\ 9\\) adalah ….","a":"\\(2\\)","s":["\\(\\bar x=\\dfrac{40}{8}=5\\).","\\(\\sum(x-\\bar x)^{2}=9+1+1+1+0+0+4+16=32\\), sehingga \\(s^{2}=\\dfrac{32}{8}=4\\).","\\(s=\\sqrt4=2\\)."]},{"n":133,"f":"isian","lv":1,"q":"Nilai dari \\(\\dfrac{8!}{6!}\\) adalah ….","a":"\\(56\\)","s":["\\(\\dfrac{8!}{6!}=\\dfrac{8\\cdot7\\cdot6!}{6!}=8\\cdot7=56\\)."]},{"n":134,"f":"isian","lv":2,"q":"Dari 8 siswa akan dipilih ketua, wakil ketua, dan sekretaris. Banyak susunan pengurus yang mungkin adalah ….","a":"\\(336\\)","s":["Urutan jabatan diperhatikan, sehingga memakai permutasi.","\\({}_{8}P_{3}=\\dfrac{8!}{5!}=8\\cdot7\\cdot6=336\\)."]},{"n":135,"f":"isian","lv":2,"q":"Dari 7 pria dan 5 wanita akan dibentuk tim beranggotakan 4 orang yang terdiri atas 2 pria dan 2 wanita. Banyak tim yang dapat dibentuk adalah ….","a":"\\(210\\)","s":["Urutan tidak diperhatikan, sehingga memakai kombinasi.","\\({}_{7}C_{2}\\times{}_{5}C_{2}=21\\times10=210\\)."]},{"n":136,"f":"pg","lv":3,"q":"Banyak susunan huruf berbeda yang dapat dibentuk dari semua huruf pada kata MATEMATIKA adalah ….","opts":["\\(3.628.800\\)","\\(151.200\\)","\\(75.600\\)","\\(302.400\\)"],"key":"B","s":["Ada 10 huruf: M muncul 2 kali, A muncul 3 kali, T muncul 2 kali, sedangkan E, I, K masing-masing 1 kali.","\\(\\dfrac{10!}{2!\\,3!\\,2!}=\\dfrac{3.628.800}{24}=151.200\\) (pilihan B)."]},{"n":137,"f":"isian","lv":1,"q":"Enam orang duduk mengelilingi sebuah meja bundar. Banyak susunan duduk yang berbeda adalah ….","a":"\\(120\\)","s":["Permutasi siklis: \\((n-1)!=(6-1)!=5!=120\\)."]},{"n":138,"f":"isian","lv":1,"q":"Dua dadu dilempar bersamaan satu kali. Peluang munculnya jumlah mata dadu 8 adalah ….","a":"\\(\\dfrac{5}{36}\\)","s":["Ruang sampel \\(n(S)=36\\).","Pasangan berjumlah 8: \\((2,6),(3,5),(4,4),(5,3),(6,2)\\), jadi \\(n(A)=5\\).","\\(P(A)=\\dfrac{5}{36}\\)."]},{"n":139,"f":"isian","lv":2,"q":"Tiga koin dilempar bersamaan satu kali. Peluang munculnya paling sedikit satu gambar adalah ….","a":"\\(\\dfrac{7}{8}\\)","s":["Kejadian komplemen: tidak ada gambar (semua angka), peluangnya \\(\\left(\\tfrac12\\right)^{3}=\\tfrac18\\).","\\(P=1-\\tfrac18=\\tfrac78\\)."]},{"n":140,"f":"isian","lv":2,"q":"Dari 20 kartu bernomor 1 sampai 20 diambil satu kartu secara acak. Peluang terambil kartu bernomor genap atau kelipatan 3 adalah ….","a":"\\(\\dfrac{13}{20}\\)","s":["Genap: 10 kartu. Kelipatan 3: \\(3,6,9,12,15,18\\) = 6 kartu. Keduanya (kelipatan 6): \\(6,12,18\\) = 3 kartu.","\\(P(A\\cup B)=\\dfrac{10}{20}+\\dfrac{6}{20}-\\dfrac{3}{20}=\\dfrac{13}{20}\\)."]},{"n":141,"f":"isian","lv":2,"q":"Di sebuah kelas yang terdiri atas 30 siswa, 20 siswa gemar Matematika (M), 15 siswa gemar Fisika (F), dan 9 siswa gemar keduanya. Jika seorang siswa dipilih secara acak dan ia gemar Fisika, peluang ia juga gemar Matematika adalah ….","a":"\\(\\dfrac{3}{5}\\)","s":["\\(P(F)=\\dfrac{15}{30}\\) dan \\(P(M\\cap F)=\\dfrac{9}{30}\\).","\\(P(M\\mid F)=\\dfrac{P(M\\cap F)}{P(F)}=\\dfrac{9}{15}=\\dfrac35\\)."]},{"n":142,"f":"bs","lv":2,"q":"Kejadian \\(A\\) dan \\(B\\) saling bebas dengan \\(P(A)=0{,}5\\) dan \\(P(B)=0{,}2\\). Tentukan benar atau salah tiap pernyataan berikut.","stm":[["\\(P(A\\cap B)=0{,}1\\).",true],["\\(P(A\\cup B)=0{,}7\\).",false],["\\(P(A\\mid B)=0{,}5\\).",true]],"s":["Saling bebas: \\(P(A\\cap B)=P(A)P(B)=0{,}5\\times0{,}2=0{,}1\\) (pernyataan 1 benar).","\\(P(A\\cup B)=0{,}5+0{,}2-0{,}1=0{,}6\\), bukan \\(0{,}7\\) (pernyataan 2 salah).","\\(P(A\\mid B)=\\dfrac{0{,}1}{0{,}2}=0{,}5=P(A)\\) (pernyataan 3 benar)."]},{"n":143,"f":"isian","lv":2,"q":"Sebuah dadu dilempar sebanyak 120 kali. Frekuensi harapan munculnya mata dadu prima adalah ….","a":"\\(60\\) kali","s":["Mata dadu prima: \\(2,3,5\\), sehingga \\(P=\\dfrac36=\\dfrac12\\).","\\(F_h=n\\cdot P=120\\cdot\\dfrac12=60\\)."]},{"n":144,"f":"isian","lv":2,"q":"Sebuah koin dilempar 5 kali. Peluang muncul tepat 3 kali sisi gambar adalah ….","a":"\\(\\dfrac{5}{16}\\)","s":["\\(P(X=3)={}_{5}C_{3}\\left(\\tfrac12\\right)^{3}\\left(\\tfrac12\\right)^{2}=10\\cdot\\dfrac1{32}\\).","\\(=\\dfrac{10}{32}=\\dfrac{5}{16}\\)."]},{"n":145,"f":"isian","lv":2,"q":"Peluang sebuah produk cacat adalah 0,05. Dari 400 produk, rata-rata banyak produk cacat yang diharapkan adalah ….","a":"\\(20\\) produk","s":["Distribusi binomial: \\(\\mu=np=400\\times0{,}05=20\\)."]},{"n":146,"f":"isian","lv":2,"q":"Sebuah percobaan binomial dilakukan sebanyak \\(n=100\\) kali dengan peluang sukses \\(p=0{,}2\\). Variansinya adalah ….","a":"\\(16\\)","s":["\\(q=1-p=0{,}8\\).","\\(\\sigma^{2}=npq=100\\times0{,}2\\times0{,}8=16\\)."]},{"n":147,"f":"isian","lv":2,"q":"Nilai ujian suatu kelas berdistribusi normal dengan rata-rata 70 dan simpangan baku 8. Skor baku (\\(z\\)) untuk siswa yang mendapat nilai 86 adalah ….","a":"\\(2\\)","s":["\\(z=\\dfrac{x-\\mu}{\\sigma}=\\dfrac{86-70}{8}=2\\)."]},{"n":148,"f":"isian","lv":2,"q":"Nilai dari \\(\\displaystyle\\lim_{x\\to0}\\dfrac{\\sin5x}{2x}\\) adalah ….","a":"\\(\\dfrac52\\)","s":["\\(\\dfrac{\\sin5x}{2x}=\\dfrac52\\cdot\\dfrac{\\sin5x}{5x}\\).","Karena \\(\\displaystyle\\lim_{u\\to0}\\dfrac{\\sin u}{u}=1\\), hasilnya \\(\\dfrac52\\)."]},{"n":149,"f":"isian","lv":2,"q":"Nilai dari \\(\\displaystyle\\lim_{x\\to0}\\dfrac{\\tan6x}{3x}\\) adalah ….","a":"\\(2\\)","s":["\\(\\dfrac{\\tan6x}{3x}=2\\cdot\\dfrac{\\tan6x}{6x}\\).","Karena \\(\\displaystyle\\lim_{u\\to0}\\dfrac{\\tan u}{u}=1\\), hasilnya \\(2\\)."]},{"n":150,"f":"isian","lv":2,"q":"Nilai dari \\(\\displaystyle\\lim_{x\\to\\infty}\\left(1+\\dfrac2x\\right)^{x}\\) adalah ….","a":"\\(e^{2}\\)","s":["Misalkan \\(u=\\dfrac x2\\), maka \\(\\left(1+\\dfrac2x\\right)^{x}=\\left[\\left(1+\\dfrac1u\\right)^{u}\\right]^{2}\\).","Untuk \\(u\\to\\infty\\), hasilnya \\(e^{2}\\)."]},{"n":151,"f":"isian","lv":2,"q":"Nilai dari \\(\\displaystyle\\lim_{x\\to2}\\dfrac{x^{4}-16}{x-2}\\) adalah ….","a":"\\(32\\)","s":["Rumus \\(\\displaystyle\\lim_{x\\to a}\\dfrac{x^{n}-a^{n}}{x-a}=na^{n-1}\\) dengan \\(n=4\\), \\(a=2\\).","\\(4\\cdot2^{3}=32\\)."]},{"n":152,"f":"isian","lv":2,"q":"Nilai dari \\(\\displaystyle\\lim_{x\\to\\infty}\\dfrac{6x^{3}-2x+1}{3x^{3}+x^{2}}\\) adalah ….","a":"\\(2\\)","s":["Pangkat tertinggi pembilang dan penyebut sama (\\(n=m=3\\)), sehingga hasilnya perbandingan koefisien \\(\\dfrac ab\\).","\\(\\dfrac63=2\\)."]},{"n":153,"f":"isian","lv":1,"q":"Diketahui \\(f(x)=3x^{4}-2x^{2}+5\\). Nilai \\(f'(1)\\) adalah ….","a":"\\(8\\)","s":["\\(f'(x)=12x^{3}-4x\\).","\\(f'(1)=12-4=8\\)."]},{"n":154,"f":"isian","lv":1,"q":"Diketahui \\(f(x)=3e^{x}-x^{2}\\). Nilai \\(f'(0)\\) adalah ….","a":"\\(3\\)","s":["\\(f'(x)=3e^{x}-2x\\).","\\(f'(0)=3\\cdot1-0=3\\)."]},{"n":155,"f":"isian","lv":2,"q":"Diketahui \\(f(x)=2^{x}\\). Nilai \\(f'(3)\\) adalah ….","a":"\\(8\\ln2\\)","s":["\\(f'(x)=2^{x}\\ln2\\).","\\(f'(3)=2^{3}\\ln2=8\\ln2\\)."]},{"n":156,"f":"isian","lv":1,"q":"Diketahui \\(f(x)=\\ln x+x^{2}\\). Nilai \\(f'(2)\\) adalah ….","a":"\\(\\dfrac92\\)","s":["\\(f'(x)=\\dfrac1x+2x\\).","\\(f'(2)=\\dfrac12+4=\\dfrac92\\)."]},{"n":157,"f":"isian","lv":1,"q":"Diketahui \\(f(x)=2\\sin x+x\\). Nilai \\(f'\\!\\left(\\dfrac\\pi3\\right)\\) adalah ….","a":"\\(2\\)","s":["\\(f'(x)=2\\cos x+1\\).","\\(f'\\!\\left(\\tfrac\\pi3\\right)=2\\cdot\\tfrac12+1=2\\)."]},{"n":158,"f":"isian","lv":1,"q":"Diketahui \\(f(x)=3\\cos x\\). Nilai \\(f'\\!\\left(\\dfrac\\pi6\\right)\\) adalah ….","a":"\\(-\\dfrac32\\)","s":["\\(f'(x)=-3\\sin x\\).","\\(f'\\!\\left(\\tfrac\\pi6\\right)=-3\\cdot\\tfrac12=-\\tfrac32\\)."]},{"n":159,"f":"isian","lv":2,"q":"Diketahui \\(f(x)=\\tan x\\). Nilai \\(f'\\!\\left(\\dfrac\\pi4\\right)\\) adalah ….","a":"\\(2\\)","s":["\\(f'(x)=\\sec^{2}x=\\dfrac{1}{\\cos^{2}x}\\).","\\(f'\\!\\left(\\tfrac\\pi4\\right)=\\dfrac{1}{(\\sqrt2/2)^{2}}=2\\)."]},{"n":160,"f":"isian","lv":2,"q":"Diketahui \\(f(x)=(x^{2}+1)(3x-2)\\). Nilai \\(f'(1)\\) adalah ….","a":"\\(8\\)","s":["Aturan hasil kali: \\(f'(x)=2x(3x-2)+(x^{2}+1)\\cdot3\\).","\\(f'(1)=2(1)+2\\cdot3=2+6=8\\)."]},{"n":161,"f":"isian","lv":2,"q":"Diketahui \\(f(x)=\\dfrac{2x+1}{x-3}\\). Nilai \\(f'(4)\\) adalah ….","a":"\\(-7\\)","s":["\\(f'(x)=\\dfrac{2(x-3)-(2x+1)\\cdot1}{(x-3)^{2}}=\\dfrac{-7}{(x-3)^{2}}\\).","\\(f'(4)=\\dfrac{-7}{1^{2}}=-7\\)."]},{"n":162,"f":"isian","lv":2,"q":"Diketahui \\(f(x)=(3x^{2}-1)^{4}\\). Nilai \\(f'(1)\\) adalah ….","a":"\\(192\\)","s":["Aturan rantai: \\(f'(x)=4(3x^{2}-1)^{3}\\cdot6x=24x(3x^{2}-1)^{3}\\).","\\(f'(1)=24\\cdot2^{3}=192\\)."]},{"n":163,"f":"isian","lv":2,"q":"Persamaan garis singgung kurva \\(y=x^{2}-4x+3\\) di titik berabsis \\(x=3\\) adalah ….","a":"\\(y=2x-6\\)","s":["\\(f(3)=9-12+3=0\\), titik singgung \\((3,0)\\).","\\(f'(x)=2x-4\\) sehingga gradien \\(f'(3)=2\\).","\\(y-0=2(x-3)\\), yaitu \\(y=2x-6\\)."]},{"n":164,"f":"isian","lv":1,"q":"Hasil dari \\(\\displaystyle\\int(6x^{2}-4x+1)\\,dx\\) adalah ….","a":"\\(2x^{3}-2x^{2}+x+C\\)","s":["\\(\\int6x^{2}dx=2x^{3}\\), \\(\\int4x\\,dx=2x^{2}\\), \\(\\int1\\,dx=x\\).","Hasilnya \\(2x^{3}-2x^{2}+x+C\\)."]},{"n":165,"f":"isian","lv":1,"q":"Hasil dari \\(\\displaystyle\\int\\left(\\dfrac3x+2x\\right)dx\\) adalah ….","a":"\\(3\\ln|x|+x^{2}+C\\)","s":["\\(\\int\\dfrac3x\\,dx=3\\ln|x|\\) dan \\(\\int2x\\,dx=x^{2}\\)."]},{"n":166,"f":"isian","lv":1,"q":"Hasil dari \\(\\displaystyle\\int(2e^{x}-3)\\,dx\\) adalah ….","a":"\\(2e^{x}-3x+C\\)","s":["\\(\\int2e^{x}dx=2e^{x}\\) dan \\(\\int3\\,dx=3x\\)."]},{"n":167,"f":"isian","lv":1,"q":"Hasil dari \\(\\displaystyle\\int(4\\sin x+1)\\,dx\\) adalah ….","a":"\\(-4\\cos x+x+C\\)","s":["\\(\\int\\sin x\\,dx=-\\cos x\\), sehingga \\(\\int4\\sin x\\,dx=-4\\cos x\\).","Ditambah \\(\\int1\\,dx=x\\)."]},{"n":168,"f":"isian","lv":1,"q":"Hasil dari \\(\\displaystyle\\int(3\\cos x-2x)\\,dx\\) adalah ….","a":"\\(3\\sin x-x^{2}+C\\)","s":["\\(\\int3\\cos x\\,dx=3\\sin x\\) dan \\(\\int2x\\,dx=x^{2}\\)."]},{"n":169,"f":"isian","lv":2,"q":"Nilai dari \\(\\displaystyle\\int_{0}^{\\pi/4}\\sec^{2}x\\,dx\\) adalah ….","a":"\\(1\\)","s":["\\(\\int\\sec^{2}x\\,dx=\\tan x\\).","\\(\\tan\\tfrac\\pi4-\\tan0=1-0=1\\)."]},{"n":170,"f":"isian","lv":2,"q":"Nilai dari \\(\\displaystyle\\int_{1}^{3}(2x+1)\\,dx\\) adalah ….","a":"\\(10\\)","s":["\\(F(x)=x^{2}+x\\).","\\(F(3)-F(1)=(9+3)-(1+1)=10\\)."]},{"n":171,"f":"isian","lv":3,"q":"Hasil dari \\(\\displaystyle\\int6x(3x^{2}+1)^{4}\\,dx\\) adalah ….","a":"\\(\\dfrac{(3x^{2}+1)^{5}}{5}+C\\)","s":["Misalkan \\(u=3x^{2}+1\\), maka \\(du=6x\\,dx\\).","\\(\\int u^{4}du=\\dfrac{u^{5}}{5}+C=\\dfrac{(3x^{2}+1)^{5}}{5}+C\\)."]},{"n":172,"f":"isian","lv":3,"q":"Hasil dari \\(\\displaystyle\\int x\\,e^{x}\\,dx\\) adalah ….","a":"\\((x-1)e^{x}+C\\)","s":["Integral parsial: \\(u=x\\) dan \\(dv=e^{x}dx\\), sehingga \\(du=dx\\) dan \\(v=e^{x}\\).","\\(\\int xe^{x}dx=xe^{x}-\\int e^{x}dx=xe^{x}-e^{x}+C=(x-1)e^{x}+C\\)."]},{"n":173,"f":"isian","lv":3,"q":"Luas daerah yang dibatasi oleh kurva \\(y=x^{2}\\) dan garis \\(y=x+2\\) adalah … satuan luas.","a":"\\(\\dfrac92\\)","s":["Titik potong: \\(x^{2}=x+2\\) sehingga \\((x-2)(x+1)=0\\), yaitu \\(x=-1\\) dan \\(x=2\\).","Pada selang itu garis berada di atas parabola: \\(L=\\int_{-1}^{2}(x+2-x^{2})\\,dx=\\left[\\tfrac{x^{2}}2+2x-\\tfrac{x^{3}}3\\right]_{-1}^{2}\\).","\\(=\\left(2+4-\\tfrac83\\right)-\\left(\\tfrac12-2+\\tfrac13\\right)=\\tfrac{10}3+\\tfrac76=\\tfrac92\\)."]},{"n":174,"f":"isian","lv":3,"q":"Daerah yang dibatasi kurva \\(y=\\sqrt x\\), sumbu-\\(x\\), dan garis \\(x=4\\) diputar \\(360^\\circ\\) mengelilingi sumbu-\\(x\\). Volume benda putar yang terbentuk adalah … satuan volume.","a":"\\(8\\pi\\)","s":["\\(V=\\pi\\int_{0}^{4}(\\sqrt x)^{2}dx=\\pi\\int_{0}^{4}x\\,dx\\).","\\(=\\pi\\left[\\tfrac{x^{2}}2\\right]_{0}^{4}=\\pi\\cdot8=8\\pi\\)."]},{"n":175,"f":"isian","lv":3,"q":"Daerah yang dibatasi kurva \\(y=x^{2}\\) dan garis \\(y=x\\) diputar \\(360^\\circ\\) mengelilingi sumbu-\\(x\\). Volume benda putar yang terbentuk adalah … satuan volume.","a":"\\(\\dfrac{2\\pi}{15}\\)","s":["Titik potong: \\(x^{2}=x\\) sehingga \\(x=0\\) dan \\(x=1\\). Pada selang itu \\(y=x\\) di atas \\(y=x^{2}\\).","\\(V=\\pi\\int_{0}^{1}\\left(x^{2}-x^{4}\\right)dx=\\pi\\left[\\tfrac{x^{3}}3-\\tfrac{x^{5}}5\\right]_{0}^{1}\\).","\\(=\\pi\\left(\\tfrac13-\\tfrac15\\right)=\\dfrac{2\\pi}{15}\\)."]}];
+const SOAL = {};
+SOAL_LIST.forEach(p => { SOAL[p.n] = p; });
+
+/* Label kisi-kisi per kelompok rumus. Hanya materi yang disebut langsung di kisi-kisi diberi Wajib atau Lanjut. */
+const TAG = {
+  'Eksponen dan logaritma': ['dukung'], 'Persamaan dan fungsi kuadrat': ['wajib'], 'Pertidaksamaan': ['dukung'],
+  'Fungsi': ['wajib'], 'Barisan dan deret': ['wajib'], 'Sistem persamaan linear dua variabel': ['wajib'],
+  'Matriks': ['lanjut'], 'Polinomial': ['lanjut'],
+  'Bentuk akar': ['dukung'], 'FPB, KPK, dan bunga': ['dukung'], 'Bilangan kompleks': ['dukung'],
+  'Bangun datar': ['wajib'], 'Bangun ruang': ['wajib'],
+  'Trigonometri': ['wajib', 'dukung'], 'Nilai sudut istimewa': ['wajib'], 'Perbandingan dasar dan identitas': ['wajib'], 'Sudut berelasi': ['wajib'],
+  'Jumlah, selisih, dan sudut ganda': ['dukung'], 'Perkalian dan penjumlahan': ['dukung'], 'Aturan pada segitiga sembarang': ['dukung'],
+  'Bentuk a cos x + b sin x dan persamaan trigonometri': ['dukung'],
+  'Geometri analitik': ['wajib', 'lanjut'], 'Transformasi geometri': ['wajib', 'lanjut'], 'Vektor': ['lanjut'],
+  'Statistika': ['wajib'], 'Kaidah pencacahan': ['dukung'], 'Peluang': ['wajib'], 'Distribusi binomial dan normal': ['dukung'],
+  'Limit': ['lanjut'], 'Turunan': ['dukung'], 'Integral': ['dukung'], 'Luas dan volume benda putar': ['dukung']
+};
+const KNOTE = {
+  'Eksponen dan logaritma': 'Dasar untuk fungsi eksponen dan logaritma yang disebut di Matematika Lanjut.',
+  'Pertidaksamaan': 'Soal nilai mutlak. Kisi-kisi hanya menyebut fungsi nilai mutlak di Matematika Lanjut.',
+  'Geometri analitik': 'Garis dan jarak termasuk Wajib (fungsi linear, jarak dua objek). Lingkaran termasuk Matematika Lanjut.',
+  'Jumlah, selisih, dan sudut ganda': 'Kisi-kisi Wajib hanya menyebut perbandingan trigonometri.',
+  'Perkalian dan penjumlahan': 'Kisi-kisi Wajib hanya menyebut perbandingan trigonometri.',
+  'Aturan pada segitiga sembarang': 'Kisi-kisi Wajib hanya menyebut perbandingan trigonometri.',
+  'Bentuk a cos x + b sin x dan persamaan trigonometri': 'Kisi-kisi Wajib hanya menyebut perbandingan trigonometri.',
+  'Kaidah pencacahan': 'Rincian sub-elemen "Aturan" pada Data dan Peluang tidak terbaca di sumber yang saya temukan.',
+  'Distribusi binomial dan normal': 'Tidak disebut di kisi-kisi yang saya temukan.',
+  'Turunan': 'Satu sumber menyebut turunan di Matematika Lanjut, sumber yang lebih rinci hanya menyebut limit. Cek kisi-kisi resmi.',
+  'Integral': 'Tidak disebut di kisi-kisi yang saya temukan. Dipakai sebagai pengayaan.',
+  'Luas dan volume benda putar': 'Tidak disebut di kisi-kisi yang saya temukan. Dipakai sebagai pengayaan.'
+};
+const TAGNAME = { wajib: 'Wajib', lanjut: 'Lanjut', dukung: 'Pendukung' };
+const CNT = { wajib: 0, lanjut: 0, dukung: 0 };
+const FMT = { isian: 'Isian singkat', pg: 'Pilihan ganda', pgk: 'Pilihan ganda kompleks', bs: 'Benar / Salah' };
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+const content = document.getElementById('content');
+const nav = document.getElementById('nav');
+let n = 0;
+
+function addChip(label, id) {
+  const a = el('a', '', label);
+  a.href = '#' + id;
+  nav.append(a);
+}
+
+DATA.forEach(sec => {
+  const s = el('section', 'sec');
+  s.id = sec.id;
+  const first = n + 1;
+  const h2 = el('h2', '', sec.title);
+  s.append(h2);
+  const range = el('p', 'range');
+  s.append(range);
+  addChip(sec.title.replace('Geometri dan Pengukuran', 'Geometri').replace('Data dan Peluang', 'Data & Peluang'), sec.id);
+
+  sec.groups.forEach(g => {
+    if (g.id) addChip(g.h, g.id);
+    const gw = el('div', 'grp');
+    if (g.id) gw.id = g.id;
+    const tg = TAG[g.h] || [];
+    const gh = el('div', 'ghead');
+    gh.append(el(g.lvl === 4 ? 'h4' : 'h3', '', g.h));
+    tg.forEach(t => gh.append(el('span', 'tag t-' + t, TAGNAME[t])));
+    gw.append(gh);
+    gw.dataset.tags = tg.join(' ');
+    if (KNOTE[g.h]) gw.append(el('p', 'knote', KNOTE[g.h]));
+    if (g.pre) gw.append(el('p', 'pre', g.pre));
+    if (g.html) { const t = el('div'); t.innerHTML = g.html; gw.append(t.firstChild); }
+    if (g.items) {
+      const list = el('div', 'list');
+      g.items.forEach(it => {
+        if (!Array.isArray(it) && typeof it === 'object') { list.append(el('div', 'inote', it.n)); return; }
+        const tex = Array.isArray(it) ? it[0] : it;
+        const label = Array.isArray(it) ? it[1] : null;
+        n += 1;
+        tg.forEach(t => { CNT[t] += 1; });
+        const row = el('div', 'row');
+        row.style.setProperty('--c', 'var(--n' + (((n - 1) % 7) + 1) + ')');
+        row.append(el('div', 'no', '(' + n + ')'));
+        const fx = el('div', 'fx');
+        if (label) fx.append(el('div', 'lbl', label));
+        fx.append(el('span', 'm', '\\(\\displaystyle ' + tex + '\\)'));
+        row.append(fx);
+        if (SOAL[n]) row.append(makeSoal(n));
+        list.append(row);
+      });
+      gw.append(list);
+    }
+    if (g.notes) {
+      const ul = el('ul', 'notes');
+      g.notes.forEach(t => ul.append(el('li', '', t)));
+      gw.append(ul);
+    }
+    s.append(gw);
+  });
+  range.textContent = 'Rumus (' + first + ') sampai (' + n + ')';
+  content.append(s);
+});
+
+document.getElementById('total').textContent = n;
+document.getElementById('nsec').textContent = DATA.length;
+document.getElementById('nsoal').textContent = Object.keys(SOAL).length;
+
+/* Contoh soal: isinya dibuat saat pertama kali dibuka, lalu rumusnya digambar. */
+let tsChain = Promise.resolve();
+function typeset(node) {
+  tsChain = tsChain
+    .then(() => (window.MathJax && MathJax.startup ? MathJax.startup.promise : null))
+    .then(() => (window.MathJax && MathJax.typesetPromise ? MathJax.typesetPromise([node]) : null))
+    .catch(() => {});
+}
+
+function joinDan(list) {
+  return list.length < 3 ? list.join(' dan ') : list.slice(0, -1).join(', ') + ' dan ' + list[list.length - 1];
+}
+
+// ============================================================
+// 🔥 FIREBASE & CEK STATUS PREMIUM
+// ============================================================
+const firebaseConfig = {
+  apiKey: "AIzaSyCu4GQa-EOaPhpQP_y_QcsJxs05adQU2-M",
+  authDomain: "math314-app.firebaseapp.com",
+  databaseURL: "https://math314-app-default-rtdb.firebaseio.com",
+  projectId: "math314-app",
+  storageBucket: "math314-app.firebasestorage.app",
+  messagingSenderId: "9019551034",
+  appId: "1:9019551034:web:de0c5e2b8b20c18ca0b403"
+};
+
+if (typeof firebase !== 'undefined' && !firebase.apps.length) {
+  firebase.initializeApp(firebaseConfig);
+}
+const auth = typeof firebase !== 'undefined' ? firebase.auth() : null;
+const db = typeof firebase !== 'undefined' ? firebase.database() : null;
+
+
+function checkPremiumStatus(val) {
+  if (!val) return false;
+  const until = Math.max(Number(val.premium_until) || 0, Number(val.premiumExpired) || 0);
+  const now = Date.now();
+  if (until > now) return true;
+  if (val.isPremium === true || val.is_premium === true || val.tka_premium === true) {
+    return !until || until > now;
+  }
+  return false;
+}
+
+function registerJawab(jw, sum, mark) {
+  JAWAB_REGISTRY.push({ jw, sum, mark });
+}
+
+function updatePembahasanAccess() {
+  const showAns = document.getElementById('showans');
+  const lblShowAns = document.getElementById('lblShowAns');
+  const vbarPremBadge = document.getElementById('vbarPremBadge');
+
+  if (showAns) showAns.disabled = false;
+  if (vbarPremBadge) vbarPremBadge.hidden = true;
+  if (lblShowAns) lblShowAns.title = 'Kunci jawaban ditampilkan saat scroll otomatis (pembahasan disembunyikan)';
+
+  JAWAB_REGISTRY.forEach(({ jw, sum, mark }) => {
+    if (isPremium) {
+      jw.classList.remove('locked');
+      sum.textContent = 'Lihat jawaban dan pembahasan';
+      if (allOpen) {
+        jw.open = true;
+      }
+      mark();
+    } else {
+      jw.classList.add('locked');
+      jw.open = false;
+      sum.innerHTML = '🔒 Lihat jawaban dan pembahasan <span class="lock-tag">Premium</span>';
+      mark();
+    }
+  });
+}
+
+function renderUserStatus() {
+  const card = document.getElementById('premiumStatusBar');
+  const badge = document.getElementById('premBadge');
+  const text = document.getElementById('premText');
+  const actions = document.getElementById('premActions');
+  const modalLogin = document.getElementById('premModalLogin');
+  const modalStatus = document.getElementById('premModalUserStatus');
+
+  if (!card || !badge || !text || !actions) return;
+
+  if (!authLoaded) {
+    badge.className = 'prem-badge load';
+    badge.textContent = 'Memeriksa';
+    text.textContent = 'Memeriksa status akun dan langganan Anda...';
+    actions.innerHTML = '';
+    return;
+  }
+
+  if (isPremium) {
+    card.className = 'prem-card is-premium';
+    badge.className = 'prem-badge prem';
+    badge.textContent = '👑 Premium Aktif';
+    const expText = premiumUntil ? ` (s/d ${new Date(premiumUntil).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })})` : '';
+    text.innerHTML = `Halo, <strong>${currentUser ? (currentUser.displayName || currentUser.email) : 'Member'}</strong>${expText}. Seluruh tombol pembahasan terbuka!`;
+    actions.innerHTML = `
+      <button type="button" class="prem-btn prem-btn-primary" id="btnToggleAllPembahasan">Buka Semua Pembahasan</button>
+      <button type="button" class="prem-btn prem-btn-danger" id="btnLogout">Keluar</button>
+    `;
+    const btnToggle = document.getElementById('btnToggleAllPembahasan');
+    if (btnToggle) {
+      btnToggle.addEventListener('click', () => {
+        const anyClosed = JAWAB_REGISTRY.some(item => !item.jw.open);
+        JAWAB_REGISTRY.forEach(item => { item.jw.open = anyClosed; item.mark(); });
+        btnToggle.textContent = anyClosed ? 'Tutup Semua Pembahasan' : 'Buka Semua Pembahasan';
+      });
+    }
+    const btnLogout = document.getElementById('btnLogout');
+    if (btnLogout && auth) btnLogout.addEventListener('click', () => auth.signOut());
+    if (modalLogin) modalLogin.style.display = 'none';
+    if (modalStatus && currentUser) modalStatus.innerHTML = `Akun Anda: <strong>${currentUser.email}</strong> (👑 Premium Aktif)`;
+  } else if (currentUser) {
+    card.className = 'prem-card not-premium';
+    badge.className = 'prem-badge free';
+    badge.textContent = 'Akun Reguler';
+    text.innerHTML = `Masuk sebagai <strong>${currentUser.displayName || currentUser.email}</strong>. Tombol pembahasan dikunci khusus member Premium.`;
+    actions.innerHTML = `
+      <button type="button" class="prem-btn prem-btn-gold" id="btnBuyPrem">⭐ Upgrade Premium (Rp 10.000)</button>
+      <button type="button" class="prem-btn prem-btn-danger" id="btnLogout">Keluar</button>
+    `;
+    const btnBuy = document.getElementById('btnBuyPrem');
+    if (btnBuy) btnBuy.addEventListener('click', goToCheckout);
+    const btnLogout = document.getElementById('btnLogout');
+    if (btnLogout && auth) btnLogout.addEventListener('click', () => auth.signOut());
+    if (modalLogin) modalLogin.style.display = 'none';
+    if (modalStatus) modalStatus.innerHTML = `Anda masuk sebagai <strong>${currentUser.email}</strong> (Belum Premium).`;
+  } else {
+    card.className = 'prem-card not-premium';
+    badge.className = 'prem-badge free';
+    badge.textContent = '🔒 Belum Login';
+    text.innerHTML = 'Tombol kunci jawaban & langkah pembahasan 175 soal dikunci khusus anggota <strong>TKA Premium</strong>.';
+    actions.innerHTML = `
+      <button type="button" class="prem-btn prem-btn-primary" id="btnLoginTop">🔑 Masuk dengan Google</button>
+      <button type="button" class="prem-btn prem-btn-gold" id="btnBuyPrem">⭐ Beli Premium (Rp 10.000)</button>
+    `;
+    const btnLogin = document.getElementById('btnLoginTop');
+    if (btnLogin) btnLogin.addEventListener('click', loginGoogle);
+    const btnBuy = document.getElementById('btnBuyPrem');
+    if (btnBuy) btnBuy.addEventListener('click', goToCheckout);
+    if (modalLogin) modalLogin.style.display = 'inline-flex';
+    if (modalStatus) modalStatus.innerHTML = 'Anda belum login. Masuk atau beli paket untuk membuka pembahasan.';
+  }
+}
+
+function openPremiumModal() {
+  const modal = document.getElementById('premModal');
+  if (modal) modal.style.display = 'flex';
+}
+
+function closePremiumModal() {
+  const modal = document.getElementById('premModal');
+  if (modal) modal.style.display = 'none';
+}
+
+async function loginGoogle() {
+  if (!auth) return;
+  const provider = new firebase.auth.GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: 'select_account' });
+  try {
+    await auth.signInWithPopup(provider);
+  } catch (err) {
+    if (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment') {
+      alert('Browser ini memblokir jendela login Google. Salin alamat halaman ini dan buka di Chrome, lalu coba masuk lagi.');
+    } else if (err.code !== 'auth/popup-closed-by-user') {
+      alert('Gagal masuk: ' + (err.message || 'Coba lagi'));
+    }
+  }
+}
+
+function goToCheckout() {
+  const params = new URLSearchParams({
+    productId: 'premium_1bulan',
+    productName: 'Langganan TKA Premium (1 Bulan)',
+    price: '10000',
+    type: 'subscription'
+  });
+  if (currentUser) {
+    if (currentUser.displayName) params.set('name', currentUser.displayName);
+    if (currentUser.email) params.set('email', currentUser.email);
+  }
+  window.location.href = '/checkout.html?' + params.toString();
+}
+
+// Modal event listeners
+const modalClose = document.getElementById('premModalClose');
+if (modalClose) modalClose.addEventListener('click', closePremiumModal);
+const modalDismiss = document.getElementById('premModalDismiss');
+if (modalDismiss) modalDismiss.addEventListener('click', closePremiumModal);
+const modalOverlay = document.getElementById('premModal');
+if (modalOverlay) {
+  modalOverlay.addEventListener('click', (e) => {
+    if (e.target.id === 'premModal') closePremiumModal();
+  });
+}
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closePremiumModal();
+});
+const modalLoginBtn = document.getElementById('premModalLogin');
+if (modalLoginBtn) {
+  modalLoginBtn.addEventListener('click', async () => {
+    await loginGoogle();
+    closePremiumModal();
+  });
+}
+const modalCheckoutBtn = document.getElementById('premModalCheckout');
+if (modalCheckoutBtn) modalCheckoutBtn.addEventListener('click', goToCheckout);
+
+// Inisialisasi Auth Listener
+if (auth && db) {
+  auth.onAuthStateChanged((user) => {
+    currentUser = user;
+    authLoaded = true;
+    if (user) {
+      db.ref('users/' + user.uid).on('value', (snap) => {
+        const val = snap.val() || {};
+        const until = Math.max(Number(val.premium_until) || 0, Number(val.premiumExpired) || 0);
+        isPremium = checkPremiumStatus(val);
+        premiumUntil = until || null;
+        renderUserStatus();
+        updatePembahasanAccess();
+      });
+    } else {
+      isPremium = false;
+      premiumUntil = null;
+      renderUserStatus();
+      updatePembahasanAccess();
+    }
+  });
+} else {
+  authLoaded = true;
+  renderUserStatus();
+}
+
+function makeSoal(num) {
+  const p = SOAL[num];
+  const det = el('details', 'soal');
+  const sm = el('summary');
+  sm.append(el('span', '', 'Contoh soal'), el('span', 'pillm', FMT[p.f]), el('span', 'pillm', 'Level ' + p.lv));
+  det.append(sm);
+  const body = el('div', 'sbody');
+  det.append(body);
+  buildSoal(p, body);
+  det.open = true;
+  return det;
+}
+
+function buildSoal(p, body) {
+  body.append(el('p', 'sq', p.q));
+  if (p.tbl) {
+    const wrap = el('div', 'tbl-wrap');
+    const t = el('table');
+    p.tbl.forEach((r, i) => {
+      const tr = el('tr');
+      r.forEach((c, j) => tr.append(el(i === 0 || j === 0 ? 'th' : 'td', '', c)));
+      t.append(tr);
+    });
+    wrap.append(t);
+    body.append(wrap);
+  }
+  const optEls = [], stEls = [];
+  if (p.opts) {
+    const ol = el('ol', 'opts');
+    p.opts.forEach(o => { const li = el('li', '', o); ol.append(li); optEls.push(li); });
+    body.append(ol);
+  }
+  if (p.stm) {
+    const ol = el('ol', 'stms');
+    p.stm.forEach(s => { const li = el('li', '', s[0]); ol.append(li); stEls.push(li); });
+    body.append(ol);
+  }
+  const keyIdx = p.f === 'pg' ? ['ABCD'.indexOf(p.key)] : p.f === 'pgk' ? p.key.map(k => 'ABCD'.indexOf(k)) : [];
+  optEls.forEach((li, i) => li.dataset.ok = keyIdx.includes(i) ? '1' : '0');
+  stEls.forEach((li, i) => li.dataset.ok = p.stm[i][1] ? '1' : '0');
+  const jw = el('details', 'jawab');
+  const sum = el('summary', '', isPremium ? 'Lihat jawaban dan pembahasan' : 'Lihat jawaban dan pembahasan');
+  jw.append(sum);
+  const ans = el('div', 'ans');
+  ans.append(el('strong', '', 'Jawaban: '));
+  if (p.f === 'isian') ans.append(document.createTextNode(p.a));
+  else if (p.f === 'pg') ans.append(document.createTextNode(p.key + '. ' + p.opts[keyIdx[0]]));
+  else if (p.f === 'pgk') ans.append(document.createTextNode(joinDan(p.key)));
+  else ans.append(document.createTextNode(p.stm.map((s, i) => '(' + (i + 1) + ') ' + (s[1] ? 'Benar' : 'Salah')).join(', ')));
+  jw.append(ans);
+  const keyline = el('div', 'keyline');
+  keyline.append(el('strong', '', 'Jawaban: '));
+  keyline.append(document.createTextNode(ans.lastChild.textContent));
+  jw.append(el('h5', '', 'Pembahasan'));
+  const ol = el('ol', 'steps');
+  p.s.forEach(x => ol.append(el('li', '', x)));
+  jw.append(ol);
+  const mark = () => {
+    optEls.forEach((li, i) => li.classList.toggle('ok', jw.open && isPremium && keyIdx.includes(i)));
+    stEls.forEach((li, i) => { li.classList.toggle('ok', jw.open && isPremium && !!p.stm[i][1]); li.classList.toggle('bad', jw.open && isPremium && !p.stm[i][1]); });
+  };
+  jw.addEventListener('toggle', () => {
+    if (!isPremium && jw.open) {
+      jw.open = false;
+      openPremiumModal();
+      return;
+    }
+    mark();
+  });
+  jw.addEventListener('click', (e) => {
+    if (e.target.closest('summary')) {
+      if (!isPremium) {
+        e.preventDefault();
+        e.stopPropagation();
+        jw.open = false;
+        openPremiumModal();
+        return false;
+      }
+    }
+  });
+
+  registerJawab(jw, sum, mark);
+
+  if (isPremium) {
+    jw.open = true;
+    sum.textContent = 'Lihat jawaban dan pembahasan';
+    mark();
+  } else {
+    jw.open = false;
+    jw.classList.add('locked');
+    sum.innerHTML = '🔒 Lihat jawaban dan pembahasan <span class="lock-tag">Premium</span>';
+  }
+  body.append(keyline);
+  body.append(jw);
+}
+
+/* Penyaring kisi-kisi dan tombol buka semua */
+document.querySelectorAll('#filter button[data-f]').forEach(b => {
+  const c = b.querySelector('.cnt');
+  if (c) c.textContent = b.dataset.f === 'semua' ? n : CNT[b.dataset.f];
+  b.addEventListener('click', () => applyFilter(b.dataset.f));
+});
+function applyFilter(f) {
+  document.querySelectorAll('.grp').forEach(g => {
+    const tags = (g.dataset.tags || '').split(' ').filter(Boolean);
+    g.hidden = !(f === 'semua' || tags.includes(f));
+  });
+  document.querySelectorAll('.sec').forEach(s => { s.hidden = !s.querySelector('.grp:not([hidden])'); });
+  document.querySelectorAll('#filter button[data-f]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === f)));
+}
+const openAll = document.getElementById('openall');
+let allOpen = true;
+openAll.addEventListener('click', () => {
+  allOpen = !allOpen;
+  openAll.textContent = allOpen ? 'Tutup semua contoh soal' : 'Buka semua contoh soal';
+  const ds = Array.from(document.querySelectorAll('.soal')).filter(d => !d.closest('[hidden]'));
+  let i = 0;
+  (function chunk() {
+    const end = Math.min(i + 8, ds.length);
+    for (; i < end; i++) {
+      ds[i].open = allOpen;
+      const j = ds[i].querySelector('.jawab');
+      if (j) {
+        if (isPremium) {
+          j.open = allOpen;
+        } else {
+          j.open = false;
+        }
+      }
+    }
+    if (i < ds.length) setTimeout(chunk, 40);
+  })();
+});
+
+/* Mode video: layar bergulir pelan dari rumus (1) sampai rumus terakhir. */
+const vbar = document.getElementById('vbar');
+const goBtn = document.getElementById('go');
+const durSel = document.getElementById('dur');
+const showNo = document.getElementById('showno');
+const showSoal = document.getElementById('showsoal');
+const showAns = document.getElementById('showans');
+const lblShowAns = document.getElementById('lblShowAns');
+const vbarPremBadge = document.getElementById('vbarPremBadge');
+const badge = document.getElementById('badge');
+const countEl = document.getElementById('count');
+const scroller = () => document.scrollingElement || document.documentElement;
+let vstate = 'idle', raf = 0, elapsed = 0, t0 = 0, timer = 0, lastBadge = 0;
+
+function applyScrollDisplayMode() {
+  const wantSoal = showSoal ? showSoal.checked : true;
+  const wantKey = showAns ? showAns.checked : true;
+  document.querySelectorAll('.soal').forEach(s => { s.open = wantSoal; });
+  document.body.classList.toggle('showkey', wantKey);
+  const sd = document.getElementById('showdark');
+  document.body.classList.toggle('dark', sd ? sd.checked : true);
+}
+
+const maxY = () => scroller().scrollHeight - window.innerHeight;
+
+function updateBadge() {
+  if (!showNo.checked) { badge.hidden = true; return; }
+  const rows = document.querySelectorAll('.row');
+  const probe = window.innerHeight * 0.4;
+  let cur = 1;
+  for (let i = 0; i < rows.length; i++) {
+    if (rows[i].getBoundingClientRect().top <= probe) cur = i + 1; else break;
+  }
+  const modeTag = showAns && showAns.checked ? ' · Kunci' : '';
+  badge.textContent = '(' + cur + ') / ' + n + modeTag;
+  badge.hidden = false;
+}
+
+function frame(now) {
+  const total = Number(durSel.value) * 1000;
+  elapsed = now - t0;
+  const p = Math.min(1, elapsed / total);
+  scroller().scrollTop = p * maxY();
+  if (now - lastBadge > 120) { updateBadge(); lastBadge = now; }
+  if (p < 1) { raf = requestAnimationFrame(frame); } else { finish(); }
+}
+
+function runFrom(offset) {
+  vstate = 'play';
+  document.body.classList.add('rec');
+  t0 = performance.now() - offset;
+  raf = requestAnimationFrame(frame);
+}
+
+function pause() {
+  cancelAnimationFrame(raf);
+  vstate = 'pause';
+  document.body.classList.remove('rec');
+  badge.hidden = true;
+  goBtn.textContent = 'Lanjutkan';
+}
+
+function finish() {
+  cancelAnimationFrame(raf);
+  vstate = 'idle';
+  elapsed = 0;
+  document.body.classList.remove('rec');
+  badge.hidden = true;
+  goBtn.textContent = 'Mulai dari awal';
+}
+
+function countdown(then) {
+  let c = 3;
+  countEl.textContent = c;
+  countEl.classList.add('on');
+  document.body.classList.add('rec');
+  timer = setInterval(() => {
+    c -= 1;
+    if (c <= 0) { clearInterval(timer); countEl.classList.remove('on'); then(); }
+    else { countEl.textContent = c; }
+  }, 1000);
+}
+
+goBtn.addEventListener('click', () => {
+  if (vstate === 'pause') { countdown(() => runFrom(elapsed)); return; }
+  applyScrollDisplayMode();
+  scroller().scrollTop = 0;
+  elapsed = 0;
+  countdown(() => runFrom(0));
+});
+
+document.addEventListener('click', e => { if (vstate === 'play' && !vbar.contains(e.target)) pause(); }, true);
+['wheel', 'touchstart'].forEach(ev => window.addEventListener(ev, () => { if (vstate === 'play') pause(); }, { passive: true }));
+
+window.runAfterMathJax = () => {
+  if (window.MathJax && MathJax.typesetPromise) {
+    MathJax.typesetPromise().then(() => {
+      document.querySelectorAll('.m').forEach(m => { m.style.fontFamily = 'inherit'; m.style.whiteSpace = 'normal'; });
+    }).catch(() => {});
+  }
+};
+</script>
+
+<div id="premModal" class="prem-modal-overlay" style="display: none;">
+  <div class="prem-modal" role="dialog" aria-modal="true" aria-labelledby="premModalTitle">
+    <button type="button" class="prem-modal-close" id="premModalClose" aria-label="Tutup">&times;</button>
+    <h3 id="premModalTitle">🔒 Pembahasan Khusus Member Premium</h3>
+    <p>Kunci jawaban lengkap dan langkah-langkah penyelesaian untuk 175 soal ini hanya dapat dibuka oleh anggota <strong>TKA Premium</strong>.</p>
+    <ul class="prem-modal-perks">
+      <li><span>✅</span> <strong>175 Pembahasan Lengkap</strong> langkah demi langkah</li>
+      <li><span>✅</span> <strong>Akses Penuh Tes Diagnostik</strong> & materi persiapan TKA 2026</li>
+      <li><span>✅</span> Hanya <strong>Rp 10.000 / bulan</strong> tanpa perpanjangan otomatis</li>
+    </ul>
+    <div id="premModalUserStatus" style="font-size: 13.5px; margin-bottom: 14px; color: var(--muted);"></div>
+    <div class="prem-modal-actions">
+      <button type="button" class="prem-btn prem-btn-secondary" id="premModalDismiss">Tutup</button>
+      <button type="button" class="prem-btn prem-btn-primary" id="premModalLogin" style="display: none;">🔑 Masuk dengan Google</button>
+      <button type="button" class="prem-btn prem-btn-gold" id="premModalCheckout">⭐ Langganan Rp 10.000</button>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
+
