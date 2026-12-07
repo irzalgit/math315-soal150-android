@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prediksi UTBK 2027 - Pemutar Otomatis</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#1c2230;--mute:#6a7385;--acc:#2f5bea;--ok:#12a150;--okbg:#e5f7ed;--line:#e3e6ee;--fs:18px}
+*{box-sizing:border-box}
+html{scroll-behavior:auto}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:var(--fs);line-height:1.5;padding-bottom:0}
+header{padding:20px 16px 8px;text-align:center}
+h1{margin:0;font-size:1.3em}
+header p{margin:4px 0 0;color:var(--mute);font-size:.8em}
+#panel{max-width:820px;margin:8px auto;padding:12px 16px;background:var(--card);border:1px solid var(--line);border-radius:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:.75em}
+#panel label{display:flex;align-items:center;gap:6px}
+#panel input[type=number]{width:64px;padding:4px;font-size:1em}
+button{font:inherit;font-size:.85em;padding:8px 14px;border-radius:8px;border:1px solid var(--acc);background:var(--acc);color:#fff;cursor:pointer}
+button.sec{background:#fff;color:var(--acc)}
+main{max-width:820px;margin:0 auto;padding:0 12px 44px}
+.section{margin:0;scroll-margin-top:0;padding:14px 18px;background:var(--acc);color:#fff;border-radius:12px;font-weight:700;font-size:1.15em;scroll-margin-top:12px}
+.sub{margin:0;padding:10px 4px;font-weight:700;color:var(--acc);scroll-margin-top:0}
+.passage{background:#fffbea;border:1px solid #f0e2a0;border-radius:12px;padding:14px 16px;margin:0;scroll-margin-top:0;white-space:pre-line;min-height:calc(100dvh - 44px);display:flex;flex-direction:column;justify-content:center}
+.q{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:16px;margin:0;scroll-margin-top:0;min-height:calc(100dvh - 44px);display:flex;flex-direction:column;justify-content:center;transition:border-color .3s,box-shadow .3s}
+.q.active{border-color:var(--acc);box-shadow:0 0 0 4px rgba(47,91,234,.15)}
+.qt{font-weight:600;white-space:pre-line}
+.qn{display:inline-block;background:var(--acc);color:#fff;border-radius:8px;padding:0 9px;margin-right:8px;font-size:.85em}
+.opts{margin:10px 0 0;padding:0;list-style:none}
+.opts li{display:flex;gap:10px;padding:8px 10px;margin:6px 0;border:1px solid var(--line);border-radius:10px}
+.opts li b{min-width:1.4em;color:var(--acc)}
+.opts li.correct{background:var(--okbg);border-color:var(--ok)}
+.opts li.correct b{color:var(--ok)}
+.exp{visibility:visible;margin-top:12px;padding:12px 14px;background:var(--okbg);border-left:5px solid var(--ok);border-radius:8px;font-size:.92em}
+.q.shown .exp{visibility:visible}
+.exp strong{color:var(--ok)}
+.exp span{white-space:pre-line}
+#bar{position:fixed;left:0;right:0;bottom:0;height:44px;background:#101624;color:#fff;padding:0 12px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;z-index:9}
+#bar .prog{flex:1;height:6px;background:#2b3550;border-radius:4px;overflow:hidden}
+#bar .prog i{display:block;height:100%;width:0;background:#5b8cff;transition:width .3s}
+body.rec #panel,body.rec header{display:none}
+</style>
+</head>
+<body>
+<header>
+<h1>Prediksi Soal UTBK-SNBT 2027</h1>
+<p>160 soal, 7 subtes, mengikuti kisi-kisi UTBK 2026. Soal latihan buatan sendiri, bukan soal resmi.</p>
+</header>
+<div id="panel">
+<label>Waktu scroll dari soal 1 sampai akhir
+<select id="dDur"><option value="5">5 menit</option><option value="10" selected>10 menit</option><option value="15">15 menit</option><option value="20">20 menit</option><option value="30">30 menit</option><option value="45">45 menit</option><option value="60">60 menit</option><option value="90">90 menit</option></select></label>
+<button id="bStart">Mulai</button>
+<button id="bPause" class="sec">Jeda</button>
+</div>
+<main id="content"></main>
+<div id="bar"><span id="status">Siap. Tekan Mulai.</span><button id="bStopBar" style="padding:4px 14px;font-size:13px;background:#12a150;border-color:#12a150;min-width:64px">Mulai</button><button id="bDone" style="display:none;padding:4px 14px;font-size:13px;background:#fff;color:#2f5bea;border-color:#2f5bea">Selesai</button><div class="prog"><i id="progI"></i></div></div>
+
+<script>
+const RAW = `
+=Penalaran Umum
+#Penalaran Induktif
+Q Angka berikutnya dari 3, 8, 15, 24, 35, ... adalah ...
+O 46 ¦ 48 ¦ 50 ¦ 52 ¦ 54
+K B ¦ Konsep: barisan bertingkat, selisih tiap suku membentuk pola.⏎Selisih: 8−3 = 5, 15−8 = 7, 24−15 = 9, 35−24 = 11 (naik 2 tiap langkah).⏎Rumus suku: Uₙ = (n+1)² − 1, sehingga U₆ = 7² − 1 = 48.
+Q Angka berikutnya dari 2, 6, 7, 21, 22, 66, 67, ... adalah ...
+O 134 ¦ 201 ¦ 200 ¦ 68 ¦ 268
+K B ¦ Konsep: dua operasi bergantian.⏎2 →(×3) 6 →(+1) 7 →(×3) 21 →(+1) 22 →(×3) 66 →(+1) 67.⏎Berikutnya ×3: 67 × 3 = 201.
+Q Dokter : stetoskop = petani : ...
+O sawah ¦ cangkul ¦ padi ¦ pupuk ¦ panen
+K B ¦ Dokter memakai stetoskop sebagai alat kerja, petani memakai cangkul.
+Q Huruf berikutnya dari B, D, G, K, P, ... adalah ...
+O U ¦ V ¦ W ¦ X ¦ T
+K B ¦ Konsep: ubah huruf menjadi nomor urut (A=1, B=2, ..., Z=26).⏎B(2) → D(4): +2; D → G(7): +3; G → K(11): +4; K → P(16): +5.⏎Berikutnya +6: 16 + 6 = 22, yaitu huruf V.
+Q Lima sampel air Sungai X yang diambil di dekat pabrik semuanya mengandung logam berat melebihi ambang batas. Kesimpulan induktif yang paling kuat adalah ...
+O Semua air Sungai X tercemar logam berat. ¦ Air Sungai X di sekitar pabrik kemungkinan besar tercemar logam berat. ¦ Pabrik pasti satu-satunya penyebab pencemaran. ¦ Semua sungai di dekat pabrik tercemar. ¦ Air Sungai X di hilir pasti aman.
+K B ¦ Sampel terbatas hanya mendukung kesimpulan yang berhati-hati, yaitu "kemungkinan besar".
+Q Baris 1: 2, 3, 6. Baris 2: 4, 5, 20. Baris 3: 6, 7, ... Angka yang melengkapi adalah ...
+O 13 ¦ 36 ¦ 42 ¦ 48 ¦ 56
+K C ¦ Konsep: hubungan antarkolom dalam satu baris.⏎Baris 1: 2 × 3 = 6; baris 2: 4 × 5 = 20, jadi pola c = a × b.⏎Baris 3: 6 × 7 = 42.
+Q Angka berikutnya dari 5, 10, 8, 16, 14, 28, ... adalah ...
+O 24 ¦ 26 ¦ 30 ¦ 32 ¦ 56
+K B ¦ Konsep: dua operasi bergantian.⏎5 →(×2) 10 →(−2) 8 →(×2) 16 →(−2) 14 →(×2) 28 →(−2) 26.
+Q Angka berikutnya dari 4, 9, 7, 12, 10, 15, ... adalah ...
+O 12 ¦ 13 ¦ 17 ¦ 18 ¦ 20
+K B ¦ Konsep: dua selisih bergantian.⏎4 →(+5) 9 →(−2) 7 →(+5) 12 →(−2) 10 →(+5) 15 →(−2) 13.
+Q 27 : 3 = 64 : ...
+O 2 ¦ 3 ¦ 4 ¦ 8 ¦ 16
+K C ¦ Konsep: akar pangkat tiga, ∛a = b jika b³ = a.⏎∛27 = 3 karena 3³ = 27.⏎Maka x = ∛64 = 4 karena 4³ = 64.
+Q Gambar ke-1 memiliki 1 titik, ke-2 memiliki 3 titik, ke-3 memiliki 6 titik, ke-4 memiliki 10 titik, dan seterusnya. Banyak titik pada gambar ke-6 adalah ...
+O 15 ¦ 18 ¦ 20 ¦ 21 ¦ 28
+K D ¦ Konsep: bilangan segitiga Tₙ = n(n+1)/2.⏎T₆ = 6 × 7 / 2 = 21.⏎Cek urutan: 1, 3, 6, 10, 15, 21.
+#Penalaran Deduktif
+Q Semua mahasiswa teknik belajar kalkulus. Sebagian yang belajar kalkulus menyukai fisika. Rani mahasiswa teknik. Kesimpulan yang pasti benar adalah ...
+O Rani menyukai fisika. ¦ Rani belajar kalkulus. ¦ Rani tidak menyukai fisika. ¦ Semua yang menyukai fisika adalah mahasiswa teknik. ¦ Sebagian mahasiswa teknik tidak belajar kalkulus.
+K B ¦ Konsep: silogisme. M = mahasiswa teknik, K = belajar kalkulus.⏎Premis 1: ∀x (M(x) → K(x)). Rani adalah M, maka Rani adalah K.⏎Premis 2 ('sebagian K suka fisika') tidak menjamin Rani termasuk sebagian itu.
+Q Jika hujan turun, maka jalan basah. Jalan tidak basah. Kesimpulannya ...
+O Hujan turun. ¦ Hujan tidak turun. ¦ Mungkin hujan turun. ¦ Jalan kering karena panas. ¦ Tidak dapat ditarik kesimpulan.
+K B ¦ Konsep: modus tollens: p → q, ¬q, ∴ ¬p.⏎p = hujan turun, q = jalan basah.⏎Jalan tidak basah (¬q), maka hujan tidak turun (¬p).
+Q Semua dokter berijazah. Tidak ada orang berijazah yang buta huruf. Kesimpulan yang tepat adalah ...
+O Sebagian dokter buta huruf. ¦ Tidak ada dokter yang buta huruf. ¦ Semua orang berijazah adalah dokter. ¦ Sebagian orang buta huruf adalah dokter. ¦ Semua orang buta huruf berijazah.
+K B ¦ Konsep: silogisme berantai. D → I (dokter berijazah), I → ¬B (berijazah tidak buta huruf).⏎Maka D → ¬B: tidak ada dokter yang buta huruf.
+Q Lima orang (P, Q, R, S, T) duduk berjajar dari kiri ke kanan pada posisi 1 sampai 5. P duduk di ujung kanan. Q duduk tepat di sebelah kiri R. S duduk bersebelahan dengan P. T duduk di tengah. Orang yang duduk di posisi 2 adalah ...
+O P ¦ Q ¦ R ¦ S ¦ T
+K C ¦ Konsep: susun posisi 1–5 dari kiri ke kanan.⏎P = 5; S bersebelahan P → S = 4; T = 3 (tengah).⏎Sisa posisi 1 dan 2. Q tepat di kiri R → Q = 1, R = 2.
+Q Semua pengendara motor memakai helm. Budi tidak memakai helm. Kesimpulannya ...
+O Budi pengendara motor. ¦ Budi bukan pengendara motor. ¦ Budi melanggar aturan lalu lintas. ¦ Sebagian pengendara motor tidak memakai helm. ¦ Tidak dapat ditarik kesimpulan.
+K B ¦ Konsep: modus tollens. Premis: motor → helm (M → H).⏎Budi tidak memakai helm (¬H), maka ¬M: Budi bukan pengendara motor.
+Q Jika Ani lulus ujian, ia mendapat hadiah. Ani mendapat hadiah. Kesimpulannya ...
+O Ani lulus ujian. ¦ Ani tidak lulus ujian. ¦ Tidak dapat ditarik kesimpulan. ¦ Ani tidak mengikuti ujian. ¦ Hadiah Ani salah alamat.
+K C ¦ Kesalahan nalar: menegaskan akibat. p → q, q, ∴ p (TIDAK sahih).⏎Ani bisa mendapat hadiah dari sebab lain, jadi tidak dapat disimpulkan.
+Q Semua A adalah B. Sebagian B adalah C. Tidak ada C yang D. Kesimpulan yang pasti benar adalah ...
+O Sebagian A adalah C. ¦ Sebagian B bukan D. ¦ Semua A bukan D. ¦ Tidak ada A yang C. ¦ Sebagian D adalah A.
+K B ¦ Konsep: diagram Venn. A ⊆ B, B ∩ C ≠ ∅, dan C ∩ D = ∅.⏎Bagian B yang berada di C pasti bukan D, maka sebagian B bukan D.⏎Pernyataan lain tidak pasti benar.
+Q Dalam sebuah kompetisi empat tim: Elang berada di atas Garuda, Rajawali berada di bawah Merpati, dan Garuda berada di atas Merpati. Tim peringkat terakhir adalah ...
+O Elang ¦ Garuda ¦ Merpati ¦ Rajawali ¦ tidak dapat ditentukan
+K D ¦ Konsep: relasi urutan bersifat transitif.⏎E > G, G > M, M > R, maka E > G > M > R.⏎Peringkat terakhir: Rajawali.
+Q Pernyataan "Tidak benar bahwa semua siswa kelas XII mengikuti bimbel" ekuivalen dengan ...
+O Semua siswa kelas XII tidak mengikuti bimbel. ¦ Sebagian siswa kelas XII tidak mengikuti bimbel. ¦ Sebagian siswa kelas XII mengikuti bimbel. ¦ Tidak ada siswa kelas XII yang tidak mengikuti bimbel. ¦ Hanya siswa kelas XII yang mengikuti bimbel.
+K B ¦ Konsep: negasi kuantor. ¬(∀x P(x)) ≡ ∃x ¬P(x).⏎'Tidak semua ikut' ≡ 'sebagian tidak ikut'.
+Q Hanya mahasiswa yang lulus seleksi yang mendapat beasiswa. Dina mendapat beasiswa. Kesimpulannya ...
+O Dina tidak lulus seleksi. ¦ Dina lulus seleksi. ¦ Semua yang lulus seleksi mendapat beasiswa. ¦ Dina mahasiswa terbaik. ¦ Tidak dapat ditarik kesimpulan.
+K B ¦ Konsep: 'Hanya A yang B' ≡ B → A.⏎Beasiswa → lulus seleksi. Dina dapat beasiswa, maka Dina lulus seleksi.
+#Penalaran Kuantitatif
+Q Harga 3 buku dan 2 pensil Rp31.000, sedangkan 2 buku dan 3 pensil Rp24.000. Harga 1 buku dan 1 pensil adalah ...
+O Rp9.000 ¦ Rp10.000 ¦ Rp11.000 ¦ Rp12.000 ¦ Rp13.000
+K C ¦ Konsep: sistem persamaan linear dua variabel. Misal buku = b, pensil = p.⏎3b + 2p = 31.000 …(1); 2b + 3p = 24.000 …(2).⏎(1) + (2): 5b + 5p = 55.000 → b + p = 11.000.⏎Jawaban: Rp11.000.
+Q Mobil melaju 60 km/jam selama 2 jam, lalu 80 km/jam selama 3 jam. Kecepatan rata-rata seluruh perjalanan adalah ... km/jam.
+O 68 ¦ 70 ¦ 72 ¦ 74 ¦ 75
+K C ¦ Konsep: kecepatan rata-rata = jarak total ÷ waktu total (bukan rata-rata dua kecepatan).⏎s₁ = 60 × 2 = 120 km; s₂ = 80 × 3 = 240 km.⏎v̄ = (120 + 240) / (2 + 3) = 360 / 5 = 72 km/jam.
+Q 20 liter larutan garam 30% ditambah 10 liter air. Kadar garam sekarang adalah ...
+O 10% ¦ 15% ¦ 20% ¦ 25% ¦ 30%
+K C ¦ Konsep: kadar = massa zat ÷ volume larutan.⏎Garam = 30% × 20 = 6 liter (tetap saat diencerkan).⏎Volume baru = 20 + 10 = 30, kadar = 6/30 = 20%.
+Q Ayu menyelesaikan pekerjaan dalam 12 hari, Beni dalam 6 hari. Jika bekerja bersama, selesai dalam ... hari.
+O 3 ¦ 4 ¦ 5 ¦ 6 ¦ 8
+K B ¦ Konsep: laju kerja = 1/waktu.⏎A: 1/12, B: 1/6. Bersama: 1/12 + 2/12 = 3/12 = 1/4 pekerjaan/hari.⏎Waktu = 1 ÷ (1/4) = 4 hari.
+Q Harga barang Rp200.000 didiskon 20%, lalu diskon tambahan 10% dari harga setelah diskon pertama. Harga akhir adalah ...
+O Rp140.000 ¦ Rp142.000 ¦ Rp144.000 ¦ Rp146.000 ¦ Rp150.000
+K C ¦ Konsep: diskon bertingkat = pengali berurutan.⏎Harga akhir = 200.000 × (1 − 0,2) × (1 − 0,1) = 200.000 × 0,8 × 0,9 = 144.000.⏎(Bukan diskon 30%, karena diskon kedua dihitung dari harga baru.)
+Q Dua dadu dilempar bersamaan. Peluang jumlah mata dadu 8 adalah ...
+O 1/9 ¦ 5/36 ¦ 1/6 ¦ 7/36 ¦ 1/4
+K B ¦ Konsep: peluang P(A) = n(A) / n(S).⏎n(S) = 6 × 6 = 36.⏎Jumlah 8: (2,6), (3,5), (4,4), (5,3), (6,2) → n(A) = 5. P = 5/36.
+Q Rata-rata lima bilangan adalah 12. Setelah satu bilangan ditambahkan, rata-ratanya menjadi 13. Bilangan yang ditambahkan adalah ...
+O 15 ¦ 16 ¦ 18 ¦ 20 ¦ 24
+K C ¦ Konsep: rata-rata = jumlah ÷ banyak data.⏎Jumlah lama = 5 × 12 = 60; jumlah baru = 6 × 13 = 78.⏎Bilangan tambahan = 78 − 60 = 18.
+Q Perbandingan umur ayah dan anak 7 : 2, dengan selisih 40 tahun. Umur anak adalah ... tahun.
+O 12 ¦ 14 ¦ 16 ¦ 18 ¦ 20
+K C ¦ Konsep: perbandingan. Misal ayah = 7k, anak = 2k.⏎Selisih: 7k − 2k = 5k = 40 → k = 8.⏎Umur anak = 2k = 16 tahun.
+Q Modal Rp2.000.000 dibungakan dengan bunga tunggal 6% per tahun selama 9 bulan. Bunga yang diperoleh adalah ...
+O Rp80.000 ¦ Rp90.000 ¦ Rp100.000 ¦ Rp120.000 ¦ Rp135.000
+K B ¦ Konsep: bunga tunggal B = M × i × t (t dalam tahun).⏎B = 2.000.000 × 0,06 × 9/12 = 2.000.000 × 0,045 = 90.000.
+Q Persegi panjang memiliki panjang tiga kali lebarnya dan keliling 48 cm. Luasnya adalah ... cm².
+O 96 ¦ 108 ¦ 120 ¦ 128 ¦ 144
+K B ¦ Konsep: keliling K = 2(p + l); luas L = p × l.⏎p = 3l → 2(3l + l) = 48 → 8l = 48 → l = 6, p = 18.⏎L = 18 × 6 = 108 cm².
+
+=Pengetahuan dan Pemahaman Umum
+@Mikroplastik adalah partikel plastik berukuran kurang dari lima milimeter yang berasal dari pecahan sampah plastik besar maupun dari produk seperti serat pakaian sintetis dan butiran pembersih wajah. Partikel ini terbawa aliran air hingga ke laut dan dimakan oleh plankton serta ikan kecil. Karena rantai makanan saling terhubung, mikroplastik akhirnya berpotensi masuk ke tubuh manusia melalui makanan laut. Para peneliti masih mempelajari dampak jangka panjangnya terhadap kesehatan, tetapi mereka sepakat bahwa mengurangi sampah plastik dari sumbernya adalah langkah paling efektif.
+Q Gagasan utama teks tersebut adalah ...
+O Plastik berukuran besar lebih berbahaya daripada mikroplastik. ¦ Mikroplastik berasal dari berbagai sumber dan dapat sampai ke manusia lewat rantai makanan. ¦ Plankton merupakan penyebab utama pencemaran laut. ¦ Dampak mikroplastik bagi kesehatan sudah terbukti sepenuhnya. ¦ Produk pembersih wajah harus dilarang.
+K B ¦ Teks memaparkan sumber mikroplastik dan jalurnya sampai ke manusia.
+Q Makna kata berpotensi pada teks tersebut adalah ...
+O pasti terjadi ¦ memiliki kemungkinan terjadi ¦ tidak mungkin terjadi ¦ sudah terjadi ¦ sengaja dilakukan
+K B ¦ Berpotensi berarti memiliki kemungkinan terjadi.
+Q Pernyataan yang sesuai dengan isi teks adalah ...
+O Mikroplastik hanya berasal dari pecahan sampah plastik besar. ¦ Ikan kecil tidak terpengaruh oleh mikroplastik. ¦ Peneliti sudah memastikan dampak jangka panjang mikroplastik. ¦ Serat pakaian sintetis dapat menjadi sumber mikroplastik. ¦ Mikroplastik tidak sampai ke laut.
+K D ¦ Teks menyebut serat pakaian sintetis sebagai salah satu sumber.
+Q Kata karena pada kalimat ketiga menyatakan hubungan ...
+O pertentangan ¦ tujuan ¦ sebab-akibat ¦ syarat ¦ pengandaian
+K C ¦ Karena menandai sebab, yaitu rantai makanan yang saling terhubung.
+Q Langkah yang paling sejalan dengan teks adalah ...
+O Mengurangi pemakaian plastik sekali pakai. ¦ Menangkap plankton sebanyak-banyaknya. ¦ Menghindari semua makanan laut selamanya. ¦ Menunggu hasil penelitian lanjutan tanpa berbuat apa-apa. ¦ Memindahkan sampah plastik ke laut lepas.
+K A ¦ Teks menyebut mengurangi sampah plastik dari sumbernya sebagai langkah paling efektif.
+@Di tengah menjamurnya belanja daring, pasar tradisional tetap bertahan karena menawarkan hal yang tidak dimiliki toko virtual: interaksi langsung. Pembeli dapat menawar harga, memilih sayur yang paling segar, dan bertukar kabar dengan pedagang langganan. Namun, pasar tradisional juga menghadapi masalah, seperti kebersihan yang kurang terjaga dan pembayaran yang masih serba tunai. Sejumlah pemerintah daerah mulai merevitalisasi pasar dengan menyediakan sistem pembayaran digital agar pedagang tidak tertinggal.
+Q Pasar tradisional tetap bertahan karena ...
+O harganya selalu paling murah. ¦ menawarkan interaksi langsung antara pembeli dan pedagang. ¦ tidak menerima pembayaran digital. ¦ dilarang berjualan daring. ¦ dikelola sepenuhnya oleh pemerintah.
+K B ¦ Kalimat pertama menyebut interaksi langsung sebagai alasan bertahan.
+Q Makna kata merevitalisasi adalah ...
+O membongkar ¦ menutup ¦ menghidupkan kembali ¦ memindahkan ¦ menjual
+K C ¦ Revitalisasi berarti menghidupkan kembali.
+Q Pernyataan yang TIDAK sesuai dengan teks adalah ...
+O Pembeli dapat menawar harga di pasar tradisional. ¦ Kebersihan menjadi salah satu masalah pasar tradisional. ¦ Pembayaran di pasar tradisional masih banyak yang tunai. ¦ Pemerintah daerah mulai menyediakan pembayaran digital di pasar. ¦ Pasar tradisional sudah sepenuhnya bebas dari masalah kebersihan.
+K E ¦ Teks justru menyebut kebersihan yang kurang terjaga.
+Q Kata Namun pada kalimat ketiga menandai hubungan ...
+O penambahan ¦ pertentangan ¦ waktu ¦ akibat ¦ contoh
+K B ¦ Namun menandai pertentangan dengan keunggulan yang disebut sebelumnya.
+Q Tujuan penulis teks tersebut adalah ...
+O mengajak orang berhenti berbelanja daring. ¦ memaparkan keunggulan dan tantangan pasar tradisional di era digital. ¦ mengkritik pemerintah daerah. ¦ menjelaskan cara menawar harga. ¦ mempromosikan pembayaran tunai.
+K B ¦ Teks memuat keunggulan, masalah, dan upaya revitalisasi pasar.
+@Tidur bukan sekadar waktu istirahat bagi tubuh. Saat tidur, otak memilah informasi yang diterima sepanjang hari, memperkuat ingatan penting, dan membuang sisa metabolisme. Orang dewasa disarankan tidur tujuh hingga sembilan jam setiap malam. Penelitian menunjukkan bahwa pelajar yang tidur kurang dari enam jam cenderung sulit berkonsentrasi dan lebih mudah lupa. Karena itu, begadang semalaman untuk belajar justru dapat menurunkan hasil ujian, bukan meningkatkannya.
+Q Gagasan utama teks tersebut adalah ...
+O Orang dewasa harus tidur sembilan jam. ¦ Tidur berperan penting bagi kerja otak dan kemampuan belajar. ¦ Pelajar sebaiknya tidak belajar di malam hari. ¦ Sisa metabolisme berbahaya bagi ingatan. ¦ Ujian sebaiknya dilaksanakan pagi hari.
+K B ¦ Seluruh teks membahas peran tidur bagi otak dan belajar.
+Q Antonim kata memperkuat pada teks adalah ...
+O memperlemah ¦ memperbanyak ¦ memilah ¦ membuang ¦ menunjukkan
+K A ¦ Lawan kata memperkuat adalah memperlemah.
+Q Kalimat terakhir teks berfungsi sebagai ...
+O definisi ¦ contoh ¦ simpulan ¦ pertanyaan ¦ pengandaian
+K C ¦ Diawali "Karena itu", kalimat ini menyimpulkan paparan sebelumnya.
+Q Pernyataan yang sesuai dengan teks adalah ...
+O Otak berhenti bekerja saat tidur. ¦ Tidur kurang dari enam jam dapat mengganggu konsentrasi pelajar. ¦ Orang dewasa cukup tidur empat jam. ¦ Begadang pasti meningkatkan nilai ujian. ¦ Ingatan tidak dipengaruhi oleh tidur.
+K B ¦ Sesuai kalimat keempat teks.
+Q Saran yang paling tepat bagi pelajar berdasarkan teks adalah ...
+O Belajar sepanjang malam menjelang ujian. ¦ Mengurangi tidur agar materi tuntas. ¦ Menjaga waktu tidur yang cukup sebelum ujian. ¦ Tidur hanya saat akhir pekan. ¦ Menghindari belajar sama sekali.
+K C ¦ Teks menunjukkan begadang justru menurunkan hasil ujian.
+@Batik ditetapkan UNESCO sebagai Warisan Budaya Takbenda pada 2009. Setiap motif batik membawa makna tertentu; misalnya, motif parang melambangkan keteguhan, sedangkan kawung melambangkan kesucian dan keadilan. Teknik pembuatannya pun beragam, mulai dari batik tulis yang dikerjakan dengan canting hingga batik cap yang memakai stempel tembaga. Perbedaan teknik ini memengaruhi harga: batik tulis lebih mahal karena pengerjaannya memakan waktu berminggu-minggu.
+Q Gagasan utama teks tersebut adalah ...
+O Batik tulis lebih baik daripada batik cap. ¦ Batik memiliki pengakuan dunia, makna motif, dan teknik pembuatan yang beragam. ¦ UNESCO menciptakan motif batik. ¦ Motif parang lebih penting daripada kawung. ¦ Batik hanya dibuat menggunakan stempel.
+K B ¦ Teks memuat pengakuan UNESCO, makna motif, dan ragam teknik.
+Q Sinonim kata melambangkan adalah ...
+O menyimbolkan ¦ mengalahkan ¦ menyembunyikan ¦ mengubah ¦ menjual
+K A ¦ Melambangkan sama artinya dengan menyimbolkan.
+Q Batik tulis lebih mahal karena ...
+O memakai stempel tembaga. ¦ dibuat dengan canting dan membutuhkan waktu lama. ¦ ditetapkan oleh UNESCO. ¦ motifnya hanya parang. ¦ dibuat secara massal.
+K B ¦ Pengerjaan batik tulis memakan waktu berminggu-minggu.
+Q Pernyataan yang sesuai dengan teks adalah ...
+O Motif kawung melambangkan keteguhan. ¦ Batik cap memakai canting. ¦ Batik diakui UNESCO pada 2009. ¦ Semua batik dikerjakan dalam hitungan jam. ¦ Motif batik tidak memiliki makna.
+K C ¦ Teks menyebut penetapan UNESCO pada 2009.
+Q Pembeli dengan anggaran terbatas paling mungkin memilih ...
+O batik tulis ¦ batik cap ¦ kain polos mahal ¦ batik tulis halus ¦ batik kualitas museum
+K B ¦ Batik cap lebih murah karena pengerjaannya lebih cepat.
+
+=Pemahaman Bacaan dan Menulis
+Q Kalimat yang efektif adalah ...
+O Para peserta-peserta ujian diharapkan segera memasuki ruangan. ¦ Peserta ujian diharapkan segera memasuki ruangan. ¦ Para peserta ujian-ujian diharapkan segera masuk ke dalam ruangan itu. ¦ Peserta ujian-ujian diharapkan segera masuk ruangan. ¦ Para peserta-peserta ujian diharapkan segera masuk.
+K B ¦ Pilihan lain memuat pengulangan makna (pleonasme).
+Q Kata yang seluruhnya baku terdapat pada pilihan ...
+O apotik ¦ praktek ¦ analisis ¦ resiko ¦ nasehat
+K C ¦ Bentuk baku: apotek, praktik, analisis, risiko, nasihat.
+Q Penulisan kalimat yang benar adalah ...
+O Buku itu diletakkan di atas meja. ¦ Buku itu di letakkan diatas meja. ¦ Buku itu di letakkan di atas meja. ¦ Buku itu diletakkan diatas meja. ¦ Buku itu di letakkan, di atas meja.
+K A ¦ Di- pada kata kerja ditulis serangkai, di pada kata depan tempat ditulis terpisah.
+Q Kalimat dengan tanda baca yang tepat adalah ...
+O Ibu membeli apel, jeruk, dan pisang. ¦ Ibu membeli apel jeruk, dan pisang. ¦ Ibu membeli, apel, jeruk dan, pisang. ¦ Ibu membeli apel, jeruk dan pisang,. ¦ Ibu, membeli apel jeruk dan pisang.
+K A ¦ Koma dipakai di antara unsur perincian.
+Q Kata penghubung yang tepat untuk melengkapi "Baik siswa ... guru wajib mematuhi tata tertib" adalah ...
+O dan ¦ serta ¦ maupun ¦ atau ¦ tetapi
+K C ¦ Pasangan konjungsi: baik ... maupun.
+Q Kalimat yang efektif adalah ...
+O Hal ini disebabkan karena kurangnya perhatian orang tua. ¦ Hal ini disebabkan oleh kurangnya perhatian orang tua. ¦ Hal ini disebabkan oleh karena kurangnya perhatian orang tua. ¦ Hal ini karena disebabkan kurangnya perhatian orang tua. ¦ Disebabkan karena itu kurang perhatian orang tua.
+K B ¦ Bentuk yang tepat adalah "disebabkan oleh", tanpa "karena".
+@(1) Banjir di kota itu terjadi setiap musim hujan. (2) Penyebabnya antara lain saluran air yang tersumbat sampah. (3) Selain itu, lahan resapan berubah menjadi bangunan. (4) Sungai juga mengalami pendangkalan. (5) Warga pun mengalami kerugian setiap tahun.
+Q Kalimat utama paragraf tersebut adalah kalimat ...
+O (1) ¦ (2) ¦ (3) ¦ (4) ¦ (5)
+K A ¦ Kalimat (1) memuat gagasan umum, kalimat lain menjelaskan penyebab dan akibat.
+Q Kalimat yang paling tepat untuk mengisi bagian rumpang paragraf berikut: "Membaca buku setiap hari bermanfaat bagi pelajar. [ ... ] Dengan demikian, kebiasaan membaca perlu ditumbuhkan sejak dini."
+O Membaca buku memerlukan lampu yang cukup. ¦ Aktivitas ini memperluas kosakata dan melatih pemahaman teks. ¦ Toko buku banyak yang tutup. ¦ Harga buku semakin mahal. ¦ Pelajar menyukai permainan daring.
+K B ¦ Kalimat penjelas harus mendukung manfaat membaca.
+Q Pasangan kata yang seluruhnya baku adalah ...
+O aktifitas, kualitas ¦ aktivitas, kualitas ¦ aktivitas, kwalitas ¦ aktifitas, kwalitas ¦ aktipitas, kualitas
+K B ¦ Bentuk baku: aktivitas dan kualitas.
+Q Penulisan yang benar adalah ...
+O Bapak budi tiba pukul 10.00 wib. ¦ Bapak Budi tiba pukul 10.00 WIB. ¦ bapak Budi tiba pukul 10.00 WIB. ¦ Bapak Budi tiba Pukul 10.00 wib. ¦ Bapak budi tiba pukul 10.00 WIB.
+K B ¦ Nama orang dan singkatan zona waktu (WIB) berhuruf kapital.
+@(1) Kopi Indonesia dikenal di dunia. (2) Kopi gayo dan kopi toraja memiliki cita rasa khas. (3) Banyak petani menjual hasil panen langsung ke pembeli. (4) Sepak bola adalah olahraga yang sangat populer. (5) Ekspor kopi terus meningkat setiap tahun.
+Q Kalimat yang tidak padu dengan paragraf tersebut adalah kalimat ...
+O (1) ¦ (2) ¦ (3) ¦ (4) ¦ (5)
+K D ¦ Kalimat (4) membahas sepak bola, menyimpang dari topik kopi.
+Q Kata penghubung antarkalimat yang tepat: "Hujan turun deras sejak pagi. ..., pertandingan tetap dilanjutkan."
+O Oleh karena itu ¦ Meskipun demikian ¦ Selain itu ¦ Misalnya ¦ Dengan demikian
+K B ¦ Hubungan pertentangan (konsesif).
+Q Kalimat yang efektif adalah ...
+O Menurut ahli gizi mengatakan sarapan itu penting. ¦ Menurut ahli gizi, sarapan itu penting. ¦ Ahli gizi menurut mengatakan, sarapan penting. ¦ Menurut ahli gizi, mengatakan sarapan itu penting. ¦ Menurut mengatakan ahli gizi sarapan penting.
+K B ¦ "Menurut" dan "mengatakan" tidak dipakai bersamaan.
+Q Penulisan huruf kapital yang benar terdapat pada kalimat ...
+O Mereka berlibur ke danau Toba. ¦ Mereka berlibur ke Danau Toba pada bulan Agustus. ¦ mereka berlibur ke Danau Toba. ¦ Mereka berlibur ke Danau toba pada Bulan agustus. ¦ Mereka berlibur ke danau toba.
+K B ¦ Nama geografi dan nama bulan berawal huruf kapital, kata "bulan" tidak.
+@Siswa A mendapat nilai bagus setelah rutin berlatih soal. Siswa B juga mengalami peningkatan setelah berlatih setiap hari. Siswa C menunjukkan hasil serupa. Jadi, berlatih rutin dapat meningkatkan nilai.
+Q Pola pengembangan paragraf tersebut adalah ...
+O deduktif ¦ induktif ¦ campuran ¦ naratif ¦ deskriptif
+K B ¦ Dari beberapa kasus menuju simpulan di akhir: induktif.
+Q Penulisan kata berimbuhan yang benar adalah ...
+O mempengaruhi ¦ mensukseskan ¦ menterjemahkan ¦ memengaruhi ¦ mengenyampingkan
+K D ¦ Bentuk baku: memengaruhi, menyukseskan, menerjemahkan, mengesampingkan.
+Q Kalimat yang bernalar baik adalah ...
+O Dengan membaca bisa membuat pengetahuan bertambah. ¦ Dengan membaca, pengetahuan seseorang bertambah. ¦ Membaca bisa membuat dengan pengetahuan bertambah. ¦ Bagi pembaca, dengan membaca pengetahuannya. ¦ Membaca dengan bertambah pengetahuan.
+K B ¦ Hanya pilihan B yang memiliki subjek dan predikat jelas.
+Q Kalimat dengan tanda baca yang tepat adalah ...
+O Kita memerlukan tiga bahan: tepung, gula, dan telur. ¦ Kita memerlukan: tiga bahan tepung, gula, dan telur. ¦ Kita memerlukan tiga bahan, tepung gula dan telur. ¦ Kita, memerlukan tiga bahan: tepung, gula, dan telur. ¦ Kita memerlukan tiga bahan; tepung, gula, dan telur.
+K A ¦ Titik dua dipakai setelah kalimat lengkap yang diikuti perincian.
+@(1) Akibatnya, banyak siswa sulit fokus. (2) Penggunaan gawai yang berlebihan marak di kalangan pelajar. (3) Oleh karena itu, sekolah perlu membatasi penggunaan gawai di kelas. (4) Gawai terus mengirim notifikasi yang mengalihkan perhatian.
+Q Susunan kalimat yang membentuk paragraf padu adalah ...
+O 2-4-1-3 ¦ 2-1-4-3 ¦ 4-2-1-3 ¦ 1-2-4-3 ¦ 2-4-3-1
+K A ¦ Masalah (2), penyebab (4), akibat (1), lalu solusi (3).
+Q Kata depan yang tepat: "Penelitian itu berkaitan ... perubahan iklim."
+O akan ¦ dengan ¦ pada ¦ oleh ¦ dari
+K B ¦ Bentuk yang benar adalah "berkaitan dengan".
+
+=Pengetahuan Kuantitatif
+#Bilangan
+Q Nilai dari 2¹⁰ − 2⁸ adalah ...
+O 256 ¦ 512 ¦ 640 ¦ 768 ¦ 1.024
+K D ¦ Konsep: faktorkan pangkat. aᵐ − aⁿ = aⁿ(aᵐ⁻ⁿ − 1).⏎2¹⁰ − 2⁸ = 2⁸(2² − 1) = 256 × 3 = 768.
+Q Faktor persekutuan terbesar (FPB) dari 84 dan 126 adalah ...
+O 21 ¦ 42 ¦ 14 ¦ 28 ¦ 84
+K B ¦ Konsep: FPB = hasil kali faktor prima persekutuan berpangkat terkecil.⏎84 = 2² × 3 × 7; 126 = 2 × 3² × 7.⏎FPB = 2¹ × 3¹ × 7¹ = 42.
+Q Hasil dari 3/4 + 1/4 × 2/5 adalah ...
+O 4/5 ¦ 9/10 ¦ 7/10 ¦ 19/20 ¦ 17/20
+K E ¦ Konsep: urutan operasi. Perkalian didahulukan dari penjumlahan.⏎1/4 × 2/5 = 2/20 = 1/10.⏎3/4 + 1/10 = 15/20 + 2/20 = 17/20.
+Q Bentuk sederhana dari √72 + √50 − √18 adalah ...
+O 8√2 ¦ 6√2 ¦ 7√2 ¦ 9√2 ¦ 10√2
+K A ¦ Konsep: √(a²·b) = a√b.⏎√72 = √(36·2) = 6√2; √50 = √(25·2) = 5√2; √18 = √(9·2) = 3√2.⏎6√2 + 5√2 − 3√2 = 8√2.
+Q Angka satuan dari 7²⁰²⁶ adalah ...
+O 1 ¦ 3 ¦ 9 ¦ 7 ¦ 5
+K C ¦ Konsep: angka satuan berulang tiap 4 (7¹ = 7, 7² = 9, 7³ = 3, 7⁴ = 1).⏎2026 = 4 × 506 + 2, sisa 2 → satuannya sama dengan 7² = 9.
+#Aljabar dan Fungsi
+Q Jika 2x − 3y = 3 dan x + y = 4, nilai x adalah ...
+O 2 ¦ 3 ¦ 4 ¦ 5 ¦ 1
+K B ¦ Konsep: substitusi pada SPLDV. x + y = 4 → y = 4 − x.⏎2x − 3(4 − x) = 3 → 5x − 12 = 3 → 5x = 15.⏎x = 3.
+Q Akar-akar x² − 5x + 6 = 0 adalah x₁ dan x₂. Nilai x₁² + x₂² adalah ...
+O 11 ¦ 12 ¦ 15 ¦ 13 ¦ 17
+K D ¦ Konsep: rumus Vieta untuk ax² + bx + c = 0: x₁ + x₂ = −b/a, x₁·x₂ = c/a.⏎x₁ + x₂ = 5, x₁·x₂ = 6.⏎x₁² + x₂² = (x₁ + x₂)² − 2x₁x₂ = 25 − 12 = 13.
+Q Diketahui f(x) = 2x + 3 dan g(x) = x² − 1. Nilai (f ∘ g)(3) adalah ...
+O 19 ¦ 13 ¦ 16 ¦ 21 ¦ 25
+K A ¦ Konsep: komposisi fungsi (f∘g)(x) = f(g(x)).⏎g(3) = 3² − 1 = 8.⏎f(8) = 2(8) + 3 = 19.
+Q Himpunan penyelesaian x² − 4x − 5 < 0 adalah ...
+O x < −1 atau x > 5 ¦ −5 < x < 1 ¦ x < −5 atau x > 1 ¦ 1 < x < 5 ¦ −1 < x < 5
+K E ¦ Konsep: pertidaksamaan kuadrat, faktorkan lalu uji tanda.⏎x² − 4x − 5 = (x − 5)(x + 1) < 0, akar x = −1 dan x = 5.⏎Parabola membuka ke atas (a > 0), negatif di antara akar: −1 < x < 5.
+Q Nilai minimum fungsi y = x² − 6x + 5 adalah ...
+O −9 ¦ −5 ¦ −4 ¦ −3 ¦ 0
+K C ¦ Konsep: titik puncak parabola xₚ = −b/(2a), yₚ = f(xₚ).⏎xₚ = 6/2 = 3.⏎y = 3² − 6(3) + 5 = −4 (minimum karena a > 0).
+Q Pada barisan aritmetika, suku ke-3 adalah 11 dan suku ke-7 adalah 27. Suku ke-10 adalah ...
+O 35 ¦ 37 ¦ 41 ¦ 39 ¦ 43
+K D ¦ Konsep: barisan aritmetika Uₙ = a + (n − 1)b.⏎U₇ − U₃ = 4b = 16 → b = 4. U₃ = a + 2b = 11 → a = 3.⏎U₁₀ = 3 + 9(4) = 39.
+Q Jumlah enam suku pertama barisan geometri 3, 6, 12, ... adalah ...
+O 93 ¦ 189 ¦ 126 ¦ 192 ¦ 378
+K B ¦ Konsep: deret geometri Sₙ = a(rⁿ − 1)/(r − 1).⏎a = 3, r = 2, n = 6.⏎S₆ = 3(2⁶ − 1)/(2 − 1) = 3 × 63 = 189.
+#Geometri
+Q Segitiga dengan panjang sisi 13 cm, 14 cm, dan 15 cm memiliki luas ... cm².
+O 72 ¦ 78 ¦ 90 ¦ 96 ¦ 84
+K E ¦ Konsep: rumus Heron L = √(s(s−a)(s−b)(s−c)), s = ½(a + b + c).⏎s = (13 + 14 + 15)/2 = 21.⏎L = √(21·8·7·6) = √7056 = 84 cm².
+Q Volume tabung berjari-jari 7 cm dan tinggi 10 cm (π = 22/7) adalah ... cm³.
+O 1.440 ¦ 1.540 ¦ 1.640 ¦ 1.760 ¦ 1.848
+K B ¦ Konsep: volume tabung V = πr²t.⏎V = (22/7) × 7² × 10 = 22 × 7 × 10 = 1.540 cm³.
+Q Jarak titik (1, 2) ke titik (4, 6) adalah ...
+O 3 ¦ 4 ¦ 5 ¦ 6 ¦ 7
+K C ¦ Konsep: jarak dua titik d = √((x₂ − x₁)² + (y₂ − y₁)²).⏎d = √(3² + 4²) = √25 = 5.
+Q Dua segitiga sebangun memiliki sisi bersesuaian 6 cm dan 9 cm. Jika luas segitiga kecil 24 cm², luas segitiga besar adalah ... cm².
+O 36 ¦ 48 ¦ 60 ¦ 54 ¦ 72
+K D ¦ Konsep: pada bangun sebangun, perbandingan luas = (perbandingan sisi)².⏎k = 9/6 = 3/2 → k² = 9/4.⏎L = 24 × 9/4 = 54 cm².
+#Statistika dan Peluang
+Q Rata-rata nilai 8 siswa adalah 6. Setelah 2 siswa baru bergabung dengan rata-rata nilai 9, rata-rata seluruh siswa menjadi ...
+O 6,4 ¦ 6,6 ¦ 6,8 ¦ 7,0 ¦ 7,2
+K B ¦ Konsep: rata-rata gabungan = (n₁x̄₁ + n₂x̄₂)/(n₁ + n₂).⏎= (8×6 + 2×9)/(8 + 2) = (48 + 18)/10 = 6,6.
+Q Kotak berisi 5 bola merah dan 3 bola biru. Dua bola diambil satu per satu tanpa pengembalian. Peluang keduanya merah adalah ...
+O 5/14 ¦ 25/64 ¦ 3/8 ¦ 5/8 ¦ 1/2
+K A ¦ Konsep: peluang tanpa pengembalian (kejadian bersyarat).⏎P(M₁) = 5/8; P(M₂ | M₁) = 4/7.⏎P = 5/8 × 4/7 = 20/56 = 5/14.
+Q Banyak susunan huruf berbeda dari kata KAKAK adalah ...
+O 5 ¦ 20 ¦ 60 ¦ 120 ¦ 10
+K E ¦ Konsep: permutasi unsur sama P = n!/(k₁! k₂! ...).⏎KAKAK: 5 huruf, K = 3, A = 2.⏎P = 5!/(3! 2!) = 120/12 = 10.
+Q Dari 6 pria dan 4 wanita akan dipilih panitia 3 orang dengan paling sedikit 1 wanita. Banyak cara memilih adalah ...
+O 60 ¦ 80 ¦ 100 ¦ 110 ¦ 120
+K C ¦ Konsep: kombinasi C(n,r) = n!/(r!(n−r)!). 'Paling sedikit 1 wanita' = total − tanpa wanita.⏎Total: C(10,3) = 120. Semua pria: C(6,3) = 20.⏎120 − 20 = 100.
+
+=Literasi Bahasa Indonesia
+@Setiap hari, ribuan informasi melintas di layar ponsel kita. Sayangnya, tidak semuanya benar. Sebuah studi pada 2024 terhadap 1.200 pengguna media sosial di tiga kota menemukan bahwa 62 persen responden pernah membagikan kabar yang belum diperiksa kebenarannya. Alasan terbanyak bukan karena mereka percaya sepenuhnya, melainkan karena judulnya terasa penting dan mendesak. Para peneliti menilai kebiasaan membaca hanya judul membuat pengguna mudah terpancing. Mereka menyarankan agar pengguna memeriksa sumber, membaca isi secara utuh, dan menunda berbagi sebelum yakin.
+Q Gagasan utama teks adalah ...
+O Media sosial sebaiknya dilarang. ¦ Banyak pengguna membagikan kabar yang belum diperiksa, terutama karena terpancing judul. ¦ Semua informasi di ponsel adalah hoaks. ¦ Peneliti menolak penggunaan ponsel. ¦ Judul berita harus dihapus.
+K B ¦ Teks membahas kebiasaan berbagi kabar tanpa memeriksa dan penyebabnya.
+Q Alasan terbanyak responden membagikan kabar yang belum diperiksa adalah ...
+O Mereka yakin sepenuhnya bahwa kabar itu benar. ¦ Mereka ingin memperoleh keuntungan. ¦ Judulnya terasa penting dan mendesak. ¦ Mereka diminta oleh peneliti. ¦ Mereka tidak memiliki ponsel.
+K C ¦ Tertulis pada kalimat keempat teks.
+Q Jumlah responden yang pernah membagikan kabar belum terverifikasi adalah sekitar ... orang.
+O 62 ¦ 372 ¦ 620 ¦ 744 ¦ 1.200
+K D ¦ 62% × 1.200 = 744.
+Q Kata Sayangnya pada kalimat kedua menunjukkan sikap penulis yang ...
+O gembira ¦ prihatin ¦ marah ¦ acuh ¦ bangga
+K B ¦ "Sayangnya" mengungkapkan keprihatinan.
+Q Saran peneliti yang sesuai dengan teks adalah ...
+O Hanya membaca judul agar cepat. ¦ Berbagi cepat agar tidak ketinggalan. ¦ Mengabaikan semua kabar. ¦ Menghapus akun media sosial. ¦ Memeriksa sumber dan membaca isi utuh sebelum berbagi.
+K E ¦ Saran peneliti ada pada kalimat terakhir.
+@Hujan baru reda ketika Laras tiba di stasiun kecil itu. Ia memeluk ransel basahnya di sudut, matanya mengikuti papan jadwal yang berkedip. Sudah tiga tahun ia tak pulang. Di kota, ia terbiasa menjawab pertanyaan tentang kabar dengan satu kata: baik. Di sini, kata itu terasa kosong. Ibunya sudah menunggu di peron, memegang payung yang tak lagi diperlukan. Tak ada pelukan yang dramatis; ibunya hanya mengambil ransel Laras dan berkata, "Kamu kurusan." Laras tertawa, dan entah mengapa matanya menjadi panas.
+Q Suasana yang dominan dalam kutipan cerita tersebut adalah ...
+O haru dan penuh kerinduan ¦ tegang ¦ meriah ¦ menakutkan ¦ kesal
+K A ¦ Pertemuan setelah tiga tahun, ditutup dengan mata Laras yang memanas.
+Q Maksud kalimat "Di sini, kata itu terasa kosong" adalah ...
+O Kata baik tidak lagi diucapkan. ¦ Laras tidak mau berbicara. ¦ Kata baik tidak menggambarkan perasaan Laras yang sebenarnya. ¦ Laras lupa kosakata. ¦ Ibu melarang Laras berbicara.
+K C ¦ Di rumah, jawaban singkat "baik" terasa tidak cukup mewakili perasaan.
+Q Watak ibu Laras digambarkan ...
+O pemarah dan keras. ¦ sederhana dan penuh perhatian tanpa banyak kata. ¦ acuh tak acuh. ¦ boros dan pelupa. ¦ cerewet dan suka mengkritik.
+K B ¦ Ibu hanya mengambil ransel dan mengomentari tubuh Laras yang kurus.
+Q Payung yang dipegang ibu meskipun hujan sudah reda mengisyaratkan bahwa ...
+O ibu lupa menyimpannya. ¦ Laras memintanya. ¦ hujan masih deras. ¦ payung itu hadiah. ¦ ibu sudah lama menunggu dengan penuh perhatian.
+K E ¦ Ibu sudah menunggu sejak hujan, membawa payung untuk Laras.
+Q Pesan yang tersirat dalam kutipan tersebut adalah ...
+O Merantau lebih baik daripada pulang. ¦ Kasih sayang tidak selalu diungkapkan dengan cara yang dramatis. ¦ Payung harus selalu dibawa. ¦ Kehidupan kota lebih nyaman. ¦ Menangis tanda kelemahan.
+K B ¦ Kasih ibu tampak dari tindakan sederhana, bukan pelukan dramatis.
+@Dinas Koperasi Kota Sejahtera mencatat 8.000 UMKM pada 2025. Sebanyak 3.200 di antaranya telah menerima pembayaran nonmunai, dan 2.000 menjual produk lewat platform daring. Pada 2024, UMKM yang menjual daring baru 1.000 unit. Dinas menyebut pelatihan fotografi produk dan pengemasan sebagai faktor pendorong kenaikan tersebut. Meski demikian, banyak pelaku usaha mengeluh bahwa komisi platform terlalu tinggi sehingga laba menipis. Dinas berencana membangun lapak daring milik kota agar komisi dapat ditekan.
+Q Persentase UMKM yang menerima pembayaran nonmunai pada 2025 adalah ...
+O 25% ¦ 32% ¦ 40% ¦ 50% ¦ 60%
+K C ¦ 3.200 / 8.000 = 40%.
+Q Kenaikan jumlah UMKM yang menjual daring dari 2024 ke 2025 adalah ...
+O 25% ¦ 50% ¦ 75% ¦ 100% ¦ 200%
+K D ¦ Dari 1.000 menjadi 2.000, naik 1.000 atau 100%.
+Q Faktor pendorong kenaikan penjualan daring menurut dinas adalah ...
+O turunnya biaya komisi. ¦ pelatihan fotografi produk dan pengemasan. ¦ bantuan modal tunai. ¦ pajak yang lebih rendah. ¦ aplikasi pembayaran baru.
+K B ¦ Disebut pada kalimat keempat teks.
+Q Lapak daring milik kota direncanakan untuk ...
+O menekan biaya komisi platform. ¦ menambah jumlah pelatihan. ¦ menggantikan pembayaran nonmunai. ¦ mengurangi jumlah UMKM. ¦ menaikkan pajak usaha.
+K A ¦ Kalimat terakhir menyebut tujuan menekan komisi.
+Q Pernyataan yang sesuai dengan teks adalah ...
+O Seluruh UMKM telah menjual daring. ¦ Dinas melarang penggunaan platform swasta. ¦ UMKM nonmunai lebih sedikit daripada UMKM daring. ¦ Sebagian besar UMKM belum menjual produk secara daring. ¦ Pelaku usaha menilai komisi platform rendah.
+K D ¦ Baru 2.000 dari 8.000 UMKM yang menjual daring.
+@Natrium dalam garam dapur dibutuhkan tubuh untuk menjaga keseimbangan cairan dan fungsi saraf. Masalah muncul ketika asupannya berlebihan. Organisasi kesehatan dunia menganjurkan konsumsi garam kurang dari lima gram per hari, atau sekitar satu sendok teh. Konsumsi berlebihan membuat tubuh menahan air, sehingga volume darah naik dan tekanan pada dinding pembuluh darah meningkat. Dalam jangka panjang, kondisi ini meningkatkan risiko hipertensi. Perlu dicatat, garam tidak hanya berasal dari meja makan; makanan olahan, kecap, dan camilan kemasan sering mengandung natrium dalam jumlah besar.
+Q Gagasan utama teks adalah ...
+O Garam harus dihindari sepenuhnya. ¦ WHO melarang konsumsi garam. ¦ Natrium diperlukan tubuh, tetapi asupan berlebih meningkatkan risiko hipertensi. ¦ Makanan olahan lebih sehat daripada garam dapur. ¦ Hipertensi hanya disebabkan oleh garam.
+K C ¦ Teks menyeimbangkan kebutuhan natrium dengan risiko kelebihannya.
+Q Urutan sebab-akibat yang sesuai dengan teks adalah ...
+O tekanan naik → volume darah naik → tubuh menahan air ¦ tubuh menahan air → volume darah naik → tekanan pada pembuluh darah meningkat ¦ volume darah naik → tekanan turun → tubuh menahan air ¦ tekanan naik → tubuh menahan air → volume darah turun ¦ tubuh menahan air → tekanan turun → volume darah naik
+K B ¦ Sesuai kalimat keempat teks.
+Q Fungsi kalimat "Perlu dicatat, ..." pada akhir teks adalah ...
+O menolak pendapat sebelumnya. ¦ mengakhiri pembahasan. ¦ memberi contoh humor. ¦ menyatakan keraguan. ¦ memberi informasi tambahan yang penting.
+K E ¦ Kalimat itu menambahkan informasi penting tentang sumber garam lain.
+Q Inferensi yang paling tepat dari teks adalah ...
+O Orang yang jarang menambah garam di meja makan tetap dapat berisiko jika sering mengonsumsi makanan olahan. ¦ Orang yang jarang menambah garam pasti terhindar dari hipertensi. ¦ Orang dewasa tidak membutuhkan natrium. ¦ Semua orang yang makan kecap pasti hipertensi. ¦ Orang harus berhenti makan makanan kemasan.
+K A ¦ Natrium juga datang dari makanan olahan, bukan hanya garam meja.
+Q Pernyataan yang TIDAK sesuai dengan teks adalah ...
+O Natrium membantu fungsi saraf. ¦ Anjuran konsumsi garam kurang dari lima gram per hari. ¦ Makanan olahan dapat mengandung banyak natrium. ¦ Natrium tidak dibutuhkan oleh tubuh. ¦ Konsumsi garam berlebih membuat tubuh menahan air.
+K D ¦ Teks menyebut natrium dibutuhkan tubuh.
+@Larangan membawa ponsel ke sekolah kembali diperdebatkan. Pendukung larangan berpendapat bahwa ponsel mengganggu konsentrasi dan memicu perundungan daring. Namun, penentang larangan menilai ponsel juga berguna untuk mengakses referensi dan menghubungi orang tua dalam keadaan darurat. Pendekatan yang lebih bijak mungkin bukan melarang sepenuhnya, melainkan mengatur: ponsel disimpan selama pelajaran dan hanya digunakan untuk keperluan belajar yang diarahkan guru. Dengan cara ini, manfaatnya tetap terjaga sementara gangguannya dapat ditekan.
+Q Sikap penulis terhadap isu tersebut adalah ...
+O mendukung larangan total. ¦ menolak segala bentuk pengaturan. ¦ lebih menyetujui pengaturan penggunaan daripada larangan total. ¦ tidak berpihak sama sekali. ¦ mendukung ponsel digunakan bebas.
+K C ¦ Penulis mengusulkan pengaturan, bukan larangan sepenuhnya.
+Q Alasan pendukung larangan menurut teks adalah ...
+O Ponsel berguna untuk mengakses referensi. ¦ Ponsel mengganggu konsentrasi dan dapat memicu perundungan daring. ¦ Ponsel membantu menghubungi orang tua. ¦ Ponsel harganya murah. ¦ Ponsel mempercepat pelajaran.
+K B ¦ Tertulis pada kalimat kedua teks.
+Q Kata Namun pada kalimat ketiga menandai ...
+O contoh ¦ kesimpulan ¦ pandangan yang berlawanan ¦ sebab ¦ urutan waktu
+K C ¦ Setelah pandangan pendukung, muncul pandangan penentang.
+Q Pernyataan yang paling melemahkan usulan penulis adalah ...
+O Sekolah yang mengatur ponsel tetap banyak mencatat gangguan karena siswa sulit menahan diri. ¦ Guru senang menggunakan ponsel. ¦ Orang tua ingin dapat menghubungi anaknya. ¦ Harga ponsel makin terjangkau. ¦ Aplikasi belajar semakin banyak.
+K A ¦ Pernyataan ini menunjukkan pengaturan tidak efektif menekan gangguan.
+Q Kalimat yang merupakan pendapat penulis adalah ...
+O Larangan membawa ponsel ke sekolah kembali diperdebatkan. ¦ Pendukung larangan berpendapat bahwa ponsel mengganggu konsentrasi. ¦ Pendekatan yang lebih bijak mungkin bukan melarang sepenuhnya, melainkan mengatur. ¦ Penentang larangan menilai ponsel berguna untuk mengakses referensi. ¦ Ponsel dapat dipakai menghubungi orang tua dalam keadaan darurat.
+K C ¦ Kalimat lain melaporkan pendapat pihak lain atau fakta.
+@Luas tutupan mangrove di Teluk Biru dipantau setiap dua tahun. Pada 2020, luasnya 120 hektare; pada 2022, 150 hektare; dan pada 2024, 210 hektare. Kenaikan tersebut berkaitan dengan program penanaman oleh kelompok nelayan yang dimulai pada 2021. Di sisi lain, tambak baru di bagian timur teluk dilaporkan menebang sekitar 15 hektare mangrove sepanjang 2023–2024. Pengelola kawasan menegaskan bahwa penanaman harus diimbangi penegakan aturan agar hasilnya tidak hilang.
+Q Kenaikan luas mangrove dari 2022 ke 2024 adalah ... hektare.
+O 30 ¦ 45 ¦ 60 ¦ 75 ¦ 90
+K C ¦ 210 − 150 = 60.
+Q Persentase kenaikan luas mangrove dari 2020 ke 2024 adalah ...
+O 50% ¦ 60% ¦ 75% ¦ 90% ¦ 175%
+K C ¦ (210 − 120) / 120 = 75%.
+Q Faktor yang dikaitkan dengan kenaikan luas mangrove adalah ...
+O pembukaan tambak baru. ¦ program penanaman oleh kelompok nelayan. ¦ penebangan mangrove. ¦ pemantauan dua tahunan. ¦ pergantian pengelola.
+K B ¦ Tertulis pada kalimat ketiga teks.
+Q Pernyataan yang sesuai dengan teks adalah ...
+O Luas mangrove terus berkurang sejak 2020. ¦ Tambak baru di bagian timur menebang sekitar 15 hektare mangrove. ¦ Penanaman dimulai pada 2020. ¦ Pemantauan dilakukan setiap tahun. ¦ Penegakan aturan tidak diperlukan.
+K B ¦ Sesuai kalimat keempat teks.
+Q Gagasan yang ditekankan pengelola pada akhir teks adalah ...
+O Semua tambak harus dihapus. ¦ Pemantauan cukup lima tahun sekali. ¦ Mangrove tidak perlu ditanam. ¦ Penanaman perlu diimbangi penegakan aturan. ¦ Nelayan dilarang menanam.
+K D ¦ Kalimat terakhir teks.
+
+=Literasi Bahasa Inggris
+@Across many crowded cities, residents are turning rooftops and balconies into small gardens. Supporters say these spaces provide fresh vegetables, reduce heat in nearby buildings, and give neighbors a reason to meet. However, urban gardening is not without challenges. Soil in cities may contain lead from old paint or traffic, so gardeners are advised to test it before planting edible crops. Many gardeners therefore use raised beds filled with clean soil. A survey of 400 gardeners in one city found that 70 percent said they ate more vegetables after starting, while 45 percent said they had made new friends.
+Q What is the main idea of the passage?
+O Urban gardens are too dangerous to build. ¦ Cities should ban rooftop gardens. ¦ Urban gardening brings benefits but requires caution about soil safety. ¦ Vegetables grow better in cities than in the countryside. ¦ Gardeners mostly want to make friends.
+K C ¦ Passage lists benefits, then warns about soil contamination.
+Q Raised beds are used because they ...
+O allow gardeners to avoid possibly contaminated soil. ¦ are cheaper than ordinary gardens. ¦ need no water. ¦ reduce traffic. ¦ make plants grow taller.
+K A ¦ Raised beds use clean soil, avoiding lead in city soil.
+Q The phrase "is not without challenges" means urban gardening ...
+O is easy ¦ has no problems ¦ is forbidden ¦ has some difficulties ¦ is expensive
+K D ¦ A double negative: it does have challenges.
+Q How many surveyed gardeners said they ate more vegetables?
+O 180 ¦ 280 ¦ 400 ¦ 45 ¦ 70
+K B ¦ 70% × 400 = 280.
+Q The author's attitude toward urban gardening is best described as ...
+O hostile ¦ indifferent ¦ confused ¦ humorous ¦ cautiously positive
+K E ¦ The author presents benefits but notes safety issues.
+@Before the fifteenth century, books in Europe were copied by hand, which made them expensive and rare. Around 1450, Johannes Gutenberg introduced a movable-type printing press that could produce pages far faster. Within fifty years, millions of printed books circulated across the continent. Ideas travelled faster than ever before, and literacy slowly rose as books became cheaper. Some historians argue that this change helped fuel the Reformation and the Scientific Revolution, though others caution that these movements had many causes.
+Q The main purpose of the passage is to ...
+O explain how the printing press changed access to books and ideas. ¦ criticize Gutenberg. ¦ compare methods of hand-copying. ¦ argue that literacy fell. ¦ describe the Reformation in detail.
+K A ¦ The passage traces the press's effects on books and ideas.
+Q The word "circulated" is closest in meaning to ...
+O disappeared ¦ were destroyed ¦ were hidden ¦ spread ¦ were burned
+K D ¦ Books circulated means they spread widely.
+Q Books were expensive before the fifteenth century because ...
+O paper was banned. ¦ they were copied by hand. ¦ few people could read. ¦ printing was heavily taxed. ¦ they were all imported.
+K B ¦ Stated in the first sentence.
+Q Historians who "caution" would most likely agree that ...
+O the printing press alone caused the Reformation. ¦ the press was one of several factors behind these movements. ¦ the press had no influence at all. ¦ Gutenberg caused the Scientific Revolution. ¦ books became rarer after 1450.
+K B ¦ They say these movements had many causes.
+Q Which of the following is NOT stated in the passage?
+O Gutenberg used movable type. ¦ Books became cheaper over time. ¦ Literacy rose slowly. ¦ Gutenberg invented paper. ¦ Printed books spread across Europe within fifty years.
+K D ¦ The passage never mentions the invention of paper.
+@Coral reefs cover less than one percent of the ocean floor, yet they support about a quarter of all marine species. Corals get their color and much of their food from tiny algae living inside them. When seawater becomes too warm, the corals expel these algae and turn white, a process called bleaching. Bleached corals are not dead, but they are starving and more vulnerable to disease. If temperatures return to normal quickly, the algae can return and the coral may recover. Prolonged heat, however, can kill entire reefs.
+Q Coral bleaching occurs when ...
+O corals expel algae because the water is too warm. ¦ disease kills the coral. ¦ algae grow too fast. ¦ the water becomes too cold. ¦ fish eat the coral.
+K A ¦ Stated in the third sentence.
+Q The word "vulnerable" is closest in meaning to ...
+O stronger ¦ colorful ¦ easily harmed ¦ hungry ¦ ancient
+K C ¦ Vulnerable means easily harmed.
+Q What can be inferred from the passage?
+O Bleaching always kills coral. ¦ A brief warm period is less likely to destroy a reef than prolonged heat. ¦ Algae are harmful to coral. ¦ Reefs cover a quarter of the ocean floor. ¦ White coral is healthy coral.
+K B ¦ Quick temperature recovery allows coral to recover; prolonged heat kills.
+Q Why are coral reefs important, according to the passage?
+O They cover much of the ocean floor. ¦ They support about a quarter of marine species despite covering little area. ¦ They are white. ¦ They produce algae for humans. ¦ They prevent the sea from warming.
+K B ¦ First sentence of the passage.
+Q The word "however" in the last sentence ...
+O contrasts the possibility of recovery with the danger of prolonged heat. ¦ adds another example. ¦ repeats the previous idea. ¦ gives a cause. ¦ introduces a definition.
+K A ¦ It contrasts recovery with the risk of lasting heat.
+@Some companies have recently adopted a four-day workweek without reducing pay. Early trials report that employees feel less stressed and that productivity stays about the same. Critics respond that such results may not apply to every industry. A hospital cannot simply close on Fridays, and a customer service center may need coverage all week. Still, the trials suggest that long hours do not automatically produce better work. The challenge for employers is to redesign schedules rather than merely shorten them.
+Q What is the main point of the passage?
+O Four-day weeks should be mandatory. ¦ Long hours produce better work. ¦ Trials show promise, but employers must redesign schedules to fit each workplace. ¦ Hospitals should close on Fridays. ¦ Employees dislike working five days.
+K C ¦ The final sentence states the key challenge.
+Q What is the critics' concern?
+O Employees are unhappy. ¦ Productivity always falls. ¦ Pay is reduced. ¦ Results may not apply to every industry. ¦ The trials were too long.
+K D ¦ Stated in the third sentence.
+Q The hospital example is used to ...
+O show that hospitals are inefficient. ¦ illustrate a workplace that needs continuous coverage. ¦ prove that productivity rises. ¦ criticize low pay. ¦ show how stress affects doctors.
+K B ¦ It illustrates why some industries cannot simply close one day.
+Q The word "merely" suggests that ...
+O shortening schedules alone is not enough. ¦ employers should not shorten schedules. ¦ redesign is unnecessary. ¦ schedules are unimportant. ¦ cutting hours is always the best solution.
+K A ¦ Redesign, not just shortening, is the real task.
+Q Which finding would best strengthen the author's final point?
+O A company shortened hours and productivity collapsed. ¦ A hospital closed on Fridays. ¦ A firm reorganized tasks and meetings, and productivity held steady after moving to four days. ¦ Employees reported more stress after the change. ¦ A study showed people prefer long hours.
+K C ¦ Redesign of work plus steady productivity supports the author's point.
+
+=Penalaran Matematika
+Q Tarif taksi daring terdiri dari biaya buka Rp8.000 ditambah Rp3.500 per km. Budi membayar Rp43.000. Jarak perjalanan Budi adalah ... km.
+O 8 ¦ 9 ¦ 10 ¦ 11 ¦ 12
+K C ¦ Model linear: biaya = a + b·x.⏎8.000 + 3.500x = 43.000 → 3.500x = 35.000 → x = 10 km.
+Q Tabungan Rp1.000.000 berbunga majemuk 10% per tahun. Saldo setelah 2 tahun adalah ...
+O Rp1.100.000 ¦ Rp1.200.000 ¦ Rp1.220.000 ¦ Rp1.210.000 ¦ Rp1.331.000
+K D ¦ Konsep: bunga majemuk Mₙ = M₀(1 + i)ⁿ.⏎M₂ = 1.000.000 × (1,1)² = 1.000.000 × 1,21 = 1.210.000.
+Q Pompa A mengisi bak kosong hingga penuh dalam 6 jam, pompa B dalam 3 jam, sedangkan keran bocor mengosongkan bak penuh dalam 12 jam. Jika ketiganya bekerja bersamaan dari bak kosong, bak penuh dalam waktu ...
+O 2 jam ¦ 2 jam 24 menit ¦ 2 jam 30 menit ¦ 3 jam ¦ 4 jam
+K B ¦ Konsep: laju = 1/waktu; keran bocor bernilai negatif.⏎1/6 + 1/3 − 1/12 = 2/12 + 4/12 − 1/12 = 5/12 bak/jam.⏎t = 12/5 jam = 2,4 jam = 2 jam 24 menit.
+Q Jumlah bakteri berlipat dua setiap 3 jam. Jika awalnya 500, jumlahnya setelah 12 jam adalah ...
+O 2.000 ¦ 4.000 ¦ 6.000 ¦ 16.000 ¦ 8.000
+K E ¦ Konsep: pertumbuhan eksponensial N = N₀ · 2^(t/T).⏎t/T = 12/3 = 4 → N = 500 × 2⁴ = 500 × 16 = 8.000.
+Q Pada peta berskala 1 : 250.000, jarak dua kota 6 cm. Jarak sebenarnya adalah ... km.
+O 1,5 ¦ 6 ¦ 12 ¦ 15 ¦ 25
+K D ¦ Konsep: skala 1 : 250.000 → jarak nyata = jarak peta × 250.000.⏎6 cm × 250.000 = 1.500.000 cm = 15.000 m = 15 km.
+Q Biaya produksi x unit adalah C(x) = 5.000x + 200.000 rupiah, dan setiap unit dijual Rp15.000. Titik impas tercapai pada penjualan ... unit.
+O 10 ¦ 15 ¦ 20 ¦ 25 ¦ 40
+K C ¦ Konsep: titik impas, pendapatan = biaya.⏎15.000x = 5.000x + 200.000 → 10.000x = 200.000 → x = 20 unit.
+Q Resep untuk 4 orang memerlukan 300 gram tepung. Untuk 10 orang diperlukan ... gram tepung.
+O 600 ¦ 750 ¦ 900 ¦ 1.200 ¦ 1.500
+K B ¦ Konsep: perbandingan senilai a/b = c/d.⏎300/4 = x/10 → x = 300 × 10/4 = 750 gram.
+Q Kolam berukuran 12 m × 8 m dikelilingi jalan setapak selebar 1 m di seluruh sisinya. Luas jalan setapak adalah ... m².
+O 40 ¦ 48 ¦ 52 ¦ 56 ¦ 44
+K E ¦ Konsep: luas jalan = luas luar − luas dalam.⏎Luar: (12 + 2) × (8 + 2) = 14 × 10 = 140. Dalam: 12 × 8 = 96.⏎140 − 96 = 44 m².
+Q Tangga 10 m bersandar pada dinding tegak. Ujung bawah tangga berjarak 6 m dari dinding. Tinggi ujung atas tangga dari tanah adalah ... m.
+O 6 ¦ 7 ¦ 8 ¦ 9 ¦ 10
+K C ¦ Konsep: teorema Pythagoras c² = a² + b².⏎t² = 10² − 6² = 100 − 36 = 64 → t = 8 m.
+Q Tangki berbentuk tabung berdiameter 2 m dan tinggi 3,5 m (π = 22/7). Kapasitas tangki adalah ... liter.
+O 7.700 ¦ 11.000 ¦ 12.000 ¦ 22.000 ¦ 44.000
+K B ¦ Konsep: V = πr²t dan 1 m³ = 1.000 liter.⏎r = 1 m. V = (22/7) × 1² × 3,5 = 11 m³.⏎11 × 1.000 = 11.000 liter.
+Q Dari 40 siswa, 24 menyukai matematika, 18 menyukai fisika, dan 8 menyukai keduanya. Jika satu siswa dipilih acak, peluang ia tidak menyukai keduanya adalah ...
+O 1/5 ¦ 1/4 ¦ 3/20 ¦ 3/10 ¦ 7/20
+K C ¦ Konsep: P(A ∪ B) = P(A) + P(B) − P(A ∩ B).⏎n(M ∪ F) = 24 + 18 − 8 = 34. Tidak keduanya = 40 − 34 = 6.⏎P = 6/40 = 3/20.
+Q Rata-rata nilai kelas A (30 siswa) adalah 70 dan kelas B (20 siswa) adalah 80. Rata-rata gabungan kedua kelas adalah ...
+O 72 ¦ 74 ¦ 75 ¦ 76 ¦ 78
+K B ¦ Konsep: rata-rata gabungan = Σ(n·x̄) / Σn.⏎(30×70 + 20×80)/(30 + 20) = (2.100 + 1.600)/50 = 3.700/50 = 74.
+Q Penjualan sebuah toko selama 5 hari adalah 12, 15, x, 20, dan 18 unit, dengan rata-rata 16 unit per hari. Nilai x adalah ...
+O 13 ¦ 14 ¦ 15 ¦ 16 ¦ 17
+K C ¦ Konsep: jumlah = rata-rata × banyak data = 16 × 5 = 80.⏎x = 80 − (12 + 15 + 20 + 18) = 80 − 65 = 15.
+Q Harga sebuah barang naik 25%, kemudian turun 20% dari harga setelah kenaikan. Dibandingkan harga awal, harga akhir ...
+O naik 5% ¦ turun 5% ¦ naik 2,5% ¦ tidak berubah ¦ turun 2,5%
+K D ¦ Konsep: perubahan persen berurutan = pengali.⏎1,25 × 0,80 = 1,00 → harga akhir sama dengan harga awal (tidak berubah).
+Q Dua kereta berangkat bersamaan dari kota A dan B yang berjarak 360 km, saling berhadapan dengan kecepatan 80 km/jam dan 100 km/jam. Mereka bertemu setelah ... jam.
+O 1,5 ¦ 2 ¦ 2,5 ¦ 3 ¦ 4
+K B ¦ Konsep: dua benda saling mendekat, kecepatan relatif = v₁ + v₂.⏎t = s/(v₁ + v₂) = 360/(80 + 100) = 360/180 = 2 jam.
+Q Umur ayah 4 kali umur Dina. Lima tahun lalu umur ayah 7 kali umur Dina. Umur Dina sekarang adalah ... tahun.
+O 10 ¦ 8 ¦ 9 ¦ 12 ¦ 15
+K A ¦ Model aljabar: ayah = a, Dina = d. a = 4d dan a − 5 = 7(d − 5).⏎4d − 5 = 7d − 35 → 30 = 3d → d = 10 tahun.
+Q Tinggi bola (meter) setelah t detik dinyatakan h(t) = −5t² + 20t + 1. Tinggi maksimum bola adalah ... m.
+O 20 ¦ 21 ¦ 25 ¦ 41 ¦ 1
+K B ¦ Konsep: titik maksimum fungsi kuadrat di t = −b/(2a).⏎t = −20/(2 × −5) = 2.⏎h(2) = −5(4) + 20(2) + 1 = −20 + 40 + 1 = 21 m.
+Q Gaji bulanan seorang pegawai pada tahun pertama Rp4.000.000 dan naik Rp250.000 setiap tahun. Gaji bulanannya pada tahun ke-8 adalah ...
+O Rp5.500.000 ¦ Rp6.000.000 ¦ Rp6.250.000 ¦ Rp6.500.000 ¦ Rp5.750.000
+K E ¦ Konsep: barisan aritmetika Uₙ = a + (n − 1)b.⏎a = 4.000.000, b = 250.000, n = 8.⏎U₈ = 4.000.000 + 7 × 250.000 = 5.750.000.
+Q Sebuah koin dilempar 3 kali. Peluang muncul paling sedikit dua sisi angka adalah ...
+O 1/8 ¦ 1/4 ¦ 3/8 ¦ 1/2 ¦ 5/8
+K D ¦ Konsep: ruang sampel 3 koin n(S) = 2³ = 8.⏎Paling sedikit dua angka: AAA (1 cara) + AAG, AGA, GAA (3 cara) = 4.⏎P = 4/8 = 1/2.
+Q Kode loker terdiri dari 3 digit (0–9) yang tidak boleh berulang, dan digit pertama tidak boleh 0. Banyak kode yang mungkin adalah ...
+O 504 ¦ 720 ¦ 648 ¦ 729 ¦ 900
+K C ¦ Konsep: kaidah perkalian.⏎Digit 1: 9 pilihan (1–9); digit 2: 9 pilihan (0–9 kecuali digit 1); digit 3: 8 pilihan.⏎9 × 9 × 8 = 648.
+`;
+
+// ---------- parse ----------
+const items = [];
+let curPassage = null;
+for (const line of RAW.split("\n")) {
+  const l = line.trim();
+  if (!l) continue;
+  if (l[0] === "=") { items.push({t:"section", text:l.slice(1)}); curPassage = null; }
+  else if (l[0] === "#") { items.push({t:"sub", text:l.slice(1)}); }
+  else if (l[0] === "@") { curPassage = {t:"passage", text:l.slice(1)}; items.push(curPassage); }
+  else if (l.startsWith("Q ")) { items.push({t:"q", text:l.slice(2), opts:[], key:"", exp:"", passage:curPassage}); }
+  else if (l.startsWith("O ")) { items[items.length-1].opts = l.slice(2).split("¦").map(s=>s.trim()); }
+  else if (l.startsWith("K ")) { const p = l.slice(2).split("¦"); const q = items[items.length-1]; q.key = p[0].trim(); q.exp = (p[1]||"").trim().replace(/⏎/g, "\n"); }
+}
+
+// ---------- render ----------
+const content = document.getElementById("content");
+const LET = ["A","B","C","D","E"];
+const steps = []; // {q, intro:[els], passageEl, qEl, num, total}
+let intro = [], passageEl = null, numInSec = 0, total = items.filter(i=>i.t==="q").length, g = 0, lastPassage = null;
+for (const it of items) {
+  if (it.t === "section") {
+    const d = document.createElement("div"); d.className = "section"; d.textContent = it.text; content.appendChild(d); intro.push(d); numInSec = 0;
+  } else if (it.t === "sub") {
+    const d = document.createElement("div"); d.className = "sub"; d.textContent = it.text; content.appendChild(d); intro.push(d);
+  } else if (it.t === "passage") {
+    const d = document.createElement("div"); d.className = "passage"; d.textContent = it.text; content.appendChild(d); passageEl = d; it.el = d;
+  } else if (it.t === "q") {
+    numInSec++; g++;
+    const box = document.createElement("div"); box.className = "q";
+    const qt = document.createElement("div"); qt.className = "qt";
+    qt.innerHTML = '<span class="qn">' + numInSec + '</span>';
+    qt.appendChild(document.createTextNode(it.text));
+    box.appendChild(qt);
+    const ul = document.createElement("ul"); ul.className = "opts";
+    it.opts.forEach((o,i)=>{ const li = document.createElement("li"); li.innerHTML = "<b>" + LET[i] + ".</b><span></span>"; li.lastChild.textContent = o; li.dataset.k = LET[i]; if (LET[i] === it.key) li.className = "correct"; ul.appendChild(li); });
+    box.appendChild(ul);
+    const ex = document.createElement("div"); ex.className = "exp";
+    ex.innerHTML = "<strong></strong><div style='margin-top:6px'><b>Pembahasan:</b> <span></span></div>";
+    ex.firstChild.textContent = "Jawaban: " + it.key + ". " + (it.opts[LET.indexOf(it.key)] || "");
+    ex.querySelector("span").textContent = it.exp;
+    box.appendChild(ex);
+    content.appendChild(box);
+    const newPassage = it.passage && it.passage !== lastPassage;
+    steps.push({q:it, intro:intro.slice(), passageEl: newPassage ? it.passage.el : null, qEl:box, num:g, secNum:numInSec});
+    if (it.passage) lastPassage = it.passage;
+    if (!it.passage) lastPassage = null;
+    intro = [];
+  }
+}
+
+// ---------- player: scroll terus-menerus ----------
+const $ = id => document.getElementById(id);
+const status = $("status"), progI = $("progI");
+let running = false, paused = false, pos = 0, last = 0, lastUi = 0, raf = null;
+const cards = steps.map(x => x.qEl);
+
+function currentIndex() {
+  const mid = window.innerHeight * 0.5;
+  for (let i = 0; i < cards.length; i++) { if (cards[i].getBoundingClientRect().bottom > mid) return i; }
+  return cards.length - 1;
+}
+function fmt(sec) { sec = Math.max(0, Math.round(sec)); return Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0"); }
+function ui(speed, max) {
+  const n = currentIndex() + 1;
+  progI.style.width = (n / total * 100) + "%";
+  status.textContent = "Soal ke " + n + "/" + total + " - sisa " + fmt((max - pos) / speed);
+}
+function showDone(v) { $("bDone").style.display = v ? "inline-block" : "none"; }
+function setToggle(on) {
+  const b = $("bStopBar"); b.textContent = on ? "Stop" : "Mulai";
+  b.style.background = b.style.borderColor = on ? "#d93a3a" : "#12a150";
+}
+function loop(t) {
+  if (!running) return;
+  const dt = t - last; last = t;
+  const max = document.documentElement.scrollHeight - window.innerHeight;
+  const speed = max / (parseFloat($("dDur").value) * 60000); // px per ms
+  if (!paused) {
+    pos = Math.min(max, pos + speed * dt);
+    window.scrollTo(0, pos);
+    if (t - lastUi > 200) { lastUi = t; ui(speed, max); }
+    if (pos >= max) { running = false; setToggle(false); showDone(true); status.textContent = "Selesai. Soal 160/" + total + " sudah ditampilkan."; progI.style.width = "100%"; return; }
+  }
+  raf = requestAnimationFrame(loop);
+}
+function startPlay() {
+  if (running) { paused = false; $("bPause").textContent = "Jeda"; return; }
+  const max = document.documentElement.scrollHeight - window.innerHeight;
+  pos = window.scrollY >= max - 2 ? 0 : window.scrollY;
+  running = true; paused = false; last = performance.now(); $("bPause").textContent = "Jeda";
+  setToggle(true); showDone(false);
+  raf = requestAnimationFrame(loop);
+}
+function stopPlay() {
+  if (!running) return;
+  running = false; paused = false; cancelAnimationFrame(raf); setToggle(false); showDone(true); $("bPause").textContent = "Jeda";
+  status.textContent = "Berhenti. Tekan Mulai untuk lanjut dari posisi ini.";
+}
+$("bStart").onclick = startPlay;
+$("bPause").onclick = () => { if (!running) return; paused = !paused; $("bPause").textContent = paused ? "Lanjut" : "Jeda"; if (paused) status.textContent += " (dijeda)"; };
+$("bDone").onclick = () => { running = false; paused = false; cancelAnimationFrame(raf); setToggle(false); showDone(false); $("bPause").textContent = "Jeda"; pos = 0; window.scrollTo(0, 0); progI.style.width = "0"; status.textContent = "Selesai. Tekan Mulai untuk memutar dari soal 1."; };
+$("bStopBar").onclick = () => { if (running) stopPlay(); else startPlay(); };
+document.addEventListener("keydown", e => { if (e.code === "Space" && running && e.target.tagName !== "SELECT") { e.preventDefault(); $("bPause").click(); } });
+</script>
+</body>
+</html>
