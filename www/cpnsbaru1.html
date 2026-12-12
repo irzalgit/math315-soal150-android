@@ -201,7 +201,7 @@ footer{max-width:900px;margin:10px auto 40px;padding:0 16px;color:var(--muted);f
   <div class="wrap">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
       <a href="index.html" style="color:var(--accent);text-decoration:none;font-weight:bold;font-size:0.85rem;">← Menu Utama</a>
-      <a href="login.html?redirect=cpnsbaru1.html" style="color:var(--accent);text-decoration:none;font-weight:bold;font-size:0.85rem;" id="navAuthLink">👤 Akun & Login</a>
+      <a href="login.html?redirect=cpnsbaru.html" style="color:var(--accent);text-decoration:none;font-weight:bold;font-size:0.85rem;" id="navAuthLink">👤 Akun & Login</a>
     </div>
     <h1>Latihan SKD CPNS 2026 (mengacu KepmenPANRB No. 674 Tahun 2026)</h1>
     <div class="sub" id="subjudul">Memuat soal...</div>
@@ -209,6 +209,7 @@ footer{max-width:900px;margin:10px auto 40px;padding:0 16px;color:var(--muted);f
       <input type="search" id="q" placeholder="Cari soal, mis. integritas, silogisme, gratifikasi" aria-label="Cari soal">
       <button class="btn" id="tema" type="button" aria-label="Ganti tema terang atau gelap">Tema</button>
       <button class="btn" id="cetak" type="button">Cetak</button>
+      <button class="btn" id="btnTes" type="button" style="background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700">⏱ Tes Kemampuan</button>
     </div>
     <div class="opsi-tampil">
       <label><input type="checkbox" id="cKunci" checked> Tampilkan kunci</label>
@@ -361,7 +362,7 @@ footer{max-width:900px;margin:10px auto 40px;padding:0 16px;color:var(--muted);f
   <div id="loginSection" style="display: none; text-align: center; margin-top: 20px;">
     <p style="color: #333; margin-bottom: 12px;">🔐 Silakan masuk untuk melanjutkan transaksi</p>
     <div style="display:flex;flex-direction:column;gap:8px;max-width:320px;margin:0 auto;">
-      <a href="login.html?redirect=cpnsbaru1.html" class="prem-btn prem-btn-primary" style="display:block;text-align:center;text-decoration:none;padding:12px;font-weight:bold;">📱 Masuk via WhatsApp / Email</a>
+      <a href="login.html?redirect=cpnsbaru.html" class="prem-btn prem-btn-primary" style="display:block;text-align:center;text-decoration:none;padding:12px;font-weight:bold;">📱 Masuk via WhatsApp / Email</a>
       <button id="loginBtn" class="google-btn" style="margin:0;">Login dengan Google</button>
     </div>
   </div>
@@ -380,7 +381,7 @@ footer{max-width:900px;margin:10px auto 40px;padding:0 16px;color:var(--muted);f
     <div id="premModalUserStatus" style="font-size:13.5px;margin-bottom:14px;color:var(--muted)"></div>
     <div class="prem-modal-actions">
       <button type="button" class="prem-btn prem-btn-secondary" id="premModalDismiss">Tutup</button>
-      <a href="login.html?redirect=cpnsbaru1.html" class="prem-btn prem-btn-primary" id="premModalLogin" style="display:none;text-decoration:none;align-items:center;justify-content:center;">🔑 Masuk / Aktivasi</a>
+      <a href="login.html?redirect=cpnsbaru.html" class="prem-btn prem-btn-primary" id="premModalLogin" style="display:none;text-decoration:none;align-items:center;justify-content:center;">🔑 Masuk / Aktivasi</a>
       <button type="button" class="prem-btn prem-btn-gold" id="premModalCheckout">⭐ Langganan Rp 10.000</button>
     </div>
   </div>
@@ -524,14 +525,14 @@ function renderUserStatus(){
   } else if (currentUser) {
     card.className = 'prem-card not-premium'; badge.className = 'prem-badge free'; badge.textContent = 'Akun Reguler';
     text.innerHTML = 'Masuk sebagai <strong>' + esc(namaUser()) + '</strong>. Kunci dan pembahasan soal nomor ' + (FREE_LIMIT + 1) + ' dan seterusnya dikunci untuk member Premium.';
-    actions.innerHTML = '<button type="button" class="prem-btn prem-btn-gold" id="btnBuyPrem">⭐ Upgrade Premium (Rp 10.000)</button><a href="login.html?tab=tab-voucher&redirect=cpnsbaru1.html" class="prem-btn" style="background:#5c6bc0;color:white;text-decoration:none;display:inline-flex;align-items:center;">🎫 Voucher</a><button type="button" class="prem-btn prem-btn-danger" id="btnLogout">Keluar</button>';
+    actions.innerHTML = '<button type="button" class="prem-btn prem-btn-gold" id="btnBuyPrem">⭐ Upgrade Premium (Rp 10.000)</button><a href="login.html?tab=tab-voucher&redirect=cpnsbaru.html" class="prem-btn" style="background:#5c6bc0;color:white;text-decoration:none;display:inline-flex;align-items:center;">🎫 Voucher</a><button type="button" class="prem-btn prem-btn-danger" id="btnLogout">Keluar</button>';
     bind('btnBuyPrem', goToCheckout); bind('btnLogout', function(){ if (typeof MathAuth !== 'undefined') MathAuth.logout(); else if (auth) auth.signOut(); });
     if (modalLogin) modalLogin.style.display = 'none';
     if (modalStatus) modalStatus.innerHTML = 'Anda masuk sebagai <strong>' + esc(currentUser.email || namaUser()) + '</strong> (belum Premium).';
   } else {
     card.className = 'prem-card not-premium'; badge.className = 'prem-badge free'; badge.textContent = '🔒 Belum Login';
     text.innerHTML = 'Kunci dan pembahasan soal nomor 1 sampai ' + FREE_LIMIT + ' gratis. Nomor ' + (FREE_LIMIT + 1) + ' dan seterusnya khusus anggota <strong>TKA Premium</strong>.';
-    actions.innerHTML = '<a href="login.html?redirect=cpnsbaru1.html" class="prem-btn prem-btn-primary" id="btnLoginTop" style="text-decoration:none;">🔑 Masuk / Buat Akun</a><button type="button" class="prem-btn prem-btn-gold" id="btnBuyPrem">⭐ Beli Premium (Rp 10.000)</button><a href="login.html?tab=tab-voucher&redirect=cpnsbaru1.html" class="prem-btn" style="background:#5c6bc0;color:white;text-decoration:none;display:inline-flex;align-items:center;">🎫 Voucher</a>';
+    actions.innerHTML = '<a href="login.html?redirect=cpnsbaru.html" class="prem-btn prem-btn-primary" id="btnLoginTop" style="text-decoration:none;">🔑 Masuk / Buat Akun</a><button type="button" class="prem-btn prem-btn-gold" id="btnBuyPrem">⭐ Beli Premium (Rp 10.000)</button><a href="login.html?tab=tab-voucher&redirect=cpnsbaru.html" class="prem-btn" style="background:#5c6bc0;color:white;text-decoration:none;display:inline-flex;align-items:center;">🎫 Voucher</a>';
     bind('btnBuyPrem', goToCheckout);
     if (modalLogin) modalLogin.style.display = 'inline-flex';
     if (modalStatus) modalStatus.textContent = 'Anda belum login. Masuk atau beli paket untuk membuka kunci dan pembahasan.';
@@ -553,7 +554,7 @@ function terapkanKunciSoal(){
       var bt = document.createElement('button'); bt.type = 'button'; bt.className = 'prem-btn prem-btn-gold'; bt.textContent = 'Buka dengan Premium';
       bt.addEventListener('click', openPremiumModal);
       var bl = document.createElement('a'); bl.className = 'prem-btn prem-btn-primary'; bl.textContent = '🔑 Masuk / Voucher';
-      bl.href = 'login.html?redirect=cpnsbaru1.html'; bl.style.textDecoration = 'none';
+      bl.href = 'login.html?redirect=cpnsbaru.html'; bl.style.textDecoration = 'none';
       bar.appendChild(tx); bar.appendChild(bt); bar.appendChild(bl); a.appendChild(bar);
     }
     if (!kunci && bar) bar.parentNode.removeChild(bar);
@@ -772,6 +773,7 @@ if (auth && db) {
       var f=t.getAttribute('data-f'),sm=t.querySelector('small');
       if(sm)sm.textContent=f==='Semua'?DATA.soal.length:DATA.soal.filter(function(q){return q.kategori===f}).length;
     });
+    window.CPNS_DATA=DATA;
     var no=DATA.soal.map(function(q){return q.no});
     var sj=document.getElementById('subjudul');
     if(sj)sj.textContent=DATA.soal.length+' soal, nomor '+Math.min.apply(null,no)+' sampai '+Math.max.apply(null,no)+', lengkap dengan kunci dan pembahasan (soal 141 sampai 145 gratis, soal 146 dan seterusnya untuk member Premium)';
@@ -828,7 +830,7 @@ if (auth && db) {
   muatJs().then(function(js){
     DATA=terbaru([js,cache]);
     if(!DATA){
-      document.getElementById('infoSoal').innerHTML='<div class="infobox"><b>Soal belum bisa dimuat.</b> Letakkan cpnsbaru.js di folder yang sama dengan cpnsbaru1.html, atau pastikan perangkat online agar soal diambil dari server, lalu muat ulang halaman.</div>';
+      document.getElementById('infoSoal').innerHTML='<div class="infobox"><b>Soal belum bisa dimuat.</b> Letakkan cpnsbaru.js di folder yang sama dengan cpnsbaru.html, atau pastikan perangkat online agar soal diambil dari server, lalu muat ulang halaman.</div>';
       ambilFirebase().then(function(fb){if(fb){DATA=fb;simpanCache(DATA);mulai();}});
       return;
     }
@@ -1728,6 +1730,409 @@ window.tutupCheckout = function () {
 document.getElementById("backLink").addEventListener("click", e => { e.preventDefault(); window.tutupCheckout(); });
 console.log("🚀 Checkout Math315 (QRIS DANA saja) siap!");
 
+})();
+</script>
+<!-- ===== Tes Kemampuan (timer 1 menit per soal) ===== -->
+<style>
+#tesView{display:none;position:fixed;inset:0;z-index:9990;background:var(--bg);color:var(--ink);overflow-y:auto;-webkit-overflow-scrolling:touch}
+#tesView .tes-wrap{max-width:720px;margin:0 auto;padding:16px 16px 40px}
+#tesView h2{margin:0 0 6px;font-size:1.3rem}
+#tesView .tes-card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:16px;margin:12px 0}
+#tesView label.row{display:block;margin:10px 0 4px;font-weight:600;font-size:.9rem}
+#tesView select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit}
+#tesView .tes-note{color:var(--muted);font-size:.85rem;margin-top:8px}
+#tesView .tes-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#tesView .tes-timer{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:800;font-size:1.5rem;padding:4px 14px;border-radius:999px;background:var(--okbg);color:var(--ok);min-width:92px;text-align:center}
+#tesView .tes-timer.warn{background:var(--nobg);color:var(--no);animation:tesPulse 1s infinite}
+@keyframes tesPulse{50%{opacity:.55}}
+#tesView .tes-bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:10px 0}
+#tesView .tes-bar>i{display:block;height:100%;width:100%;background:var(--accent);transition:width .25s linear}
+#tesView .tes-bar.warn>i{background:var(--no)}
+#tesView .tes-prog{color:var(--muted);font-size:.9rem}
+#tesView .tes-q{margin:8px 0 12px;font-size:1.05rem;overflow-wrap:anywhere}
+#tesView .tes-opts{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+#tesView .tes-opt{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer;font:inherit;color:var(--ink)}
+#tesView .tes-opt .huruf{flex:0 0 auto}
+#tesView .tes-opt.pilih{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--card))}
+#tesView .tes-opt.pilih .huruf{background:var(--accent);border-color:var(--accent);color:#fff}
+#tesView .tes-opt .isi{overflow-wrap:anywhere}
+#tesView .tes-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+#tesView .skor-besar{font-size:2.4rem;font-weight:800;color:var(--accent);line-height:1.1}
+#tesView table{width:100%;border-collapse:collapse;font-size:.9rem;margin-top:8px}
+#tesView th,#tesView td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
+#tesView .rev{border-left:5px solid var(--line)}
+#tesView .rev.ok{border-left-color:var(--ok)}
+#tesView .rev.no{border-left-color:var(--no)}
+#tesView .rev .st{font-weight:700;font-size:.85rem}
+#tesView .rev.ok .st{color:var(--ok)}
+#tesView .rev.no .st{color:var(--no)}
+#tesView .rev .pb{color:var(--muted);font-size:.9rem;margin-top:6px;overflow-wrap:anywhere}
+#tesView .sim-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:6px;margin-top:8px}
+#tesView .sim-no{padding:7px 0;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit;font-size:.85rem;cursor:pointer}
+#tesView .sim-no.jwb{background:color-mix(in srgb,var(--accent) 22%,var(--card));border-color:var(--accent)}
+#tesView .sim-no.now{outline:2px solid var(--ink)}
+@media print{#tesView{display:none!important}}
+</style>
+<div id="tesView" role="dialog" aria-modal="true" aria-label="Tes Kemampuan">
+  <div class="tes-wrap" id="tesRoot"></div>
+</div>
+<script>
+(function(){
+  var DETIK = 60;                 // durasi tiap soal (mode latihan)
+  var CPNS = {TWK: 30, TIU: 35, TKP: 45};   // komposisi simulasi
+  var MENIT_CPNS = 100;           // waktu total simulasi
+  var L = 'ABCDE';
+  var view = document.getElementById('tesView');
+  var root = document.getElementById('tesRoot');
+  var btn = document.getElementById('btnTes');
+  if (!view || !root || !btn) return;
+
+  var S = null;                   // state tes
+  var tick = null;
+
+  function el(tag, cls, txt){ var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+  function acak(a){ a = a.slice(); for (var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function math(node){ try { if (window.renderMathInElement) window.renderMathInElement(node, {delimiters: [{left: '$', right: '$', display: false}], throwOnError: false}); } catch(e){} }
+  function kunciIdx(q){
+    if (q.tipe === 'TKP'){ var m = Math.max.apply(null, q.skor), r = []; q.skor.forEach(function(s, i){ if (s === m) r.push(i); }); return r; }
+    return [q.kunci];
+  }
+  function nilai(q, ans){
+    if (ans == null) return 0;
+    if (q.tipe === 'TKP') return Number(q.skor[ans]) || 0;
+    return ans === q.kunci ? 5 : 0;
+  }
+  function maks(q){ return q.tipe === 'TKP' ? Math.max.apply(null, q.skor) : 5; }
+  function bolehSoal(q){ return (typeof terkunci === 'function') ? !terkunci(q.no) : true; }
+
+  function buka(){
+    if (!window.CPNS_DATA){ alert('Soal belum selesai dimuat. Coba lagi sebentar lagi.'); return; }
+    view.style.display = 'block';
+    document.body.style.overflow = 'hidden';
+    view.scrollTop = 0;
+    tampilSetup();
+  }
+  function tutup(){
+    stopTimer(); S = null;
+    view.style.display = 'none';
+    document.body.style.overflow = '';
+  }
+  function stopTimer(){ if (tick){ clearInterval(tick); tick = null; } }
+
+  /* ---------- layar pengaturan ---------- */
+  function tampilSetup(){
+    stopTimer(); S = null;
+    root.innerHTML = '';
+    var data = window.CPNS_DATA.soal;
+    var semua = data.filter(bolehSoal);
+    var terkunciN = data.length - semua.length;
+
+    root.appendChild(el('h2', null, '⏱ Tes Kemampuan SKD'));
+    root.appendChild(el('div', 'tes-prog', 'Pilih mode: latihan per soal (1 menit) atau simulasi CPNS (100 menit).'));
+
+    var card = el('div', 'tes-card');
+    var lm = el('label', 'row', 'Mode tes'); lm.setAttribute('for', 'tesMode');
+    var sm = el('select'); sm.id = 'tesMode';
+    [['soal', 'Latihan: 1 menit per soal, otomatis pindah'], ['cpns', 'Simulasi CPNS: TWK 30, TIU 35, TKP 45 (100 menit)']].forEach(function(o){
+      var op = el('option', null, o[1]); op.value = o[0]; sm.appendChild(op);
+    });
+    var box = el('div');
+    var l1 = el('label', 'row', 'Kategori'); l1.setAttribute('for', 'tesKat');
+    var sk = el('select'); sk.id = 'tesKat';
+    [['Semua', 'Semua (TWK + TIU + TKP)'], ['TWK', 'TWK saja'], ['TIU', 'TIU saja'], ['TKP', 'TKP saja']].forEach(function(o){
+      var op = el('option', null, o[1]); op.value = o[0]; sk.appendChild(op);
+    });
+    var l2 = el('label', 'row', 'Jumlah soal'); l2.setAttribute('for', 'tesJml');
+    var sj = el('select'); sj.id = 'tesJml';
+    [5, 10, 20, 30, 'semua'].forEach(function(n){
+      var op = el('option', null, n === 'semua' ? 'Semua soal tersedia' : n + ' soal'); op.value = n; if (n === 10) op.selected = true; sj.appendChild(op);
+    });
+    var lr = el('label', 'row'); lr.style.cssText = 'display:flex;gap:8px;align-items:center;font-weight:500';
+    var ck = el('input'); ck.type = 'checkbox'; ck.id = 'tesAcak'; ck.checked = true;
+    lr.appendChild(ck); lr.appendChild(document.createTextNode('Acak urutan soal'));
+
+    var info = el('div', 'tes-note');
+    function updInfo(){
+      if (sm.value === 'cpns'){
+        box.style.display = 'none';
+        var tt = [], tot = 0;
+        ['TWK', 'TIU', 'TKP'].forEach(function(k){
+          var a = semua.filter(function(q){ return q.kategori === k; }).length;
+          var p = Math.min(a, CPNS[k]); tot += p;
+          tt.push(k + ' ' + p + (p < CPNS[k] ? ' (target ' + CPNS[k] + ', soal tersedia baru ' + a + ')' : ''));
+        });
+        info.textContent = 'Simulasi: ' + tt.join(', ') + '. Total ' + tot + ' soal, waktu ' + MENIT_CPNS + ' menit untuk seluruh soal. Bebas pindah antar soal dan mengubah jawaban sebelum waktu habis.';
+        return;
+      }
+      box.style.display = 'block';
+      var kat = sk.value;
+      var n = semua.filter(function(q){ return kat === 'Semua' || q.kategori === kat; }).length;
+      var jml = sj.value === 'semua' ? n : Math.min(n, parseInt(sj.value, 10));
+      info.textContent = 'Tersedia ' + n + ' soal. Tes akan memakai ' + jml + ' soal, perkiraan waktu ' + jml + ' menit.';
+    }
+    sk.addEventListener('change', updInfo); sj.addEventListener('change', updInfo); sm.addEventListener('change', updInfo);
+
+    box.appendChild(l1); box.appendChild(sk); box.appendChild(l2); box.appendChild(sj); box.appendChild(lr);
+    card.appendChild(lm); card.appendChild(sm); card.appendChild(box); card.appendChild(info);
+    if (terkunciN > 0){
+      card.appendChild(el('div', 'tes-note', '🔒 ' + terkunciN + ' soal (nomor ' + (window.FREE_LIMIT + 1) + ' dan seterusnya) hanya masuk tes untuk member Premium.'));
+    }
+    root.appendChild(card);
+    updInfo();
+
+    var act = el('div', 'tes-actions');
+    var mulai = el('button', 'prem-btn prem-btn-primary', 'Mulai Tes'); mulai.type = 'button';
+    var batal = el('button', 'prem-btn', 'Kembali ke Soal'); batal.type = 'button';
+    mulai.addEventListener('click', function(){
+      if (sm.value === 'cpns'){
+        var daftar = [];
+        ['TWK', 'TIU', 'TKP'].forEach(function(k){
+          daftar = daftar.concat(acak(semua.filter(function(q){ return q.kategori === k; })).slice(0, CPNS[k]));
+        });
+        if (!daftar.length){ alert('Belum ada soal yang tersedia.'); return; }
+        mulaiSim(daftar);
+        return;
+      }
+      var kat = sk.value;
+      var pool = semua.filter(function(q){ return kat === 'Semua' || q.kategori === kat; });
+      if (!pool.length){ alert('Tidak ada soal untuk pilihan ini.'); return; }
+      if (ck.checked) pool = acak(pool);
+      var jml = sj.value === 'semua' ? pool.length : Math.min(pool.length, parseInt(sj.value, 10));
+      mulaiTes(pool.slice(0, jml));
+    });
+    batal.addEventListener('click', tutup);
+    act.appendChild(mulai); act.appendChild(batal);
+    root.appendChild(act);
+  }
+
+  /* ---------- jalannya tes ---------- */
+  function mulaiTes(daftar){
+    S = {soal: daftar, jawab: daftar.map(function(){ return null; }), i: 0, akhir: 0};
+    tampilSoal();
+  }
+  function tampilSoal(){
+    stopTimer();
+    var q = S.soal[S.i];
+    root.innerHTML = '';
+    view.scrollTop = 0;
+
+    var top = el('div', 'tes-top');
+    top.appendChild(el('div', 'tes-prog', 'Soal ' + (S.i + 1) + ' dari ' + S.soal.length + ' · ' + q.kategori + ' · ' + q.materi));
+    var timer = el('div', 'tes-timer', '01:00'); timer.setAttribute('aria-live', 'off');
+    top.appendChild(timer);
+    root.appendChild(top);
+
+    var bar = el('div', 'tes-bar'); var fill = el('i'); bar.appendChild(fill); root.appendChild(bar);
+
+    var card = el('div', 'tes-card');
+    var tq = el('p', 'tes-q'); tq.textContent = q.teks; tq.style.whiteSpace = 'pre-line';
+    card.appendChild(tq);
+    var ul = el('ul', 'tes-opts');
+    q.opsi.forEach(function(o, idx){
+      var li = el('li');
+      var b = el('button', 'tes-opt'); b.type = 'button';
+      var hr = el('span', 'huruf', L[idx]); var isi = el('span', 'isi'); isi.textContent = o;
+      b.appendChild(hr); b.appendChild(isi);
+      if (S.jawab[S.i] === idx) b.classList.add('pilih');
+      b.addEventListener('click', function(){
+        S.jawab[S.i] = idx;
+        Array.prototype.forEach.call(ul.querySelectorAll('.tes-opt'), function(x){ x.classList.remove('pilih'); });
+        b.classList.add('pilih');
+      });
+      li.appendChild(b); ul.appendChild(li);
+    });
+    card.appendChild(ul);
+    card.appendChild(el('div', 'tes-note', 'Anda bisa mengganti pilihan selama waktu masih berjalan. Soal yang tidak dijawab bernilai 0. Soal akan beralih otomatis ke soal berikutnya setelah waktu habis.'));
+    root.appendChild(card);
+    math(card);
+
+    S.akhir = Date.now() + DETIK * 1000;
+    function upd(){
+      var sisa = Math.max(0, S.akhir - Date.now());
+      var d = Math.ceil(sisa / 1000);
+      var dd = d % 60;
+      timer.textContent = '0' + Math.floor(d / 60) + ':' + (dd < 10 ? '0' : '') + dd;
+      fill.style.width = (sisa / (DETIK * 1000) * 100) + '%';
+      var w = d <= 10;
+      timer.classList.toggle('warn', w); bar.classList.toggle('warn', w);
+      if (sisa <= 0){ stopTimer(); lanjut(); }
+    }
+    upd();
+    tick = setInterval(upd, 250);
+  }
+  /* ---------- mode simulasi CPNS (waktu total) ---------- */
+  function mulaiSim(daftar){
+    stopTimer();
+    S = {mode: 'cpns', soal: daftar, jawab: daftar.map(function(){ return null; }), i: 0, akhir: Date.now() + MENIT_CPNS * 60000};
+    renderSim();
+    tick = setInterval(updSim, 500);
+  }
+  function updSim(){
+    if (!S || S.mode !== 'cpns'){ stopTimer(); return; }
+    var sisa = Math.max(0, S.akhir - Date.now()), d = Math.ceil(sisa / 1000);
+    var m = Math.floor(d / 60), s = d % 60;
+    var t = document.getElementById('simTimer');
+    if (t){ t.textContent = (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s; t.classList.toggle('warn', d <= 300); }
+    if (sisa <= 0){
+      stopTimer();
+      var kosong = S.jawab.filter(function(a){ return a == null; }).length;
+      if (kosong) waktuHabis(kosong); else selesai();
+    }
+  }
+  function waktuHabis(kosong){
+    var st = S; S = null;
+    root.innerHTML = ''; view.scrollTop = 0;
+    root.appendChild(el('h2', null, '⏰ Waktu Habis'));
+    var c = el('div', 'tes-card');
+    c.appendChild(el('p', null, 'Waktu ' + MENIT_CPNS + ' menit sudah berakhir dan masih ada ' + kosong + ' dari ' + st.soal.length + ' soal yang belum dijawab.'));
+    c.appendChild(el('p', null, 'Tes dinyatakan tidak selesai, sehingga nilai dan pembahasan tidak ditampilkan. Semua soal harus dijawab tepat waktu. Silakan ulangi tes.'));
+    root.appendChild(c);
+    var act = el('div', 'tes-actions');
+    var ulang = el('button', 'prem-btn prem-btn-primary', 'Ulangi Tes'); ulang.type = 'button';
+    var tt = el('button', 'prem-btn', 'Tutup'); tt.type = 'button';
+    ulang.addEventListener('click', tampilSetup); tt.addEventListener('click', tutup);
+    act.appendChild(ulang); act.appendChild(tt); root.appendChild(act);
+  }
+  function renderSim(){
+    var q = S.soal[S.i], sel;
+    function labelSel(){
+      if (!sel) return;
+      var k = S.jawab.filter(function(a){ return a == null; }).length;
+      sel.textContent = k ? 'Selesai (' + k + ' soal belum dijawab)' : 'Selesai & Lihat Nilai';
+    }
+    root.innerHTML = ''; view.scrollTop = 0;
+
+    var top = el('div', 'tes-top');
+    top.appendChild(el('div', 'tes-prog', 'Soal ' + (S.i + 1) + ' dari ' + S.soal.length + ' · ' + q.kategori + ' · ' + q.materi));
+    var timer = el('div', 'tes-timer', '--:--'); timer.id = 'simTimer';
+    top.appendChild(timer); root.appendChild(top);
+
+    var card = el('div', 'tes-card');
+    var tq = el('p', 'tes-q'); tq.textContent = q.teks; tq.style.whiteSpace = 'pre-line';
+    card.appendChild(tq);
+    var ul = el('ul', 'tes-opts'), grid;
+    q.opsi.forEach(function(o, idx){
+      var li = el('li'), b = el('button', 'tes-opt'); b.type = 'button';
+      var isi = el('span', 'isi'); isi.textContent = o;
+      b.appendChild(el('span', 'huruf', L[idx])); b.appendChild(isi);
+      if (S.jawab[S.i] === idx) b.classList.add('pilih');
+      b.addEventListener('click', function(){
+        S.jawab[S.i] = idx;
+        Array.prototype.forEach.call(ul.querySelectorAll('.tes-opt'), function(x){ x.classList.remove('pilih'); });
+        b.classList.add('pilih');
+        if (grid) grid.children[S.i].classList.add('jwb');
+        labelSel();
+      });
+      li.appendChild(b); ul.appendChild(li);
+    });
+    card.appendChild(ul);
+    root.appendChild(card);
+    math(card);
+
+    var nav = el('div', 'tes-actions');
+    var prev = el('button', 'prem-btn', '← Sebelumnya'); prev.type = 'button'; prev.disabled = S.i === 0;
+    var next = el('button', 'prem-btn prem-btn-primary', 'Berikutnya →'); next.type = 'button'; next.disabled = S.i === S.soal.length - 1;
+    prev.addEventListener('click', function(){ S.i--; renderSim(); updSim(); });
+    next.addEventListener('click', function(){ S.i++; renderSim(); updSim(); });
+    nav.appendChild(prev); nav.appendChild(next); root.appendChild(nav);
+
+    var gc = el('div', 'tes-card');
+    gc.appendChild(el('div', 'tes-note', 'Navigasi soal (biru = sudah dijawab):'));
+    grid = el('div', 'sim-grid');
+    S.soal.forEach(function(x, i){
+      var g = el('button', 'sim-no' + (S.jawab[i] != null ? ' jwb' : '') + (i === S.i ? ' now' : ''), String(i + 1)); g.type = 'button';
+      g.addEventListener('click', function(){ S.i = i; renderSim(); updSim(); });
+      grid.appendChild(g);
+    });
+    gc.appendChild(grid); root.appendChild(gc);
+
+    var fin = el('div', 'tes-actions');
+    sel = el('button', 'prem-btn prem-btn-gold'); sel.type = 'button';
+    sel.addEventListener('click', function(){
+      var pertama = -1, kosong = 0;
+      S.jawab.forEach(function(a, i){ if (a == null){ kosong++; if (pertama < 0) pertama = i; } });
+      if (kosong){
+        alert('Semua soal wajib dijawab. Masih ada ' + kosong + ' soal yang belum dijawab. Anda akan diarahkan ke soal nomor ' + (pertama + 1) + '.');
+        S.i = pertama; renderSim();
+        return;
+      }
+      if (confirm('Semua ' + S.soal.length + ' soal sudah dijawab. Selesaikan tes dan lihat nilai sekarang?')) selesai();
+    });
+    fin.appendChild(sel); root.appendChild(fin);
+    labelSel();
+    updSim();
+  }
+
+  function lanjut(){
+    if (S.i + 1 < S.soal.length){ S.i++; tampilSoal(); }
+    else selesai();
+  }
+
+  /* ---------- hasil ---------- */
+  function selesai(){
+    stopTimer();
+    var st = S; S = null;
+    root.innerHTML = ''; view.scrollTop = 0;
+    var tot = 0, mx = 0, benar = 0, jawabN = 0, per = {};
+    st.soal.forEach(function(q, i){
+      var a = st.jawab[i], n = nilai(q, a), m = maks(q);
+      tot += n; mx += m;
+      if (a != null) jawabN++;
+      var ok = q.tipe === 'TKP' ? (a != null && n === m) : (a === q.kunci);
+      if (ok) benar++;
+      var p = per[q.kategori] = per[q.kategori] || {n: 0, ok: 0, skor: 0, mx: 0};
+      p.n++; p.skor += n; p.mx += m; if (ok) p.ok++;
+    });
+
+    root.appendChild(el('h2', null, '📊 Hasil Tes Kemampuan'));
+    var c = el('div', 'tes-card');
+    c.appendChild(el('div', 'skor-besar', tot + ' / ' + mx));
+    c.appendChild(el('div', 'tes-prog', 'Terjawab ' + jawabN + ' dari ' + st.soal.length + ' soal · Jawaban terbaik/benar: ' + benar));
+    var tb = el('table'); var thd = el('tr');
+    ['Kategori', 'Soal', 'Terbaik/benar', 'Skor'].forEach(function(h){ thd.appendChild(el('th', null, h)); });
+    tb.appendChild(thd);
+    Object.keys(per).forEach(function(k){
+      var p = per[k], tr = el('tr');
+      [k, p.n, p.ok, p.skor + ' / ' + p.mx].forEach(function(v){ tr.appendChild(el('td', null, v)); });
+      tb.appendChild(tr);
+    });
+    c.appendChild(tb);
+    c.appendChild(el('div', 'tes-note', 'TWK dan TIU: benar = 5. TKP: nilai 1 sampai 5 sesuai pilihan. Batas lulus (passing grade) resmi tidak dihitung di sini.'));
+    root.appendChild(c);
+
+    var act = el('div', 'tes-actions');
+    var ulang = el('button', 'prem-btn prem-btn-primary', 'Tes Lagi'); ulang.type = 'button';
+    var tt = el('button', 'prem-btn', 'Tutup'); tt.type = 'button';
+    ulang.addEventListener('click', tampilSetup); tt.addEventListener('click', tutup);
+    act.appendChild(ulang); act.appendChild(tt); root.appendChild(act);
+
+    root.appendChild(el('h2', null, 'Pembahasan')).style.marginTop = '20px';
+    st.soal.forEach(function(q, i){
+      var a = st.jawab[i], n = nilai(q, a), m = maks(q);
+      var ok = n === m;
+      var kj = kunciIdx(q);
+      var r = el('div', 'tes-card rev ' + (ok ? 'ok' : 'no'));
+      r.appendChild(el('div', 'st', (i + 1) + '. [' + q.kategori + '] ' + (a == null ? 'Tidak dijawab' : (ok ? 'Benar' : (q.tipe === 'TKP' ? 'Skor ' + n + ' dari ' + m : 'Salah')))));
+      var t = el('p', 'tes-q'); t.textContent = q.teks; t.style.whiteSpace = 'pre-line'; r.appendChild(t);
+      q.opsi.forEach(function(o, idx){
+        var d = el('div'); d.style.cssText = 'padding:4px 0;overflow-wrap:anywhere';
+        var tag = (kj.indexOf(idx) > -1 ? ' ✅' : '') + (a === idx ? ' ← jawaban Anda' : '');
+        d.textContent = L[idx] + '. ' + o + tag;
+        if (kj.indexOf(idx) > -1) d.style.fontWeight = '700';
+        r.appendChild(d);
+      });
+      var pb = q.pembahasan || '';
+      if (q.tipe === 'TKP' && q.skor.length) pb += ' Skor tiap pilihan: ' + q.skor.map(function(s, k){ return L[k] + ' = ' + s; }).join(', ') + '.';
+      if (pb) r.appendChild(el('div', 'pb', 'Pembahasan: ' + pb));
+      root.appendChild(r);
+      math(r);
+    });
+  }
+
+  btn.addEventListener('click', buka);
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && view.style.display === 'block' && !S) tutup();
+  });
 })();
 </script>
 </body>
