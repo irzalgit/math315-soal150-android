@@ -1,13 +1,14 @@
-name: Build Android APK
+
+name: Build Android APK dan AAB
 
 on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Versi release, contoh v1.0.4'
+        description: 'Versi release, contoh v1.0.5'
         required: true
       catatan:
-        description: 'Catatan singkat, contoh Tambah halaman SD'
+        description: 'Catatan singkat'
         required: false
 
 permissions:
@@ -42,25 +43,29 @@ jobs:
           KS: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
         run: |
           if [ -z "$KS" ]; then
-            echo "Secret DEBUG_KEYSTORE_BASE64 kosong atau tidak terbaca"
+            echo "Secret DEBUG_KEYSTORE_BASE64 kosong"
             exit 1
           fi
           mkdir -p ~/.android
           echo "$KS" | tr -d ' \r\n' | base64 -d > ~/.android/debug.keystore
 
-      - name: Build debug APK
-        run: cd android && ./gradlew assembleDebug
+      - name: Build APK dan AAB
+        run: cd android && ./gradlew assembleDebug bundleDebug
 
-      - name: Upload APK
+      - name: Upload APK dan AAB
         uses: actions/upload-artifact@v4
         with:
-          name: math315-soal150-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: math315-soal150-apk-aab
+          path: |
+            android/app/build/outputs/apk/debug/app-debug.apk
+            android/app/build/outputs/bundle/debug/app-debug.aab
           if-no-files-found: error
 
       - name: Buat Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ inputs.version }}
-          name: Soal 150 SMP APK ${{ inputs.version }} ${{ inputs.catatan && format('({0})', inputs.catatan) || '' }}
-          files: android/app/build/outputs/apk/debug/app-debug.apk
+          name: Math315 APK dan AAB ${{ inputs.version }}
+          files: |
+            android/app/build/outputs/apk/debug/app-debug.apk
+            android/app/build/outputs/bundle/debug/app-debug.aab
