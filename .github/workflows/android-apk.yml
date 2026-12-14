@@ -1,64 +1,90 @@
-name: Build Math315 - 3 File
+name: Build Android APK dan AAB
 
 on:
-  push:
-    branches: [ main ]
   workflow_dispatch:
+    inputs:
+      version:
+        description: 'Versi release, contoh v1.0.5'
+        required: true
+      catatan:
+        description: 'Catatan singkat'
+        required: false
+
+permissions:
+  contents: write
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v4
 
-      - name: Set up JDK 17
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Set up Java
         uses: actions/setup-java@v4
         with:
-          java-version: '17'
-          distribution: 'temurin'
+          distribution: temurin
+          java-version: '21'
 
-      - name: Decode Keystore
+      - name: Install dependencies
+        run: npm install
+
+      - name: Sync web assets
+        run: npx cap sync android
+
+      - name: Restore debug keystore
+        env:
+          KS: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
         run: |
-          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 --decode > app/keystore.jks
+          if [ -z "$KS" ]; then
+            echo "Secret DEBUG_KEYSTORE_BASE64 kosong"
+            exit 1
+          fi
+          mkdir -p ~/.android
+          echo "$KS" | tr -d ' \r\n' | base64 -d > ~/.android/debug.keystore
 
-      # 1. BUILD APK BIASA
-      - name: Build APK
-        run: ./gradlew assembleRelease
-        env:
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+      - name: Build APK dan AAB
+        run: cd android && ./gradlew assembleDebug bundleDebug
 
-      # 2. BUILD AAB
-      - name: Build AAB
-        run: ./gradlew bundleRelease
-        env:
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-
-      # 3. BUAT APK HASIL AAB (Buat Tes)
+      # === TAMBAHAN BARU: BUAT APK DARI AAB UNTUK DITES ===
       - name: Buat APK dari AAB
         run: |
           wget https://github.com/google/bundletool/releases/download/1.15.6/bundletool-all-1.15.6.jar -O bundletool.jar
           java -jar bundletool.jar build-apks \
-            --bundle=app/build/outputs/bundle/release/app-release.aab \
+            --bundle=android/app/build/outputs/bundle/debug/app-debug.aab \
             --output=math315-dari-aab.apks \
-            --ks=app/keystore.jks \
-            --ks-pass=pass:${{ secrets.KEYSTORE_PASSWORD }} \
-            --ks-key-alias=${{ secrets.KEY_ALIAS }} \
-            --key-pass=pass:${{ secrets.KEY_PASSWORD }} \
+            --ks=$HOME/.android/debug.keystore \
+            --ks-pass=pass:android \
+            --ks-key-alias=androiddebugkey \
+            --key-pass=pass:android \
             --mode=universal
-          # Ubah .apks jadi .apk biar bisa langsung di-install
           mv math315-dari-aab.apks math315-dari-aab.zip
-          unzip math315-dari-aab.zip universal.apk
+          unzip -o math315-dari-aab.zip universal.apk
           mv universal.apk math315-dari-aab.apk
+          ls -lh math315-dari-aab.apk
 
-      - name: Upload 3 File
+      - name: Upload APK dan AAB
         uses: actions/upload-artifact@v4
         with:
-          name: math315-3-file
+          name: math315-soal150-apk-aab
           path: |
-            app/build/outputs/apk/release/app-release.apk
-            app/build/outputs/bundle/release/app-release.aab
+            android/app/build/outputs/apk/debug/app-debug.apk
+            android/app/build/outputs/bundle/debug/app-debug.aab
+            math315-dari-aab.apk
+          if-no-files-found: error
+
+      - name: Buat Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.version }}
+          name: Math315 APK dan AAB ${{ inputs.version }}
+          body: ${{ inputs.catatan }}
+          files: |
+            android/app/build/outputs/apk/debug/app-debug.apk
+            android/app/build/outputs/bundle/debug/app-debug.aab
             math315-dari-aab.apk
