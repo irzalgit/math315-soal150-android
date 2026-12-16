@@ -49,33 +49,46 @@ jobs:
           echo "$KS" | tr -d ' \r\n' | base64 -d > ~/.android/debug.keystore
 
       - name: Build APK dan AAB
-        run: cd android && ./gradlew assembleDebug bundleDebug
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug bundleDebug
 
-      # === TAMBAHAN BARU: BUAT APK DARI AAB UNTUK DITES ===
+      # Buat APK universal dari AAB untuk dites
       - name: Buat APK dari AAB
         run: |
-          wget https://github.com/google/bundletool/releases/download/1.15.6/bundletool-all-1.15.6.jar -O bundletool.jar
-          java -jar bundletool.jar build-apks \
-            --bundle=android/app/build/outputs/bundle/debug/app-debug.aab \
-            --output=math315-dari-aab.apks \
-            --ks=$HOME/.android/debug.keystore \
-            --ks-pass=pass:android \
-            --ks-key-alias=androiddebugkey \
-            --key-pass=pass:android \
-            --mode=universal
-          mv math315-dari-aab.apks math315-dari-aab.zip
-          unzip -o math315-dari-aab.zip universal.apk
-          mv universal.apk math315-dari-aab.apk
-          ls -lh math315-dari-aab.apk
+          wget -q https://github.com/google/bundletool/releases/download/1.15.6/bundletool-all-1.15.6.jar -O bundletool.jar
+          for flavor in apk play; do
+            aab="android/app/build/outputs/bundle/${flavor}Debug/app-${flavor}-debug.aab"
+            if [ ! -f "$aab" ]; then
+              echo "AAB tidak ditemukan: $aab"
+              exit 1
+            fi
+            java -jar bundletool.jar build-apks \
+              --bundle="$aab" \
+              --output="math315-${flavor}-dari-aab.apks" \
+              --ks="$HOME/.android/debug.keystore" \
+              --ks-pass=pass:android \
+              --ks-key-alias=androiddebugkey \
+              --key-pass=pass:android \
+              --mode=universal
+            unzip -o "math315-${flavor}-dari-aab.apks" universal.apk
+            mv universal.apk "math315-${flavor}-dari-aab.apk"
+            rm -f "math315-${flavor}-dari-aab.apks"
+            ls -lh "math315-${flavor}-dari-aab.apk"
+          done
 
       - name: Upload APK dan AAB
         uses: actions/upload-artifact@v4
         with:
           name: math315-soal150-apk-aab
           path: |
-            android/app/build/outputs/apk/debug/app-debug.apk
-            android/app/build/outputs/bundle/debug/app-debug.aab
-            math315-dari-aab.apk
+            android/app/build/outputs/apk/apk/debug/app-apk-debug.apk
+            android/app/build/outputs/apk/play/debug/app-play-debug.apk
+            android/app/build/outputs/bundle/apkDebug/app-apk-debug.aab
+            android/app/build/outputs/bundle/playDebug/app-play-debug.aab
+            math315-apk-dari-aab.apk
+            math315-play-dari-aab.apk
           if-no-files-found: error
 
       - name: Buat Release
@@ -85,6 +98,9 @@ jobs:
           name: Math315 APK dan AAB ${{ inputs.version }}
           body: ${{ inputs.catatan }}
           files: |
-            android/app/build/outputs/apk/debug/app-debug.apk
-            android/app/build/outputs/bundle/debug/app-debug.aab
-            math315-dari-aab.apk
+            android/app/build/outputs/apk/apk/debug/app-apk-debug.apk
+            android/app/build/outputs/apk/play/debug/app-play-debug.apk
+            android/app/build/outputs/bundle/apkDebug/app-apk-debug.aab
+            android/app/build/outputs/bundle/playDebug/app-play-debug.aab
+            math315-apk-dari-aab.apk
+            math315-play-dari-aab.apk
