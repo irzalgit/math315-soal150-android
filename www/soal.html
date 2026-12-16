@@ -431,7 +431,7 @@ function checkPremiumStatus(val){
   if (val.isPremium === true || val.is_premium === true || val.tka_premium === true) return !until || until > now;
   return false;
 }
-function namaUser(){ return currentUser ? (currentUser.displayName || currentUser.email) : 'Member'; }
+function namaUser(){ return (typeof MathAuth !== 'undefined' && typeof MathAuth.getUserName === 'function') ? MathAuth.getUserName() : (currentUser ? (currentUser.displayName || currentUser.email) : 'Member'); }
 function esc(t){ var d = document.createElement('div'); d.textContent = t == null ? '' : String(t); return d.innerHTML; }
 
 async function loginGoogle(){
@@ -499,13 +499,29 @@ async function loginGoogle(){
     }
   }
 }
-function goToCheckout(){
+async function goToCheckout(){
   closePremiumModal();
+  if (typeof MathAuth !== 'undefined' && typeof MathAuth.getBuildInfo === 'function') {
+    try {
+      var info = await MathAuth.getBuildInfo();
+      if (info && info.isPlayStore) {
+        await MathAuth.openPlayPurchaseSheet({
+          productId: 'premium_1bulan',
+          productName: 'Langganan TKA Premium (1 Bulan)'
+        });
+        return;
+      }
+    } catch (err) {
+      alert('Gagal membuka Google Play Billing: ' + (err && err.message ? err.message : err));
+      return;
+    }
+  }
   var p = {productId: 'premium_1bulan', productName: 'Langganan TKA Premium (1 Bulan)', price: '10000'};
   if (currentUser && currentUser.displayName) p.name = currentUser.displayName;
   if (typeof window.bukaCheckout === 'function') window.bukaCheckout(p);
   else alert('Halaman pembayaran belum siap. Muat ulang aplikasi.');
 }
+function isPlayStoreMode(){ return typeof MathAuth !== 'undefined' && typeof MathAuth.isPlayStoreSync === 'function' && MathAuth.isPlayStoreSync(); }
 function openPremiumModal(){ var m = document.getElementById('premModal'); if (m) m.style.display = 'flex'; renderUserStatus(); }
 function closePremiumModal(){ var m = document.getElementById('premModal'); if (m) m.style.display = 'none'; }
 
@@ -519,11 +535,13 @@ function buatKotakKunci(nomor){
     bl.href = 'login.html?redirect=soal.html'; bl.style.textDecoration = 'none';
     aksi.appendChild(bl);
   }
-  var bb = document.createElement('button'); bb.type = 'button'; bb.className = 'prem-btn prem-btn-gold'; bb.textContent = '⭐ Langganan Rp 10.000';
+  var bb = document.createElement('button'); bb.type = 'button'; bb.className = 'prem-btn prem-btn-gold'; bb.textContent = isPlayStoreMode() ? '⭐ Upgrade Premium' : '⭐ Langganan Rp 10.000';
   bb.addEventListener('click', goToCheckout); aksi.appendChild(bb);
-  var bv = document.createElement('a'); bv.className = 'prem-btn'; bv.style.background = '#5c6bc0'; bv.style.color = '#fff'; bv.style.textDecoration = 'none'; bv.textContent = '🎫 Voucher';
-  bv.href = 'login.html?tab=tab-voucher&redirect=soal.html';
-  aksi.appendChild(bv);
+  if (!isPlayStoreMode()) {
+    var bv = document.createElement('a'); bv.className = 'prem-btn'; bv.style.background = '#5c6bc0'; bv.style.color = '#fff'; bv.style.textDecoration = 'none'; bv.textContent = '🎫 Voucher';
+    bv.href = 'login.html?tab=tab-voucher&redirect=soal.html';
+    aksi.appendChild(bv);
+  }
   box.appendChild(aksi);
   return box;
 }
@@ -535,8 +553,11 @@ function renderUserStatus(){
   var actions = document.getElementById('premActions');
   var modalLogin = document.getElementById('premModalLogin');
   var modalStatus = document.getElementById('premModalUserStatus');
+  var modalCheckout = document.getElementById('premModalCheckout');
   var navLink = document.getElementById('navAuthLink');
   if (!card || !badge || !text || !actions) return;
+  var isPlay = isPlayStoreMode();
+  if (modalCheckout) modalCheckout.textContent = isPlay ? '⭐ Langganan via Google Play' : '⭐ Langganan Rp 10.000';
   var bind = function(id, fn){ var b = document.getElementById(id); if (b) b.addEventListener('click', fn); };
   if (!authLoaded) {
     badge.className = 'prem-badge load'; badge.textContent = 'Memeriksa';
@@ -546,25 +567,30 @@ function renderUserStatus(){
   if (navLink) {
     navLink.textContent = currentUser ? ('👤 ' + namaUser()) : '🔑 Masuk / Akun';
   }
+  var voucherHtml = isPlay ? '' : '<a href="login.html?tab=tab-voucher&redirect=soal.html" class="prem-btn" style="background:#5c6bc0;color:white;text-decoration:none;display:inline-flex;align-items:center;">🎫 Voucher</a>';
   if (isPremium) {
     card.className = 'prem-card is-premium'; badge.className = 'prem-badge prem'; badge.textContent = '👑 Premium Aktif';
     var exp = premiumUntil ? ' (s/d ' + new Date(premiumUntil).toLocaleDateString('id-ID', {day: 'numeric', month: 'short', year: 'numeric'}) + ')' : '';
     text.innerHTML = 'Halo, <strong>' + esc(namaUser()) + '</strong>' + exp + '. Seluruh pembahasan contoh soal terbuka!';
-    actions.innerHTML = '<button type="button" class="prem-btn prem-btn-danger" id="btnLogout">Keluar</button>';
-    bind('btnLogout', function(){ if (typeof MathAuth !== 'undefined') MathAuth.logout(); else if (auth) auth.signOut(); });
+    if (currentUser) {
+      actions.innerHTML = '<button type="button" class="prem-btn prem-btn-danger" id="btnLogout">Keluar</button>';
+      bind('btnLogout', function(){ if (typeof MathAuth !== 'undefined') MathAuth.logout(); else if (auth) auth.signOut(); });
+    } else {
+      actions.innerHTML = '<a href="login.html?redirect=soal.html" class="prem-btn prem-btn-primary" style="text-decoration:none;">🔑 Masuk / Akun</a>';
+    }
     if (modalLogin) modalLogin.style.display = 'none';
-    if (modalStatus && currentUser) modalStatus.innerHTML = 'Akun Anda: <strong>' + esc(currentUser.email || namaUser()) + '</strong> (👑 Premium Aktif)';
+    if (modalStatus) modalStatus.innerHTML = 'Akun Anda: <strong>' + esc(namaUser()) + '</strong> (👑 Premium Aktif)';
   } else if (currentUser) {
     card.className = 'prem-card not-premium'; badge.className = 'prem-badge free'; badge.textContent = 'Akun Reguler';
     text.innerHTML = 'Masuk sebagai <strong>' + esc(namaUser()) + '</strong>. Pembahasan rumus nomor ' + (FREE_LIMIT + 1) + ' dan seterusnya dikunci untuk member Premium.';
-    actions.innerHTML = '<button type="button" class="prem-btn prem-btn-gold" id="btnBuyPrem">⭐ Upgrade Premium (Rp 10.000)</button><a href="login.html?tab=tab-voucher&redirect=soal.html" class="prem-btn" style="background:#5c6bc0;color:white;text-decoration:none;display:inline-flex;align-items:center;">🎫 Voucher</a><button type="button" class="prem-btn prem-btn-danger" id="btnLogout">Keluar</button>';
+    actions.innerHTML = '<button type="button" class="prem-btn prem-btn-gold" id="btnBuyPrem">' + (isPlay ? '⭐ Upgrade Premium' : '⭐ Upgrade Premium (Rp 10.000)') + '</button>' + voucherHtml + '<button type="button" class="prem-btn prem-btn-danger" id="btnLogout">Keluar</button>';
     bind('btnBuyPrem', goToCheckout); bind('btnLogout', function(){ if (typeof MathAuth !== 'undefined') MathAuth.logout(); else if (auth) auth.signOut(); });
     if (modalLogin) modalLogin.style.display = 'none';
     if (modalStatus) modalStatus.innerHTML = 'Anda masuk sebagai <strong>' + esc(currentUser.email || namaUser()) + '</strong> (belum Premium).';
   } else {
     card.className = 'prem-card not-premium'; badge.className = 'prem-badge free'; badge.textContent = '🔒 Belum Login';
     text.innerHTML = 'Pembahasan rumus nomor 1 sampai ' + FREE_LIMIT + ' gratis. Nomor ' + (FREE_LIMIT + 1) + ' dan seterusnya khusus anggota <strong>TKA Premium</strong>.';
-    actions.innerHTML = '<a href="login.html?redirect=soal.html" class="prem-btn prem-btn-primary" id="btnLoginTop" style="text-decoration:none;">🔑 Masuk / Buat Akun</a><button type="button" class="prem-btn prem-btn-gold" id="btnBuyPrem">⭐ Beli Premium (Rp 10.000)</button><a href="login.html?tab=tab-voucher&redirect=soal.html" class="prem-btn" style="background:#5c6bc0;color:white;text-decoration:none;display:inline-flex;align-items:center;">🎫 Voucher</a>';
+    actions.innerHTML = '<a href="login.html?redirect=soal.html" class="prem-btn prem-btn-primary" id="btnLoginTop" style="text-decoration:none;">🔑 Masuk / Buat Akun</a><button type="button" class="prem-btn prem-btn-gold" id="btnBuyPrem">' + (isPlay ? '⭐ Beli Premium' : '⭐ Beli Premium (Rp 10.000)') + '</button>' + voucherHtml;
     bind('btnBuyPrem', goToCheckout);
     if (modalLogin) modalLogin.style.display = 'inline-flex';
     if (modalStatus) modalStatus.textContent = 'Anda belum login. Masuk atau beli paket untuk membuka pembahasan.';
@@ -588,7 +614,15 @@ document.addEventListener('DOMContentLoaded', function(){
   renderUserStatus();
 });
 
-if (auth && db) {
+if (typeof MathAuth !== 'undefined' && typeof MathAuth.onStateChange === 'function') {
+  MathAuth.onStateChange(function(st){
+    currentUser = st.user || null;
+    authLoaded = !!st.authLoaded;
+    isPremium = !!st.isPremium;
+    premiumUntil = st.premiumUntil || null;
+    premiumBerubah();
+  });
+} else if (auth && db) {
   var dbRef = null;
   auth.onAuthStateChanged(function(user){
     currentUser = user; authLoaded = true;

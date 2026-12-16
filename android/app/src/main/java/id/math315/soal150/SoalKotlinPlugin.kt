@@ -3,6 +3,7 @@ package id.math315.soal150
 import android.content.Intent
 import com.getcapacitor.Plugin
 import com.getcapacitor.PluginCall
+import com.getcapacitor.JSObject
 import com.getcapacitor.PluginMethod
 import com.getcapacitor.annotation.CapacitorPlugin
 
@@ -34,5 +35,14 @@ class SoalKotlinPlugin : Plugin() {
         } catch (e: Exception) {
             call.reject("Gagal membuka soal Kotlin: ${e.message}")
         }
+    }
+
+    @PluginMethod
+    fun getBuildInfo(call: PluginCall) {
+        val isPlay = BuildConfig.IS_PLAY_STORE
+        val result = JSObject()
+        result.put("isPlayStore", isPlay)
+        result.put("variant", if (isPlay) "play" else "apk")
+        call.resolve(result)
     }
 }

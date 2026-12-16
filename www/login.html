@@ -314,7 +314,7 @@ footer{
         <span class="tab-icon">✉️</span>
         <span>Email</span>
       </button>
-      <button class="tab-btn" onclick="switchTab('tab-voucher')">
+      <button class="tab-btn" id="btnTabVoucher" onclick="switchTab('tab-voucher')">
         <span class="tab-icon">🎫</span>
         <span>Voucher</span>
       </button>
@@ -632,6 +632,17 @@ MathAuth.onStateChange(function(st) {
   var badge = document.getElementById('userBadge');
   var text = document.getElementById('userInfoText');
   var sub = document.getElementById('userSubText');
+  var isPlay = !!st.isPlayStore;
+
+  var btnTabVoucher = document.getElementById('btnTabVoucher');
+  var tabVoucher = document.getElementById('tab-voucher');
+  if (isPlay) {
+    if (btnTabVoucher) btnTabVoucher.style.display = 'none';
+    if (tabVoucher) tabVoucher.style.display = 'none';
+    if (tabVoucher && tabVoucher.classList.contains('active')) {
+      switchTab('tab-wa');
+    }
+  }
 
   if (st.user || st.isPremium) {
     ub.classList.add('active');
@@ -640,11 +651,13 @@ MathAuth.onStateChange(function(st) {
       badge.className = 'user-badge premium';
       badge.textContent = '👑 Premium Aktif';
       var expStr = st.premiumUntil ? 'Berlaku s/d ' + new Date(st.premiumUntil).toLocaleDateString('id-ID', {day:'numeric',month:'short',year:'numeric'}) : 'Aktif';
-      sub.textContent = 'Seluruh pembahasan soal SD & SMP terbuka (' + expStr + ')';
+      sub.textContent = 'Seluruh pembahasan soal SD, SMP, SMA & CPNS terbuka (' + expStr + ')';
     } else {
       badge.className = 'user-badge regular';
       badge.textContent = 'Akun Reguler';
-      sub.textContent = 'Akses nomor 1-5 gratis. Masukkan voucher atau beli paket untuk membuka semua.';
+      sub.textContent = isPlay
+        ? 'Akses nomor 1-5 gratis. Upgrade ke Premium melalui Google Play untuk membuka semua.'
+        : 'Akses nomor 1-5 gratis. Masukkan voucher atau beli paket untuk membuka semua.';
     }
   } else {
     ub.classList.remove('active');
@@ -652,9 +665,21 @@ MathAuth.onStateChange(function(st) {
 });
 
 // Buka tab awal jika ada param
-if (initialTab && document.getElementById(initialTab)) {
-  switchTab(initialTab);
-}
+MathAuth.getBuildInfo().then(function(info) {
+  if (info && info.isPlayStore) {
+    var btnTabVoucher = document.getElementById('btnTabVoucher');
+    var tabVoucher = document.getElementById('tab-voucher');
+    if (btnTabVoucher) btnTabVoucher.style.display = 'none';
+    if (tabVoucher) tabVoucher.style.display = 'none';
+    if (initialTab === 'tab-voucher') {
+      switchTab('tab-wa');
+      return;
+    }
+  }
+  if (initialTab && document.getElementById(initialTab)) {
+    switchTab(initialTab);
+  }
+});
 </script>
 
 </body>

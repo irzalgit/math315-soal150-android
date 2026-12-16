@@ -362,9 +362,11 @@ body.rec.showkey .stms li[data-ok="0"] { outline: 2px solid var(--n1); }
   color: var(--fg);
 }
 </style>
+<script src="capacitor.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="auth.js"></script>
 <script>
 window.MathJax = { 
   tex: { inlineMath: [['\\(', '\\)']] }, 
@@ -889,6 +891,17 @@ function updatePembahasanAccess() {
   });
 }
 
+function isPlayStoreMode() {
+  return typeof MathAuth !== 'undefined' && typeof MathAuth.isPlayStoreSync === 'function' && MathAuth.isPlayStoreSync();
+}
+
+function getNamaUser() {
+  if (typeof MathAuth !== 'undefined' && typeof MathAuth.getUserName === 'function') {
+    return MathAuth.getUserName();
+  }
+  return currentUser ? (currentUser.displayName || currentUser.email) : 'Member';
+}
+
 function renderUserStatus() {
   const card = document.getElementById('premiumStatusBar');
   const badge = document.getElementById('premBadge');
@@ -896,8 +909,11 @@ function renderUserStatus() {
   const actions = document.getElementById('premActions');
   const modalLogin = document.getElementById('premModalLogin');
   const modalStatus = document.getElementById('premModalUserStatus');
+  const modalCheckout = document.getElementById('premModalCheckout');
+  const isPlay = isPlayStoreMode();
 
   if (!card || !badge || !text || !actions) return;
+  if (modalCheckout) modalCheckout.textContent = isPlay ? '⭐ Langganan via Google Play' : '⭐ Langganan Rp 10.000';
 
   if (!authLoaded) {
     badge.className = 'prem-badge load';
@@ -912,10 +928,10 @@ function renderUserStatus() {
     badge.className = 'prem-badge prem';
     badge.textContent = '👑 Premium Aktif';
     const expText = premiumUntil ? ` (s/d ${new Date(premiumUntil).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })})` : '';
-    text.innerHTML = `Halo, <strong>${currentUser ? (currentUser.displayName || currentUser.email) : 'Member'}</strong>${expText}. Seluruh tombol pembahasan terbuka!`;
+    text.innerHTML = `Halo, <strong>${getNamaUser()}</strong>${expText}. Seluruh tombol pembahasan terbuka!`;
     actions.innerHTML = `
       <button type="button" class="prem-btn prem-btn-primary" id="btnToggleAllPembahasan">Buka Semua Pembahasan</button>
-      <button type="button" class="prem-btn prem-btn-danger" id="btnLogout">Keluar</button>
+      ${currentUser ? '<button type="button" class="prem-btn prem-btn-danger" id="btnLogout">Keluar</button>' : '<a href="login.html?redirect=soal_sma.html" class="prem-btn prem-btn-secondary" style="text-decoration:none;">🔑 Masuk Akun</a>'}
     `;
     const btnToggle = document.getElementById('btnToggleAllPembahasan');
     if (btnToggle) {
@@ -926,35 +942,33 @@ function renderUserStatus() {
       });
     }
     const btnLogout = document.getElementById('btnLogout');
-    if (btnLogout && auth) btnLogout.addEventListener('click', () => auth.signOut());
+    if (btnLogout) btnLogout.addEventListener('click', () => (typeof MathAuth !== 'undefined' ? MathAuth.logout() : (auth && auth.signOut())));
     if (modalLogin) modalLogin.style.display = 'none';
-    if (modalStatus && currentUser) modalStatus.innerHTML = `Akun Anda: <strong>${currentUser.email}</strong> (👑 Premium Aktif)`;
+    if (modalStatus) modalStatus.innerHTML = `Akun Anda: <strong>${getNamaUser()}</strong> (👑 Premium Aktif)`;
   } else if (currentUser) {
     card.className = 'prem-card not-premium';
     badge.className = 'prem-badge free';
     badge.textContent = 'Akun Reguler';
-    text.innerHTML = `Masuk sebagai <strong>${currentUser.displayName || currentUser.email}</strong>. Tombol pembahasan dikunci khusus member Premium.`;
+    text.innerHTML = `Masuk sebagai <strong>${getNamaUser()}</strong>. Tombol pembahasan dikunci khusus member Premium.`;
     actions.innerHTML = `
-      <button type="button" class="prem-btn prem-btn-gold" id="btnBuyPrem">⭐ Upgrade Premium (Rp 10.000)</button>
+      <button type="button" class="prem-btn prem-btn-gold" id="btnBuyPrem">${isPlay ? '⭐ Upgrade Premium' : '⭐ Upgrade Premium (Rp 10.000)'}</button>
       <button type="button" class="prem-btn prem-btn-danger" id="btnLogout">Keluar</button>
     `;
     const btnBuy = document.getElementById('btnBuyPrem');
     if (btnBuy) btnBuy.addEventListener('click', goToCheckout);
     const btnLogout = document.getElementById('btnLogout');
-    if (btnLogout && auth) btnLogout.addEventListener('click', () => auth.signOut());
+    if (btnLogout) btnLogout.addEventListener('click', () => (typeof MathAuth !== 'undefined' ? MathAuth.logout() : (auth && auth.signOut())));
     if (modalLogin) modalLogin.style.display = 'none';
-    if (modalStatus) modalStatus.innerHTML = `Anda masuk sebagai <strong>${currentUser.email}</strong> (Belum Premium).`;
+    if (modalStatus) modalStatus.innerHTML = `Anda masuk sebagai <strong>${currentUser.email || getNamaUser()}</strong> (Belum Premium).`;
   } else {
     card.className = 'prem-card not-premium';
     badge.className = 'prem-badge free';
     badge.textContent = '🔒 Belum Login';
     text.innerHTML = 'Tombol kunci jawaban & langkah pembahasan 175 soal dikunci khusus anggota <strong>TKA Premium</strong>.';
     actions.innerHTML = `
-      <button type="button" class="prem-btn prem-btn-primary" id="btnLoginTop">🔑 Masuk dengan Google</button>
-      <button type="button" class="prem-btn prem-btn-gold" id="btnBuyPrem">⭐ Beli Premium (Rp 10.000)</button>
+      <a href="login.html?redirect=soal_sma.html" class="prem-btn prem-btn-primary" id="btnLoginTop" style="text-decoration:none;">🔑 Masuk / Akun</a>
+      <button type="button" class="prem-btn prem-btn-gold" id="btnBuyPrem">${isPlay ? '⭐ Beli Premium' : '⭐ Beli Premium (Rp 10.000)'}</button>
     `;
-    const btnLogin = document.getElementById('btnLoginTop');
-    if (btnLogin) btnLogin.addEventListener('click', loginGoogle);
     const btnBuy = document.getElementById('btnBuyPrem');
     if (btnBuy) btnBuy.addEventListener('click', goToCheckout);
     if (modalLogin) modalLogin.style.display = 'inline-flex';
@@ -965,6 +979,7 @@ function renderUserStatus() {
 function openPremiumModal() {
   const modal = document.getElementById('premModal');
   if (modal) modal.style.display = 'flex';
+  renderUserStatus();
 }
 
 function closePremiumModal() {
@@ -973,6 +988,14 @@ function closePremiumModal() {
 }
 
 async function loginGoogle() {
+  if (typeof MathAuth !== 'undefined' && typeof MathAuth.loginWithGoogle === 'function') {
+    try {
+      await MathAuth.loginWithGoogle();
+    } catch (err) {
+      alert('Gagal masuk: ' + (err && err.message ? err.message : 'Coba lagi'));
+    }
+    return;
+  }
   if (!auth) return;
   const provider = new firebase.auth.GoogleAuthProvider();
   provider.setCustomParameters({ prompt: 'select_account' });
@@ -987,7 +1010,23 @@ async function loginGoogle() {
   }
 }
 
-function goToCheckout() {
+async function goToCheckout() {
+  closePremiumModal();
+  if (typeof MathAuth !== 'undefined' && typeof MathAuth.getBuildInfo === 'function') {
+    try {
+      const info = await MathAuth.getBuildInfo();
+      if (info && info.isPlayStore) {
+        await MathAuth.openPlayPurchaseSheet({
+          productId: 'premium_1bulan',
+          productName: 'Langganan TKA Premium (1 Bulan)'
+        });
+        return;
+      }
+    } catch (err) {
+      alert('Gagal membuka Google Play Billing: ' + (err && err.message ? err.message : err));
+      return;
+    }
+  }
   const params = new URLSearchParams({
     productId: 'premium_1bulan',
     productName: 'Langganan TKA Premium (1 Bulan)',
@@ -998,7 +1037,9 @@ function goToCheckout() {
     if (currentUser.displayName) params.set('name', currentUser.displayName);
     if (currentUser.email) params.set('email', currentUser.email);
   }
-  window.location.href = '/checkout.html?' + params.toString();
+  const isNative = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+  const baseCheckout = isNative ? 'https://math315.vercel.app/checkout.html' : '/checkout.html';
+  window.location.href = baseCheckout + '?' + params.toString();
 }
 
 // Modal event listeners
@@ -1025,8 +1066,17 @@ if (modalLoginBtn) {
 const modalCheckoutBtn = document.getElementById('premModalCheckout');
 if (modalCheckoutBtn) modalCheckoutBtn.addEventListener('click', goToCheckout);
 
-// Inisialisasi Auth Listener
-if (auth && db) {
+// Inisialisasi Auth Listener (sinkron dengan Firebase + Google Play Billing)
+if (typeof MathAuth !== 'undefined' && typeof MathAuth.onStateChange === 'function') {
+  MathAuth.onStateChange((st) => {
+    currentUser = st.user || null;
+    authLoaded = !!st.authLoaded;
+    isPremium = !!st.isPremium;
+    premiumUntil = st.premiumUntil || null;
+    renderUserStatus();
+    updatePembahasanAccess();
+  });
+} else if (auth && db) {
   auth.onAuthStateChanged((user) => {
     currentUser = user;
     authLoaded = true;

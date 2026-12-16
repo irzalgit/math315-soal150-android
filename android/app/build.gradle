@@ -2,6 +2,23 @@ apply plugin: 'com.android.application'
 apply plugin: 'org.jetbrains.kotlin.android'
 
 android {
+    buildFeatures {
+        buildConfig true
+    }
+
+    flavorDimensions "distribution"
+
+    productFlavors {
+        apk {
+            dimension "distribution"
+            buildConfigField "boolean", "IS_PLAY_STORE", "false"
+        }
+        play {
+            dimension "distribution"
+            buildConfigField "boolean", "IS_PLAY_STORE", "true"
+        }
+    }
+
     namespace "id.math315.soal150"
     compileSdk rootProject.ext.compileSdkVersion
     defaultConfig {
@@ -39,6 +56,7 @@ dependencies {
     implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
     implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
     implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    implementation "com.android.billingclient:billing-ktx:7.1.1"
     implementation project(':capacitor-android')
     testImplementation "junit:junit:$junitVersion"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"

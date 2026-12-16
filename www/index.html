@@ -306,6 +306,7 @@ MathAuth.onStateChange(function(st) {
   var title = document.getElementById('authTitle');
   var sub = document.getElementById('authSub');
   var actions = document.getElementById('authActions');
+  var isPlay = !!st.isPlayStore;
 
   if (st.user || st.isPremium) {
     avatar.textContent = st.isPremium ? '👑' : '🎓';
@@ -314,7 +315,14 @@ MathAuth.onStateChange(function(st) {
     if (st.isPremium) {
       var expStr = st.premiumUntil ? ' · s/d ' + new Date(st.premiumUntil).toLocaleDateString('id-ID', {day:'numeric',month:'short'}) : '';
       sub.innerHTML = '<span class="badge-status badge-prem">👑 Premium Aktif' + expStr + '</span>';
-      actions.innerHTML = '<button type="button" class="btn-auth btn-auth-outline" onclick="logoutConfirm()">Keluar</button>';
+      if (st.user) {
+        actions.innerHTML = '<button type="button" class="btn-auth btn-auth-outline" onclick="logoutConfirm()">Keluar</button>';
+      } else {
+        actions.innerHTML = '<a href="login.html?redirect=index.html" class="btn-auth btn-auth-primary">🔑 Masuk Akun</a>';
+      }
+    } else if (isPlay) {
+      sub.innerHTML = '<span class="badge-status badge-reg">Akun Reguler</span>';
+      actions.innerHTML = '<button type="button" class="btn-auth btn-auth-gold" onclick="bukaUpgradePlay()">⭐ Upgrade Premium</button><button type="button" class="btn-auth btn-auth-outline" onclick="logoutConfirm()">Keluar</button>';
     } else {
       sub.innerHTML = '<span class="badge-status badge-reg">Akun Reguler</span> <a href="login.html?tab=tab-voucher&redirect=index.html" style="font-size:12px;color:#1766a5;text-decoration:none;">(Punya Voucher?)</a>';
       actions.innerHTML = '<a href="login.html?tab=tab-voucher&redirect=index.html" class="btn-auth btn-auth-gold">🎫 Voucher</a><button type="button" class="btn-auth btn-auth-outline" onclick="logoutConfirm()">Keluar</button>';
@@ -323,9 +331,22 @@ MathAuth.onStateChange(function(st) {
     avatar.textContent = '🔒';
     title.textContent = 'Belum Masuk';
     sub.innerHTML = 'Masuk untuk membuka seluruh pembahasan';
-    actions.innerHTML = '<a href="login.html?redirect=index.html" class="btn-auth btn-auth-primary">🔑 Masuk / Daftar</a>';
+    if (isPlay) {
+      actions.innerHTML = '<a href="login.html?redirect=index.html" class="btn-auth btn-auth-primary">🔑 Masuk / Daftar</a><button type="button" class="btn-auth btn-auth-gold" onclick="bukaUpgradePlay()">⭐ Premium</button>';
+    } else {
+      actions.innerHTML = '<a href="login.html?redirect=index.html" class="btn-auth btn-auth-primary">🔑 Masuk / Daftar</a>';
+    }
   }
 });
+
+function bukaUpgradePlay() {
+  if (typeof MathAuth !== 'undefined' && typeof MathAuth.openPlayPurchaseSheet === 'function') {
+    MathAuth.openPlayPurchaseSheet({
+      productId: 'premium_1bulan',
+      productName: 'Langganan Math315 Premium (1 Bulan)'
+    });
+  }
+}
 
 function logoutConfirm() {
   if (confirm('Yakin ingin keluar dari akun?')) {
