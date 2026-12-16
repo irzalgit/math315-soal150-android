@@ -73,7 +73,7 @@ jobs:
           name: math315-soal150-apk-aab
           path: |
             android/app/build/outputs/apk/debug/*.apk
-            android/app/build/outputs/bundle/*/ *.aab
+            android/app/build/outputs/bundle/*/*.aab
             math315-dari-aab.apk
           if-no-files-found: error
 
