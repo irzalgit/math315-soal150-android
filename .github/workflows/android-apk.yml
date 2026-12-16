@@ -55,11 +55,7 @@ jobs:
         run: |
           ls -lh android/app/build/outputs/bundle/debug/app-debug.aab
           wget -q https://github.com/google/bundletool/releases/download/1.15.6/bundletool-all-1.15.6.jar -O bundletool.jar
-          # Keystore baru khusus untuk tes, tidak tergantung keystore lama
-          keytool -genkeypair -keystore /tmp/test.keystore -alias test \
-            -keyalg RSA -keysize 2048 -validity 10000 \
-            -storepass android -keypass android \
-            -dname "CN=Math315, OU=Math315, O=Math315, C=ID" -noprompt
+          keytool -genkeypair -keystore /tmp/test.keystore -alias test -keyalg RSA -keysize 2048 -validity 10000 -storepass android -keypass android -d "CN=Math315, OU=Math315, O=Math315, C=ID" -noprompt
           java -jar bundletool.jar build-apks \
             --bundle=android/app/build/outputs/bundle/debug/app-debug.aab \
             --output=math315-dari-aab.apks \
