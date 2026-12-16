@@ -51,20 +51,24 @@ jobs:
       - name: Build APK dan AAB
         run: cd android && ./gradlew assembleDebug bundleDebug
 
-      - name: Buat APK dari AAB
+            - name: Buat APK dari AAB
         run: |
-          wget https://github.com/google/bundletool/releases/download/1.15.6/bundletool-all-1.15.6.jar -O bundletool.jar
+          ls -lh android/app/build/outputs/bundle/debug/app-debug.aab
+          wget -q https://github.com/google/bundletool/releases/download/1.15.6/bundletool-all-1.15.6.jar -O bundletool.jar
+          # Buat keystore baru khusus untuk tes, biar tidak tergantung keystore lama
+          keytool -genkeypair -keystore /tmp/test.keystore -alias test -keyalg RSA -keysize 2048 -validity 10000 -storepass android -keypass android -d "CN=Math315, OU=Math315, O=Math315, C=ID" -noprompt
           java -jar bundletool.jar build-apks \
             --bundle=android/app/build/outputs/bundle/debug/app-debug.aab \
             --output=math315-dari-aab.apks \
-            --ks=$HOME/.android/debug.keystore \
+            --ks=/tmp/test.keystore \
             --ks-pass=pass:android \
-            --ks-key-alias=androiddebugkey \
+            --ks-key-alias=test \
             --key-pass=pass:android \
             --mode=universal
           mv math315-dari-aab.apks math315-dari-aab.zip
           unzip -o math315-dari-aab.zip universal.apk
           mv universal.apk math315-dari-aab.apk
+          ls -lh math315-dari-aab.apk
 
       - name: Upload APK dan AAB
         uses: actions/upload-artifact@v4
