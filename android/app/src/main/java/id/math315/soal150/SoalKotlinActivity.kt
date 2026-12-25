@@ -244,11 +244,14 @@ class SoalKotlinActivity : AppCompatActivity() {
     // Widget helpers
     // =========================================================================
 
-    /** Tambah section heading (teks biasa) */
-    private fun heading(parent: 
-    /** Tambah section heading (teks biasa) */
+     /** Tambah section heading (teks biasa) */
     private fun heading(parent: LinearLayout, text: String) =
         txt(parent, text, 17f, colorBlue, true)
+
+ 
+  
+
+
 
     /**
      * Tambah view matematika.
