@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#4f46e5">
+<title>Silogisme SD - Jawab Pakai Suara</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ungu:#4f46e5; --pink:#ec4899; --hijau2:#16a34a; --kuning:#f59e0b; --abu:#94a3b8; --teks:#1e1b4b;
+  }
+  *{box-sizing:border-box;font-family:'Nunito',system-ui,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0}
+  body{
+    min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:16px;color:var(--teks);overflow-x:hidden;
+    background:linear-gradient(160deg,#4f46e5 0%,#7c3aed 45%,#ec4899 100%);background-attachment:fixed;
+  }
+  .hias{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+  .hias span{position:absolute;font-size:34px;font-weight:900;color:rgba(255,255,255,.14);animation:melayang 14s linear infinite}
+  .hias span:nth-child(1){left:6%;top:90%;animation-delay:0s}
+  .hias span:nth-child(2){left:22%;top:100%;animation-delay:3s;font-size:46px}
+  .hias span:nth-child(3){left:42%;top:95%;animation-delay:6s}
+  .hias span:nth-child(4){left:62%;top:100%;animation-delay:2s;font-size:52px}
+  .hias span:nth-child(5){left:80%;top:92%;animation-delay:8s}
+  .hias span:nth-child(6){left:92%;top:100%;animation-delay:5s;font-size:40px}
+  @keyframes melayang{to{transform:translateY(-120vh) rotate(360deg)}}
+
+  .card{
+    position:relative;z-index:1;width:100%;max-width:480px;border-radius:28px;padding:22px 18px 20px;
+    text-align:center;background:rgba(255,255,255,.96);
+    box-shadow:0 24px 60px rgba(30,27,75,.35),0 0 0 4px rgba(255,255,255,.25);
+  }
+  .maskot{font-size:50px;line-height:1;display:inline-block;animation:goyang 3s ease-in-out infinite}
+  @keyframes goyang{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg) translateY(-4px)}}
+  h1{font-size:25px;font-weight:900;margin:4px 0 2px;
+     background:linear-gradient(90deg,var(--ungu),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+  p.sub{color:#6b7280;font-size:14px;font-weight:700;margin:0 0 14px}
+
+  .info{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+  .chip{background:#f1f5f9;border-radius:14px;padding:8px 4px;font-size:12px;font-weight:800;color:#64748b;line-height:1.3}
+  .chip b{display:block;font-size:18px;color:var(--teks);font-weight:900}
+  .chip.bintang b{color:var(--kuning)}
+  .chip.benar b{color:var(--hijau2)}
+
+  .progress{height:12px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin-bottom:14px}
+  #bar{height:100%;width:2%;border-radius:99px;transition:width .5s ease;background:linear-gradient(90deg,#22c55e,#a3e635,#facc15)}
+
+  /* kotak soal silogisme */
+  .soal-box{
+    text-align:left;border-radius:20px;padding:16px 16px 14px;margin:6px 0 12px;color:#fff;
+    background:linear-gradient(135deg,#3b82f6,#6366f1);
+    box-shadow:inset 0 -6px 0 rgba(0,0,0,.15),0 8px 20px rgba(59,130,246,.35);
+  }
+  .soal-box.pop{animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes pop{0%{transform:scale(.7);opacity:0}100%{transform:scale(1);opacity:1}}
+  .lbl{display:inline-block;font-size:11px;font-weight:900;letter-spacing:1px;text-transform:uppercase;
+       background:rgba(255,255,255,.25);border-radius:99px;padding:2px 10px;margin:6px 0 4px}
+  .prem{font-size:18px;font-weight:800;line-height:1.4}
+  .tanya{margin-top:12px;padding-top:10px;border-top:2px dashed rgba(255,255,255,.45);font-size:16px;font-weight:900}
+
+  /* pilihan jawaban */
+  .opsi{display:grid;gap:8px;margin:0 0 6px}
+  .pilih{
+    display:flex;gap:10px;align-items:center;text-align:left;width:100%;border:3px solid #e2e8f0;background:#fff;
+    border-radius:16px;padding:10px 12px;font-size:15px;font-weight:800;color:var(--teks);cursor:pointer;
+    transition:transform .1s,border-color .2s,background .2s;
+  }
+  .pilih:active{transform:scale(.98)}
+  .pilih .huruf{flex:none;width:32px;height:32px;border-radius:50%;background:#e0e7ff;color:var(--ungu);
+                display:flex;align-items:center;justify-content:center;font-weight:900}
+  .pilih.benar{background:#dcfce7;border-color:#22c55e}
+  .pilih.benar .huruf{background:#22c55e;color:#fff}
+  .pilih.salah{background:#fee2e2;border-color:#ef4444;animation:getar .45s}
+  .pilih.salah .huruf{background:#ef4444;color:#fff}
+  .pilih:disabled{cursor:default}
+
+  #hasil{
+    min-height:54px;border-radius:16px;display:flex;align-items:center;justify-content:center;
+    padding:8px 12px;font-size:19px;font-weight:900;margin:10px 0 6px;color:#fff;background:var(--abu);
+  }
+  #hasil.hijau{background:linear-gradient(135deg,#22c55e,#16a34a);animation:lompat .5s}
+  #hasil.merah{background:linear-gradient(135deg,#f87171,#ef4444);animation:getar .45s}
+  #hasil.selesai{background:linear-gradient(135deg,#8b5cf6,#ec4899)}
+  @keyframes lompat{0%{transform:scale(.9)}50%{transform:scale(1.08)}100%{transform:scale(1)}}
+  @keyframes getar{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+  #dengar{font-size:14px;font-weight:700;color:#6366f1;min-height:20px}
+  #jawabanTeks{font-size:14px;font-weight:700;color:#475569;margin:4px 0 6px;min-height:18px}
+  #bahas{display:none;text-align:left;background:#fefce8;border:2px solid #fde047;border-radius:14px;
+         padding:10px 12px;font-size:14px;font-weight:700;line-height:1.5;margin:6px 0}
+
+  .btn{
+    width:100%;border:none;border-radius:18px;padding:15px;font-size:17px;font-weight:900;cursor:pointer;
+    margin-top:10px;color:#fff;transition:transform .1s,box-shadow .1s;box-shadow:0 6px 0 rgba(0,0,0,.2);
+  }
+  .btn:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.2)}
+  .btn-baca{background:linear-gradient(135deg,#fbbf24,#f59e0b)}
+  .btn-next{background:linear-gradient(135deg,#34d399,#16a34a)}
+  .btn-tes{background:linear-gradient(135deg,#a78bfa,#7c3aed);padding:11px;font-size:15px}
+  .btn-mic{font-size:20px;padding:18px;background:linear-gradient(135deg,#3b82f6,#4f46e5)}
+  .btn-mic.aktif{background:linear-gradient(135deg,#f43f5e,#e11d48);animation:denyut 1s infinite}
+  @keyframes denyut{
+    0%{box-shadow:0 6px 0 rgba(0,0,0,.2),0 0 0 0 rgba(244,63,94,.6)}
+    70%{box-shadow:0 6px 0 rgba(0,0,0,.2),0 0 0 18px rgba(244,63,94,0)}
+    100%{box-shadow:0 6px 0 rgba(0,0,0,.2),0 0 0 0 rgba(244,63,94,0)}
+  }
+  .baris{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+  details{margin-top:16px;text-align:left;background:#f8fafc;border-radius:14px;padding:10px 14px}
+  summary{font-size:13px;font-weight:800;color:#64748b;cursor:pointer}
+  .kecil{font-size:12px;color:#64748b;margin-top:8px;line-height:1.7;font-weight:600}
+
+  .konfeti{position:fixed;top:-40px;font-size:26px;z-index:50;pointer-events:none;animation:jatuh linear forwards}
+  @keyframes jatuh{to{transform:translateY(110vh) rotate(540deg);opacity:.8}}
+</style>
+</head>
+<body>
+<div class="hias"><span>∴</span><span>⇒</span><span>∀</span><span>∃</span><span>¬</span><span>∧</span></div>
+
+<div class="card">
+  <div id="peringatan" style="display:none;background:#fef3c7;border:2px solid #f59e0b;color:#92400e;border-radius:14px;padding:10px 12px;font-size:13px;font-weight:800;text-align:left;margin-bottom:10px"></div>
+  <div class="maskot" id="maskot">🦉</div>
+  <h1>Silogisme</h1>
+  <p class="sub">Dengarkan 2 premis, ucapkan kesimpulannya!</p>
+
+  <div class="info">
+    <div class="chip">Soal<b id="nomor">1 / 5</b></div>
+    <div class="chip benar">Benar<b id="skor">0</b></div>
+    <div class="chip bintang">Bintang<b id="bintang">⭐ 0</b></div>
+  </div>
+  <div class="progress"><div id="bar"></div></div>
+
+  <div class="soal-box" id="soalTampil">
+    <div class="lbl">Premis 1</div><div class="prem" id="p1"></div>
+    <div class="lbl">Premis 2</div><div class="prem" id="p2"></div>
+    <div class="tanya">Kesimpulan yang tepat adalah ...</div>
+  </div>
+
+  <div class="opsi" id="opsi"></div>
+
+  <div id="hasil">SIAP?</div>
+  <div id="dengar"></div>
+  <div id="jawabanTeks"></div>
+  <div id="bahas"></div>
+  <div id="infoSuara" style="font-size:13px;font-weight:800;color:#b45309;margin:4px 0"></div>
+
+  <button class="btn btn-mic" id="btnMic" onclick="dengarJawaban()">🎤 JAWAB DENGAN KALIMAT</button>
+  <div class="baris">
+    <button class="btn btn-baca" onclick="mulai()">▶️ BACAKAN / ULANGI</button>
+    <button class="btn btn-next" onclick="soalBerikutnya()">⏭️ LEWATI</button>
+  </div>
+  <button class="btn btn-tes" onclick="tesSuara()">🔊 TES SUARA</button>
+
+  <details>
+    <summary>📖 Cara bermain</summary>
+    <div class="kecil">
+      1. Buka di Chrome / Safari, pakai HTTPS atau Live Server.<br>
+      2. Tekan BACAKAN, dengarkan premis 1, premis 2, dan pilihan jawaban.<br>
+      3. Tekan tombol mic, lalu ucapkan kesimpulan dengan kalimat lengkap, misalnya "Budi rajin belajar". Boleh juga menyebut huruf A–E atau menekan pilihan di layar.<br>
+      4. Kalau salah 2x, jawaban dan pembahasan akan dibacakan.
+    </div>
+  </details>
+</div>
+
+<script src="soal.js"></script>
+<script>
+// Data soal ada di soal.js (dimuat sebelum script ini)
+const DATA_ADA = Array.isArray(window.SOAL_SILOGISME) && window.SOAL_SILOGISME.length > 0;
+const SOAL_CONTOH = [{
+  p1:"Semua siswa rajin belajar.",
+  p2:"Budi adalah seorang siswa.",
+  opsi:["Budi rajin belajar.","Budi bukan siswa.","Semua yang rajin belajar adalah siswa.","Budi tidak rajin belajar.","Sebagian siswa tidak rajin belajar."],
+  benar:0,
+  bahas:"Budi termasuk kelompok siswa, dan semua siswa rajin belajar. Jadi Budi rajin belajar."
+}];
+const daftarSoal = DATA_ADA ? window.SOAL_SILOGISME : SOAL_CONTOH;
+const HURUF = ["A","B","C","D","E"];
+const NAMA_HURUF = ["A","B","C","D","E"];
+let indexSoal = 0;
+let skorBenar = 0;
+let salahBerkali = 0;
+let sedangMendengar = false;
+let terkunci = false;   // true saat soal sudah selesai dijawab / menunggu pindah soal
+
+const $ = id => document.getElementById(id);
+
+// ===== TAMPILAN =====
+function setHasil(teks, status){
+  const el = $('hasil');
+  el.className = "";
+  void el.offsetWidth;
+  if(status) el.classList.add(status);
+  el.innerText = teks;
+}
+function setMaskot(e){ $('maskot').innerText = e; }
+
+function konfeti(){
+  const isi = ["🎉","⭐","✨","🎊","🌟"];
+  for(let i=0;i<26;i++){
+    const s = document.createElement('span');
+    s.className = 'konfeti';
+    s.textContent = isi[Math.floor(Math.random()*isi.length)];
+    s.style.left = Math.random()*100 + 'vw';
+    s.style.animationDuration = (1.8 + Math.random()*1.6) + 's';
+    s.style.animationDelay = (Math.random()*.4) + 's';
+    document.body.appendChild(s);
+    setTimeout(()=>s.remove(), 4200);
+  }
+}
+
+function tampilkanSoal(){
+  const s = daftarSoal[indexSoal];
+  $('nomor').innerText = (indexSoal+1) + " / " + daftarSoal.length;
+  $('skor').innerText = skorBenar;
+  $('bintang').innerText = "⭐ " + skorBenar;
+  $('bar').style.width = Math.max(2, (indexSoal/daftarSoal.length)*100) + "%";
+  $('p1').innerText = s.p1;
+  $('p2').innerText = s.p2;
+  $('bahas').style.display = "none";
+  $('jawabanTeks').innerText = "";
+  $('dengar').innerText = "";
+
+  const box = $('soalTampil');
+  box.classList.remove('pop'); void box.offsetWidth; box.classList.add('pop');
+
+  const wadah = $('opsi');
+  wadah.innerHTML = "";
+  s.opsi.forEach((teks, i) => {
+    const b = document.createElement('button');
+    b.className = 'pilih';
+    b.id = 'opsi' + i;
+    b.innerHTML = '<span class="huruf">' + HURUF[i] + '</span><span>' + teks + '</span>';
+    b.onclick = () => pilih(i);
+    wadah.appendChild(b);
+  });
+  terkunci = false;
+}
+
+function teksSuaraSoal(){
+  const s = daftarSoal[indexSoal];
+  let t = "Premis satu. " + s.p1 + " Premis dua. " + s.p2 + " Kesimpulan yang tepat adalah? ";
+  s.opsi.forEach((o,i) => { t += "Pilihan " + NAMA_HURUF[i] + ". " + o + " "; });
+  return t;
+}
+
+// ===== SUARA =====
+let suaraId = null;
+let utterRef = null;
+let tokenBaca = 0;
+
+function pilihSuara(){
+  if(!('speechSynthesis' in window)) return;
+  const daftar = speechSynthesis.getVoices();
+  if(!daftar.length) return;
+  suaraId = daftar.find(v => v.lang === 'id-ID')
+         || daftar.find(v => v.lang.replace('_','-').toLowerCase().startsWith('id'))
+         || null;
+  $('infoSuara').innerText = suaraId ? "" :
+    "⚠️ Suara Bahasa Indonesia belum terpasang. Buka Pengaturan HP > Text-to-speech > pasang Google Bahasa Indonesia.";
+}
+if('speechSynthesis' in window){
+  speechSynthesis.onvoiceschanged = pilihSuara;
+  pilihSuara();
+}
+
+function bacakan(teks, setelahSelesai){
+  if(!('speechSynthesis' in window)){
+    $('infoSuara').innerText = "⚠️ Browser tidak mendukung suara. Pakai Chrome.";
+    if(setelahSelesai) setTimeout(setelahSelesai, 1500);
+    return;
+  }
+  const ss = window.speechSynthesis;
+  const token = ++tokenBaca;
+  ss.cancel();
+
+  let selesai = false;
+  let timer = null;
+  const akhir = () => {
+    if(selesai || token !== tokenBaca) return;
+    selesai = true;
+    clearTimeout(timer);
+    if(setelahSelesai) setelahSelesai();
+  };
+
+  const u = new SpeechSynthesisUtterance(teks);
+  u.lang = 'id-ID';
+  if(suaraId) u.voice = suaraId;
+  u.rate = 0.9;
+  u.pitch = 1;
+  u.volume = 1;
+  u.onend = akhir;
+  u.onerror = (e) => {
+    if(e.error === 'canceled' || e.error === 'interrupted') return;
+    if(e.error === 'not-allowed') $('infoSuara').innerText = "⚠️ Tekan tombol dulu agar suara diizinkan browser.";
+    akhir();
+  };
+  utterRef = u;
+
+  timer = setTimeout(akhir, Math.max(4000, teks.length * 130));
+
+  setTimeout(() => {
+    if(token !== tokenBaca) return;
+    ss.resume();
+    ss.speak(u);
+  }, 120);
+}
+
+function tesSuara(){
+  $('infoSuara').innerText = "";
+  bacakan("Halo! Suara sudah berfungsi. Ayo kita berlatih silogisme.");
+}
+
+// ===== ALUR SOAL =====
+function mulai(){
+  if(terkunci) return;
+  salahBerkali = 0;
+  setHasil("DENGARKAN...", "");
+  setMaskot("🦉");
+  bacakan(teksSuaraSoal(), () => {
+    $('dengar').innerText = "Sekarang ucapkan kesimpulannya dengan kalimat, atau pilih di layar";
+  });
+}
+
+function soalBerikutnya(){
+  tokenBaca++;
+  window.speechSynthesis && window.speechSynthesis.cancel();
+  if(indexSoal < daftarSoal.length - 1){
+    indexSoal++;
+    salahBerkali = 0;
+    tampilkanSoal();
+    setHasil("SOAL BARU", "");
+    setMaskot("🦉");
+    bacakan(teksSuaraSoal(), () => {
+      $('dengar').innerText = "Sekarang ucapkan kesimpulannya dengan kalimat, atau pilih di layar";
+    });
+  } else {
+    selesaiSemua();
+  }
+}
+
+function selesaiSemua(){
+  terkunci = true;
+  $('bar').style.width = "100%";
+  $('opsi').innerHTML = "";
+  $('bahas').style.display = "none";
+  setHasil("🎉 SELESAI! Skor: " + skorBenar + " dari " + daftarSoal.length, "selesai");
+  setMaskot("🏆");
+  konfeti();
+  bacakan("Hebat! Kamu sudah selesai semua soal silogisme. Kamu dapat " + skorBenar + " benar dari " + daftarSoal.length + " soal!");
+}
+
+function tampilBahas(){
+  const s = daftarSoal[indexSoal];
+  const el = $('bahas');
+  el.innerText = "💡 Pembahasan: " + s.bahas;
+  el.style.display = "block";
+}
+
+// ===== MENGENALI JAWABAN NARASI DARI SUARA (BAHASA INDONESIA) =====
+const NEGASI = ["tidak","bukan"];
+const petaHuruf = {
+  "a":0,"ah":0,"satu":0,"1":0,
+  "b":1,"be":1,"bi":1,"dua":1,"2":1,
+  "c":2,"ce":2,"se":2,"si":2,"tiga":2,"3":2,
+  "d":3,"de":3,"di":3,"empat":3,"4":3,
+  "e":4,"ee":4,"eh":4,"lima":4,"5":4
+};
+
+function bersihkan(t){
+  return t.toLowerCase()
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\b(tak|nggak|gak|tiada)\b/g, "tidak")
+    .split(/\s+/).filter(Boolean);
+}
+function jumlahNegasi(tokens){ return tokens.filter(k => NEGASI.includes(k)).length; }
+
+// kemiripan dua kalimat (0..1); kalau beda "tidak/bukan" nilainya dipotong besar
+function skorKemiripan(ucapan, opsi){
+  const a = bersihkan(ucapan), b = bersihkan(opsi);
+  if(!a.length || !b.length) return 0;
+  const sa = new Set(a), sb = new Set(b);
+  let sama = 0;
+  sb.forEach(k => { if(sa.has(k)) sama++; });
+  const gabung = new Set([...sa, ...sb]).size;
+  let skor = sama / gabung;
+  if(jumlahNegasi(a) % 2 !== jumlahNegasi(b) % 2) skor *= 0.3;
+  return skor;
+}
+
+// alternatif = daftar hasil dengar (teks) dari mic
+function cariPilihan(alternatif){
+  const s = daftarSoal[indexSoal];
+
+  // 1) jawaban pendek berupa huruf / angka (cadangan)
+  for(const u of alternatif){
+    const t = bersihkan(u);
+    if(t.length > 0 && t.length <= 2){
+      for(const k of t){ if(petaHuruf[k] !== undefined) return {i:petaHuruf[k], skor:1}; }
+    }
+  }
+
+  // 2) jawaban berupa kalimat kesimpulan
+  const skorOpsi = s.opsi.map(() => 0);
+  alternatif.forEach(u => s.opsi.forEach((o, i) => {
+    skorOpsi[i] = Math.max(skorOpsi[i], skorKemiripan(u, o));
+  }));
+  const urut = skorOpsi.map((v, i) => ({v, i})).sort((x, y) => y.v - x.v);
+  const terbaik = urut[0], kedua = urut[1];
+  const yakin = terbaik.v >= 0.5 && (terbaik.v - kedua.v >= 0.1 || terbaik.v >= 0.85);
+  return yakin ? {i:terbaik.i, skor:terbaik.v} : {i:-1, skor:terbaik.v};
+}
+
+function pesanErrorMic(kode){
+  switch(kode){
+    case 'not-allowed':
+    case 'service-not-allowed': return "Izin mikrofon ditolak. Izinkan mikrofon untuk halaman ini di pengaturan browser.";
+    case 'no-speech':           return "Suara belum terdengar. Tekan mic lalu bicara lebih dekat dan jelas.";
+    case 'audio-capture':       return "Mikrofon tidak ditemukan.";
+    case 'network':             return "Pengenalan suara butuh internet. Cek sambungan lalu coba lagi.";
+    case 'language-not-supported': return "Bahasa Indonesia belum didukung di browser ini. Pakai Chrome.";
+    default:                    return "Mic gagal, coba tekan tombol mic lagi atau pilih jawaban di layar.";
+  }
+}
+
+function dengarJawaban(){
+  const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!Recognition){
+    alert("Browser ini tidak mendukung mic. Pakai Chrome di HP ya, Pak. Pilihan di layar tetap bisa ditekan.");
+    return;
+  }
+  if(sedangMendengar || terkunci) return;
+  tokenBaca++;
+  window.speechSynthesis.cancel();
+  sedangMendengar = true;
+  const tombol = $('btnMic');
+  tombol.classList.add('aktif');
+  tombol.innerText = "🔴 MENDENGARKAN...";
+  setMaskot("👂");
+  $('dengar').innerText = "🎤 Ucapkan kesimpulan dengan kalimat lengkap";
+  $('jawabanTeks').innerText = "";
+
+  const mic = new Recognition();
+  mic.lang = 'id-ID';
+  mic.interimResults = false;
+  mic.continuous = false;
+  mic.maxAlternatives = 5;
+
+  const selesaiMic = () => {
+    sedangMendengar = false;
+    tombol.classList.remove('aktif');
+    tombol.innerText = "🎤 JAWAB DENGAN KALIMAT";
+  };
+
+  mic.onresult = (e) => {
+    const hasil = e.results[0];
+    const alt = [];
+    for(let k = 0; k < hasil.length; k++) alt.push(hasil[k].transcript);
+    $('jawabanTeks').innerText = "Kamu bilang: \"" + alt[0] + "\"";
+    const r = cariPilihan(alt);
+    if(r.i < 0){
+      setMaskot("🦉");
+      $('dengar').innerText = "Belum cocok dengan pilihan mana pun. Coba ucapkan lagi kesimpulannya dengan kalimat lengkap.";
+    } else {
+      $('jawabanTeks').innerText += "  → pilihan " + HURUF[r.i];
+      pilih(r.i);
+    }
+  };
+  mic.onerror = (e) => {
+    selesaiMic();
+    setMaskot("🦉");
+    $('dengar').innerText = pesanErrorMic(e.error);
+  };
+  mic.onend = selesaiMic;
+  try { mic.start(); } catch(err) { selesaiMic(); $('dengar').innerText = "Mic belum siap, coba lagi."; }
+}
+
+// ===== MENJAWAB =====
+function pilih(i){
+  if(terkunci) return;
+  const btn = $('opsi' + i);
+  if(btn && btn.disabled) return;
+  tokenBaca++;
+  window.speechSynthesis && window.speechSynthesis.cancel();
+  $('dengar').innerText = "";
+  const s = daftarSoal[indexSoal];
+
+  if(i === s.benar){
+    terkunci = true;
+    btn.classList.add('benar');
+    document.querySelectorAll('.pilih').forEach(b => b.disabled = true);
+    skorBenar++;
+    $('skor').innerText = skorBenar;
+    $('bintang').innerText = "⭐ " + skorBenar;
+    setHasil("✅ BENAR! Jawaban " + HURUF[i], "hijau");
+    setMaskot("🥳");
+    konfeti();
+    tampilBahas();
+    bacakan("Betul! Hebat! Jawabannya " + NAMA_HURUF[i] + ". " + s.bahas, () => {
+      setTimeout(soalBerikutnya, 600);
+    });
+  } else {
+    salahBerkali++;
+    btn.classList.add('salah');
+    btn.disabled = true;
+    setMaskot("🤔");
+    if(salahBerkali >= 2){
+      terkunci = true;
+      document.querySelectorAll('.pilih').forEach(b => b.disabled = true);
+      $('opsi' + s.benar).classList.add('benar');
+      setHasil("❌ SALAH. Jawabannya " + HURUF[s.benar], "merah");
+      tampilBahas();
+      bacakan("Belum tepat. Jawabannya adalah " + NAMA_HURUF[s.benar] + ". " + s.bahas + " Kita coba soal berikutnya ya.", () => {
+        setTimeout(soalBerikutnya, 600);
+      });
+    } else {
+      setHasil("❌ SALAH, COBA LAGI", "merah");
+      bacakan("Belum tepat, coba lagi ya.");
+    }
+  }
+}
+
+if(!DATA_ADA){
+  const w = $('peringatan');
+  w.style.display = "block";
+  w.innerText = "⚠️ File soal.js tidak ditemukan atau kosong, jadi hanya 1 soal contoh yang tampil. Pastikan soal.js ada di folder yang sama dengan mencongak.html dan namanya persis soal.js (huruf kecil, tanpa awalan atau angka tambahan).";
+}
+tampilkanSoal();
+</script>
+</body>
+</html>

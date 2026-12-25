@@ -1,0 +1,204 @@
+
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#fef3c7">
+<title>TKA SD Baru + Mencongak</title>
+
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{
+ margin:0;background:#fef3c7;
+ display:flex;justify-content:center;padding:16px
+}
+.card{
+ background:#fff;width:100%;max-width:500px;
+ border-radius:20px;padding:20px;text-align:center
+}
+h1{font-size:22px;margin:0}
+.sub{color:#666;font-size:13px}
+.info{
+ display:flex;gap:8px;font-size:13px;
+ font-weight:bold;margin-top:12px
+}
+.info div{
+ background:#f8fafc;border-radius:10px;
+ padding:9px 4px;flex:1
+}
+.soal{
+ background:#eff6ff;border:2px dashed #3b82f6;
+ border-radius:16px;padding:20px;font-size:18px;
+ font-weight:bold;text-align:left;margin:14px 0;
+ line-height:1.5;white-space:pre-wrap
+}
+.soalBesar{
+ font-size:34px;text-align:center;font-weight:900
+}
+#hasil,#hasilTka{
+ min-height:52px;border-radius:13px;
+ display:grid;place-items:center;font-size:18px;
+ font-weight:900;margin:12px 0;color:#fff;
+ background:#94a3b8;padding:9px;
+ white-space:pre-wrap
+}
+#agen,#agenTka{
+ display:none;background:#f0fdf4;
+ border:2px solid #22c55e;border-radius:13px;
+ padding:12px;text-align:left;font-size:14px;
+ margin:12px 0;line-height:1.5
+}
+#agen ul,#agenTka ul{
+ margin:6px 0;padding-left:20px
+}
+.btn{
+ width:100%;border:0;border-radius:13px;
+ padding:14px;font-size:16px;font-weight:bold;
+ color:#fff;margin-top:8px;cursor:pointer
+}
+.orange{background:#f59e0b}
+.blue{background:#2563eb}
+.purple{background:#7c3aed}
+.green{background:#16a34a}
+.gray{background:#64748b}
+.teal{background:#0f766e}
+.pink{background:#db2777}
+.btn.pilihan{
+ background:#fff;color:#111;
+ border:2px solid #cbd5e1;text-align:left
+}
+.btn.pilihan.pilih{
+ background:#dbeafe;border-color:#2563eb
+}
+.btn:disabled{opacity:.6;cursor:not-allowed}
+.row{display:flex;gap:8px}
+.row .btn{flex:1}
+#status,#mode,#dengar,#jawaban{
+ font-size:12px;text-align:left;
+ background:#f8fafc;padding:10px;
+ border-radius:10px;margin-top:10px;line-height:1.5
+}
+#dengar:empty,#jawaban:empty{display:none}
+</style>
+</head>
+
+<body>
+<main class="card">
+
+<h1>📚 TKA SD Baru + 🎤 Mencongak</h1>
+<p class="sub">Bank Soal SD + Agen Tutor Suara</p>
+
+<div id="mode">⏳ Memuat bank soal...</div>
+
+<div class="row">
+<button type="button" class="btn pink"
+ onclick="tampil('tka')">📚 TKA</button>
+<button type="button" class="btn blue"
+ onclick="tampil('mencongak')">🎤 MENCONGAK</button>
+</div>
+
+<!-- TKA -->
+<section id="layarTka">
+
+<div class="info">
+<div>Soal<br><span id="nomorTka">-</span></div>
+<div>Terjawab<br><span id="terjawab">0</span></div>
+<div>Mode<br><span id="modeSingkat">-</span></div>
+</div>
+
+<div class="soal" id="soalTka">
+Menunggu bank soal...
+</div>
+
+<div id="pilihan"></div>
+
+<div id="hasilTka">SIAP TKA?</div>
+<div id="agenTka"></div>
+
+<button type="button" class="btn orange"
+ onclick="mulaiTka()">▶️ MULAI TKA</button>
+
+<button type="button" class="btn teal"
+ onclick="bacakanTka()">🔊 BACAKAN SOAL</button>
+
+<div class="row">
+<button type="button" class="btn gray"
+ onclick="pindahTka(-1)">⬅️ SEBELUMNYA</button>
+
+<button type="button" class="btn green"
+ onclick="pindahTka(1)">LANJUT ➡️</button>
+</div>
+
+<button type="button" class="btn purple"
+ onclick="selesaiTka()">✅ SELESAI / LAPORAN AGEN</button>
+
+</section>
+
+<!-- MENCONGAK -->
+<section id="layarMencongak" style="display:none">
+
+<div class="info">
+<div>Soal<br><span id="nomor">1 / 19</span></div>
+<div>Benar<br><span id="skor">0</span></div>
+<div>⭐<br><span id="bintang">0</span></div>
+</div>
+
+<div class="soal soalBesar" id="soal">
+Tekan MULAI
+</div>
+
+<div id="hasil">SIAP?</div>
+<div id="dengar"></div>
+<div id="jawaban"></div>
+<div id="agen"></div>
+
+<button type="button" class="btn orange"
+ onclick="mulai()">▶️ MULAI MENCONGAK</button>
+
+<button type="button" class="btn teal"
+ onclick="tesSuara()">🔊 TES SUARA</button>
+
+<button type="button" class="btn blue"
+ id="micBtn" onclick="dengarJawaban()">🎤 JAWAB SUARA</button>
+
+<button type="button" class="btn purple"
+ onclick="laporan()">🤖 LAPORAN AGEN</button>
+
+<button type="button" class="btn green"
+ onclick="berikutnya()">⏭️ BERIKUTNYA</button>
+
+</section>
+
+<button type="button" class="btn gray"
+ onclick="stopSemua()">🔇 HENTIKAN SUARA</button>
+
+<div id="status">Memeriksa sistem...</div>
+
+</main>
+
+<!-- Pastikan ketiga file berada dalam satu folder -->
+<script>
+window.addEventListener('error', function(e){
+ if(e.target && e.target.tagName === 'SCRIPT'){
+  document.getElementById('mode').textContent =
+   '❌ File JavaScript gagal dimuat: ' + e.target.src;
+ }
+},true);
+</script>
+
+<script src="./soalsdbaru.js"></script>
+
+<script>
+window.addEventListener('load',function(){
+ if(typeof muatSoal !== 'function'){
+  document.getElementById('mode').textContent =
+   '❌ soalsdbaru.js tidak berhasil dijalankan.';
+  document.getElementById('status').textContent =
+   'Periksa nama file dan lokasi soalsdbaru.js.';
+ }
+});
+</script>
+
+</body>
+</html>
