@@ -245,5 +245,88 @@ class SoalKotlinActivity : AppCompatActivity() {
     // =========================================================================
 
     /** Tambah section heading (teks biasa) */
+    private fun heading(parent: 
+    /** Tambah section heading (teks biasa) */
     private fun heading(parent: LinearLayout, text: String) =
-        txt(parent, text, 17
+        txt(parent, text, 17f, colorBlue, true)
+
+    /**
+     * Tambah view matematika.
+     * Jika tidak mengandung math dan display=false, pakai TextView biasa.
+     * Jika mengandung math atau display=true, pakai KotlinFormulaRenderer.
+     */
+    private fun addMath(
+        parent: LinearLayout,
+        text: String,
+        display: Boolean,
+        size: Int = 15,
+        bold: Boolean = false,
+        color: String = "#102B50"
+    ) {
+        if (text.isBlank()) return
+
+        val needsWebView = display || KotlinFormulaRenderer.containsMath(text)
+
+        if (!needsWebView) {
+            txt(parent, text, size.toFloat(), Color.parseColor(color), bold)
+            return
+        }
+
+        val initialHeight = dp(if (display) 60 else 40)
+
+        val renderer = KotlinFormulaRenderer(this).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                initialHeight
+            ).apply {
+                topMargin    = dp(2)
+                bottomMargin = dp(4)
+            }
+        }
+        parent.addView(renderer)
+        renderer.render(
+            text          = text,
+            wrapAsDisplay = display,
+            textColor     = color,
+            fontSize      = size,
+            bold          = bold,
+            bgColor       = "transparent"
+        )
+    }
+
+    /** Tambah TextView biasa */
+    private fun txt(
+        parent: LinearLayout,
+        value: String,
+        size: Float,
+        color: Int,
+        bold: Boolean = false,
+        gravity: Int = Gravity.START
+    ) {
+        parent.addView(TextView(this).apply {
+            text = value
+            textSize = size
+            setTextColor(color)
+            this.gravity = gravity
+            setPadding(dp(8), dp(5), dp(8), dp(5))
+            if (bold) setTypeface(null, Typeface.BOLD)
+        })
+    }
+
+    // ── LayoutParams ──────────────────────────────────────────────────────────
+
+    private fun fullHeightParams() =
+        LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f)
+
+    private fun cardParams() =
+        LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply { bottomMargin = dp(6) }
+
+    private fun spacer(h: Int) = android.view.View(this).apply {
+        layoutParams = LinearLayout.LayoutParams(1, dp(h))
+    }
+
+    private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
+}
