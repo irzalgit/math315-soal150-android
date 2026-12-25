@@ -27,6 +27,9 @@ class SoalKotlinActivity : AppCompatActivity() {
 
     // ── State ─────────────────────────────────────────────────────────────────
 
+    // Lokasi file data di dalam folder assets
+    private val dataPath = "public/data/soalsmp.json"
+
     private val formulas = mutableListOf<Rumus>()
 
     private val colorNavy = Color.rgb(16, 43, 80)
@@ -48,9 +51,10 @@ class SoalKotlinActivity : AppCompatActivity() {
 
     private fun loadFormulas() {
         try {
-            val json = assets.open("public/data/rumus-smp.json")
-                .bufferedReader().use { it.readText() }
+            val json = assets.open(dataPath)
+                .bufferedReader(Charsets.UTF_8).use { it.readText() }
             val array = JSONObject(json).getJSONArray("rumus")
+            formulas.clear()
             for (i in 0 until array.length()) {
                 val item   = array.getJSONObject(i)
                 val contoh = item.optJSONObject("contoh")
@@ -74,7 +78,7 @@ class SoalKotlinActivity : AppCompatActivity() {
                 ))
             }
         } catch (e: Exception) {
-            Toast.makeText(this, "Gagal membaca data: ${e.message}", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, "Gagal membaca $dataPath: ${e.message}", Toast.LENGTH_LONG).show()
         }
     }
 
@@ -96,7 +100,7 @@ class SoalKotlinActivity : AppCompatActivity() {
         val scroll   = ScrollView(this)
         val content  = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
 
-        txt(content, "MATH315\n155 RUMUS MATEMATIKA SMP", 23f, colorNavy, true,  Gravity.CENTER)
+        txt(content, "MATH315\n${formulas.size} RUMUS MATEMATIKA SMP", 23f, colorNavy, true,  Gravity.CENTER)
         txt(content, "Latihan Matematika Native Kotlin",  14f, Color.DKGRAY, false, Gravity.CENTER)
 
         val status = "MODE OFFLINE • SEMUA RUMUS TERBUKA"
@@ -157,17 +161,19 @@ class SoalKotlinActivity : AppCompatActivity() {
         // Judul
         txt(content, "RUMUS ${f.nomor}", 22f, colorNavy, true, Gravity.CENTER)
         txt(content, f.nama,   19f, colorBlue, true)
-        txt(content, f.elemen, 13f, Color.DKGRAY)
+        txt(content, "${f.elemen} • ${f.subelemen}", 13f, Color.DKGRAY)
 
         // ── RUMUS MATEMATIKA ─────────────────────────────────────────────
         heading(content, "RUMUS MATEMATIKA")
         // Field rumus = LaTeX murni tanpa $, render sebagai display block
         addMath(content, f.rumus, display = true, size = 18, bold = true)
 
-        // ── KETERANGAN ───────────────────────────────────────────────────
-        heading(content, "KETERANGAN")
-        // Keterangan bisa mix teks + inline $...$
-        addMath(content, f.keterangan, display = false, size = 15)
+        // ── KETERANGAN (disembunyikan jika kosong) ───────────────────────
+        if (f.keterangan.isNotBlank()) {
+            heading(content, "KETERANGAN")
+            // Keterangan bisa mix teks + inline $...$
+            addMath(content, f.keterangan, display = false, size = 15)
+        }
 
         // ── CONTOH SOAL ──────────────────────────────────────────────────
         heading(content, "CONTOH SOAL")
