@@ -46,33 +46,60 @@ class SoalKotlinActivity : AppCompatActivity() {
         showFormulaList()
     }
 
-
     // ── Load JSON ─────────────────────────────────────────────────────────────
+    // Struktur soalsmp.json:
+    //   "rumus": [ { nomor, elemen, subelemen, nama, rumus, keterangan } ]
+    //   "soal" : [ { no, pertanyaan, pembahasan: [ { teks, tex } ], jawaban } ]
+    // Soal dicocokkan ke rumus lewat nomor.
 
     private fun loadFormulas() {
         try {
             val json = assets.open(dataPath)
                 .bufferedReader(Charsets.UTF_8).use { it.readText() }
-            val array = JSONObject(json).getJSONArray("rumus")
+            val rootJson = JSONObject(json)
+            val array = rootJson.getJSONArray("rumus")
+
+            // Indeks soal berdasarkan nomor
+            val soalByNomor = mutableMapOf<Int, JSONObject>()
+            val soalArray = rootJson.optJSONArray("soal")
+            if (soalArray != null) {
+                for (i in 0 until soalArray.length()) {
+                    val s = soalArray.getJSONObject(i)
+                    val no = if (s.has("no")) s.optInt("no") else s.optInt("nomor")
+                    soalByNomor[no] = s
+                }
+            }
+
             formulas.clear()
             for (i in 0 until array.length()) {
-                val item   = array.getJSONObject(i)
-                val contoh = item.optJSONObject("contoh")
+                val item = array.getJSONObject(i)
+                val nomor = item.optInt("nomor")
+
+                // Soal pasangan rumus ini.
+                // Cadangan: field "contoh" di dalam rumus, bila struktur lama dipakai lagi.
+                val contoh = soalByNomor[nomor] ?: item.optJSONObject("contoh")
+
                 val langkahList = mutableListOf<Pair<String, String>>()
-                contoh?.optJSONArray("langkah")?.let { arr ->
-                    for (j in 0 until arr.length()) {
-                        val step = arr.getJSONObject(j)
+                val langkahArray = contoh?.optJSONArray("pembahasan")
+                    ?: contoh?.optJSONArray("langkah")
+                if (langkahArray != null) {
+                    for (j in 0 until langkahArray.length()) {
+                        val step = langkahArray.getJSONObject(j)
                         langkahList.add(step.optString("teks") to step.optString("tex"))
                     }
                 }
+
+                var soalText = contoh?.optString("pertanyaan") ?: ""
+                if (soalText.isBlank()) soalText = contoh?.optString("soal") ?: ""
+
                 formulas.add(Rumus(
-                    nomor      = item.optInt("nomor"),
+                    nomor      = nomor,
                     elemen     = item.optString("elemen"),
                     subelemen  = item.optString("subelemen"),
                     nama       = item.optString("nama"),
                     rumus      = item.optString("rumus"),
                     keterangan = item.optString("keterangan"),
-                    soal       = contoh?.optString("soal") ?: "",
+                    soal       = soalText,
                     langkah    = langkahList,
                     jawaban    = contoh?.optString("jawaban") ?: ""
                 ))
@@ -100,8 +127,8 @@ class SoalKotlinActivity : AppCompatActivity() {
         val scroll   = ScrollView(this)
         val content  = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
 
-        txt(content, "MATH315\n${formulas.size} RUMUS MATEMATIKA SMP", 23f, colorNavy, true,  Gravity.CENTER)
-        txt(content, "Latihan Matematika Native Kotlin",  14f, Color.DKGRAY, false, Gravity.CENTER)
+        txt(content, "MATH315\n${formulas.size} RUMUS MATEMATIKA SMP", 23f, colorNavy, true, Gravity.CENTER)
+        txt(content, "Latihan Matematika Native Kotlin", 14f, Color.DKGRAY, false, Gravity.CENTER)
 
         val status = "MODE OFFLINE • SEMUA RUMUS TERBUKA"
         txt(content, "$status  |  ${formulas.size} rumus", 14f, colorBlue, true, Gravity.CENTER)
@@ -122,8 +149,8 @@ class SoalKotlinActivity : AppCompatActivity() {
             txt(card, "${f.nomor}. ${f.nama}", 16f, colorNavy, true)
             // Elemen
             txt(card, "${f.elemen} • ${f.subelemen}", 12f, Color.DKGRAY)
-            // Pratinjau rumus — cukup teks biasa agar cepat
-            // Konversi LaTeX sederhana ke Unicode supaya terbaca
+            // Pratinjau rumus, teks biasa agar cepat.
+            // Konversi LaTeX sederhana ke Unicode supaya terbaca.
             val preview = KotlinFormulaRenderer.latexToUnicode(f.rumus)
             txt(card, preview, 13f, colorBlue)
 
@@ -150,7 +177,7 @@ class SoalKotlinActivity : AppCompatActivity() {
     }
 
     // =========================================================================
-    // HALAMAN 2: Detail rumus — gunakan KotlinFormulaRenderer untuk math
+    // HALAMAN 2: Detail rumus, gunakan KotlinFormulaRenderer untuk math
     // =========================================================================
 
     private fun showFormulaDetail(f: Rumus) {
@@ -160,7 +187,7 @@ class SoalKotlinActivity : AppCompatActivity() {
 
         // Judul
         txt(content, "RUMUS ${f.nomor}", 22f, colorNavy, true, Gravity.CENTER)
-        txt(content, f.nama,   19f, colorBlue, true)
+        txt(content, f.nama, 19f, colorBlue, true)
         txt(content, "${f.elemen} • ${f.subelemen}", 13f, Color.DKGRAY)
 
         // ── RUMUS MATEMATIKA ─────────────────────────────────────────────
@@ -177,7 +204,11 @@ class SoalKotlinActivity : AppCompatActivity() {
 
         // ── CONTOH SOAL ──────────────────────────────────────────────────
         heading(content, "CONTOH SOAL")
-        addMath(content, f.soal, display = false, size = 15)
+        if (f.soal.isBlank()) {
+            txt(content, "Contoh soal belum tersedia.", 15f, Color.RED)
+        } else {
+            addMath(content, f.soal, display = false, size = 15)
+        }
 
         // ── PEMBAHASAN ───────────────────────────────────────────────────
         if (f.langkah.isNotEmpty()) {
@@ -193,8 +224,10 @@ class SoalKotlinActivity : AppCompatActivity() {
         }
 
         // ── JAWABAN ──────────────────────────────────────────────────────
-        heading(content, "JAWABAN")
-        addMath(content, f.jawaban, display = true, size = 18, bold = true, color = "#2369BE")
+        if (f.jawaban.isNotBlank()) {
+            heading(content, "JAWABAN")
+            addMath(content, f.jawaban, display = true, size = 18, bold = true, color = "#2369BE")
+        }
 
         val back = Button(this).apply {
             text = "KEMBALI KE DAFTAR RUMUS"
@@ -213,88 +246,4 @@ class SoalKotlinActivity : AppCompatActivity() {
 
     /** Tambah section heading (teks biasa) */
     private fun heading(parent: LinearLayout, text: String) =
-        txt(parent, text, 17f, colorBlue, true)
-
-    /**
-     * Tambah view matematika.
-     * Jika tidak mengandung math dan display=false → pakai TextView biasa (lebih ringan).
-     * Jika mengandung math atau display=true  → pakai KotlinFormulaRenderer.
-     */
-    private fun addMath(
-        parent: LinearLayout,
-        text: String,
-        display: Boolean,
-        size: Int = 15,
-        bold: Boolean = false,
-        color: String = "#102B50"
-    ) {
-        if (text.isBlank()) return
-
-        val needsWebView = display || KotlinFormulaRenderer.containsMath(text)
-
-        if (!needsWebView) {
-            // Teks biasa — cukup TextView
-            txt(parent, text, size.toFloat(), Color.parseColor(color), bold)
-            return
-        }
-
-        // Gunakan KotlinFormulaRenderer
-        // Beri tinggi awal yang cukup agar tidak invisible sebelum auto-resize selesai
-        val initialHeight = dp(if (display) 60 else 40)
-
-        val renderer = KotlinFormulaRenderer(this).apply {
-            layoutParams = LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                initialHeight
-            ).apply {
-                topMargin    = dp(2)
-                bottomMargin = dp(4)
-            }
-        }
-        parent.addView(renderer)
-        renderer.render(
-            text          = text,
-            wrapAsDisplay = display,
-            textColor     = color,
-            fontSize      = size,
-            bold          = bold,
-            bgColor       = "transparent"
-        )
-    }
-
-    /** Tambah TextView biasa */
-    private fun txt(
-        parent: LinearLayout,
-        value: String,
-        size: Float,
-        color: Int,
-        bold: Boolean = false,
-        gravity: Int = Gravity.START
-    ) {
-        parent.addView(TextView(this).apply {
-            text = value
-            textSize = size
-            setTextColor(color)
-            this.gravity = gravity
-            setPadding(dp(8), dp(5), dp(8), dp(5))
-            if (bold) setTypeface(null, Typeface.BOLD)
-        })
-    }
-
-    // ── LayoutParams ──────────────────────────────────────────────────────────
-
-    private fun fullHeightParams() =
-        LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f)
-
-    private fun cardParams() =
-        LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT,
-            ViewGroup.LayoutParams.WRAP_CONTENT
-        ).apply { bottomMargin = dp(6) }
-
-    private fun spacer(h: Int) = android.view.View(this).apply {
-        layoutParams = LinearLayout.LayoutParams(1, dp(h))
-    }
-
-    private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
-}
+        txt(parent, text, 17
