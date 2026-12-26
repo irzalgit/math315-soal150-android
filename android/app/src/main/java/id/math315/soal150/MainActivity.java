@@ -1,3 +1,4 @@
+
 package id.math315.soal150;
 
 import android.os.Bundle;
@@ -11,6 +12,10 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(SoalKotlinPlugin.class);
         registerPlugin(PlayBillingPlugin.class);
+
+        // Plugin baru: Soal SMP Native Kotlin
+        registerPlugin(SoalSmpNativePlugin.class);
+
         super.onCreate(savedInstanceState);
     }
 
@@ -27,4 +32,3 @@ public class MainActivity extends BridgeActivity {
         }
     }
 }
-
