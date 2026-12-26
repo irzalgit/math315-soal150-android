@@ -901,9 +901,6 @@
       saveCache();
       notify();
     }
-
-
-    }
   };
 
   window.MathAuth = MathAuth;
