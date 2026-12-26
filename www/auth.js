@@ -264,3 +264,52 @@
     if (details && details.formattedPrice) return details.formattedPrice;
     return 'Rp 10.000';
   }
+
+    // 3. AKTIVASI KODE VOUCHER / LISENSI (Non-Play Store)
+    activateVoucher: async function (code) {
+      var buildInfo = await getBuildInfo();
+      if (buildInfo.isPlayStore) {
+        throw new Error('Voucher tidak tersedia pada aplikasi Google Play.');
+      }
+      if (!code) throw new Error('Masukkan kode voucher.');
+      var cleanCode = code.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+
+      var days = DEFAULT_VOUCHERS[cleanCode];
+      var now = Date.now();
+
+      if (!days) {
+        var match = cleanCode.match(/^MATH([0-9]{1,3})D$/);
+        if (match) {
+          days = parseInt(match[1], 10);
+        }
+      }
+
+      if (!days) {
+        throw new Error('Kode voucher tidak valid atau sudah kedaluwarsa.');
+      }
+
+      var currentUntil = state.premiumUntil && state.premiumUntil > now ? state.premiumUntil : now;
+      var newUntil = currentUntil + (days * 24 * 60 * 60 * 1000);
+
+      if (auth && auth.currentUser && db) {
+        await db.ref('users/' + auth.currentUser.uid).update({
+          isPremium: true,
+          premium_until: newUntil,
+          last_voucher: cleanCode,
+          voucher_activated_at: now
+        });
+      }
+
+      state.isPremium = true;
+      state.premiumUntil = newUntil;
+      saveCache();
+      notify();
+
+      return {
+        success: true,
+        days: days,
+        until: newUntil
+      };
+    },
+
+   
