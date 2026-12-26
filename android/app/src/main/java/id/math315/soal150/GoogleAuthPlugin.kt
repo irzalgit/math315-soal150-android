@@ -58,6 +58,14 @@ class GoogleAuthPlugin : Plugin() {
     }
 
     @PluginMethod
+    fun initialize(call: PluginCall) {
+        // auth.js memanggil ini dengan clientId dan scopes.
+        // Credential Manager tidak butuh inisialisasi, clientId diambil
+        // dari google-services.json, jadi cukup resolve saja.
+        call.resolve()
+    }
+
+    @PluginMethod
     fun getCurrentUser(call: PluginCall) {
         call.resolve(userToJson(FirebaseAuth.getInstance().currentUser))
     }
@@ -134,14 +142,15 @@ class GoogleAuthPlugin : Plugin() {
             return
         }
 
-        val idToken = try {
-            GoogleIdTokenCredential.createFrom(credential.data).idToken
+        val googleCredential = try {
+            GoogleIdTokenCredential.createFrom(credential.data)
         } catch (e: GoogleIdTokenParsingException) {
             signInInProgress = false
             call.reject("Token Google tidak valid: ${e.message}")
             return
         }
 
+        val idToken = googleCredential.idToken
         val firebaseCredential = GoogleAuthProvider.getCredential(idToken, null)
         FirebaseAuth.getInstance()
             .signInWithCredential(firebaseCredential)
@@ -150,6 +159,11 @@ class GoogleAuthPlugin : Plugin() {
                 if (task.isSuccessful) {
                     val res = userToJson(FirebaseAuth.getInstance().currentUser)
                     res.put("status", "signed_in")
+                    // auth.js membaca idToken dari sini untuk login Firebase web
+                    res.put("idToken", idToken)
+                    val authentication = JSObject()
+                    authentication.put("idToken", idToken)
+                    res.put("authentication", authentication)
                     notifyListeners("authStateChanged", res)
                     call.resolve(res)
                 } else {
