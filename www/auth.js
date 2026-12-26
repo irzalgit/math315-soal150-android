@@ -881,8 +881,17 @@
     closePlayPurchaseSheet: closePlayPurchaseSheet,
     applyPlayStoreUiRestrictions: applyPlayStoreUiRestrictions,
 
+   
     // 6. LOGOUT
     logout: async function () {
+      try {
+        var GoogleAuth = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.GoogleAuth;
+        if (GoogleAuth && typeof GoogleAuth.signOut === 'function') {
+          await GoogleAuth.signOut();
+        }
+      } catch (e) {
+        console.warn('GoogleAuth signOut warn:', e);
+      }
       if (auth) {
         await auth.signOut();
       }
@@ -891,6 +900,9 @@
       recomputeEntitlement(null);
       saveCache();
       notify();
+    }
+
+
     }
   };
 
