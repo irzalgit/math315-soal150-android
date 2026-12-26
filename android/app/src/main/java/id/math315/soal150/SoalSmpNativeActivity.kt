@@ -4,54 +4,47 @@ package id.math315.soal150
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.lightColorScheme
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-class SoalSmpNativeActivity : ComponentActivity() {
+private val Navy = Color(0xFF172554)
+private val Blue = Color(0xFF2563EB)
+private val Purple = Color(0xFF7C3AED)
+private val Green = Color(0xFF16A34A)
+private val Red = Color(0xFFDC2626)
+private val Background = Color(0xFFF1F5FF)
 
+class SoalSmpNativeActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         setContent {
             MaterialTheme(
                 colorScheme = lightColorScheme(
-                    primary = Color(0xFF15803D),
-                    secondary = Color(0xFF16A34A),
-                    background = Color(0xFFF0FDF4)
+                    primary = Blue,
+                    secondary = Purple,
+                    background = Background
                 )
             ) {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
-                    color = Color(0xFFF0FDF4)
+                    color = Background
                 ) {
                     SoalSmpNativeScreen(
                         onFinish = { finish() }
@@ -63,9 +56,7 @@ class SoalSmpNativeActivity : ComponentActivity() {
 }
 
 @Composable
-fun SoalSmpNativeScreen(
-    onFinish: () -> Unit
-) {
+fun SoalSmpNativeScreen(onFinish: () -> Unit) {
     val daftarSoal = SoalSmpNativeData.daftarSoal
 
     var nomorSoal by remember { mutableIntStateOf(0) }
@@ -73,318 +64,582 @@ fun SoalSmpNativeScreen(
     var jumlahBenar by remember { mutableIntStateOf(0) }
     var selesai by remember { mutableStateOf(false) }
 
+    if (daftarSoal.isEmpty()) {
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
+            Text("Belum ada soal tersedia.")
+        }
+        return
+    }
+
     val soal = daftarSoal[nomorSoal]
+    val progress = if (selesai) 1f
+        else (nomorSoal + 1).toFloat() / daftarSoal.size
+
+    val animatedProgress by animateFloatAsState(
+        targetValue = progress,
+        label = "progress"
+    )
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(18.dp),
-        verticalArrangement = Arrangement.Top
+            .padding(bottom = 24.dp)
     ) {
 
-        Text(
-            text = "MATH315",
-            fontSize = 14.sp,
-            color = Color(0xFF15803D),
-            fontWeight = FontWeight.Bold
-        )
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        Text(
-            text = "SOAL SMP NATIVE KOTLIN",
-            fontSize = 23.sp,
-            fontWeight = FontWeight.Bold,
-            color = Color(0xFF14532D)
-        )
-
-        Spacer(modifier = Modifier.height(6.dp))
-
-        Text(
-            text = "Latihan Matematika SMP · 10 Soal",
-            fontSize = 14.sp,
-            color = Color.Gray
-        )
-
-        Spacer(modifier = Modifier.height(20.dp))
-
-        if (!selesai) {
-
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = Color.White
+        // HEADER GRADASI
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(
+                    Brush.linearGradient(
+                        listOf(
+                            Color(0xFF1D4ED8),
+                            Color(0xFF6D28D9),
+                            Color(0xFF9333EA)
+                        )
+                    )
                 )
-            ) {
-                Column(
-                    modifier = Modifier.padding(18.dp)
+                .padding(22.dp)
+        ) {
+            Column {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
+                    Box(
+                        modifier = Modifier
+                            .size(42.dp)
+                            .clip(RoundedCornerShape(13.dp))
+                            .background(Color.White.copy(alpha = 0.2f)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text("M", color = Color.White,
+                            fontSize = 24.sp,
+                            fontWeight = FontWeight.Black)
+                    }
+
+                    Spacer(Modifier.width(10.dp))
+
+                    Column {
+                        Text(
+                            "MATH315",
+                            color = Color.White,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            "NATIVE KOTLIN EDITION",
+                            color = Color.White.copy(alpha = 0.8f),
+                            fontSize = 10.sp
+                        )
+                    }
+
+                    Spacer(Modifier.weight(1f))
 
                     Text(
-                        text = "SOAL ${nomorSoal + 1} DARI ${daftarSoal.size}",
-                        color = Color(0xFF15803D),
+                        "SMP",
+                        color = Color.White,
                         fontWeight = FontWeight.Bold,
-                        fontSize = 14.sp
+                        modifier = Modifier
+                            .clip(CircleShape)
+                            .background(Color.White.copy(alpha = 0.2f))
+                            .padding(horizontal = 15.dp, vertical = 8.dp)
                     )
+                }
 
-                    Spacer(modifier = Modifier.height(14.dp))
+                Spacer(Modifier.height(24.dp))
 
+                Text(
+                    "Ayo Berlatih! 🚀",
+                    color = Color.White,
+                    fontSize = 27.sp,
+                    fontWeight = FontWeight.ExtraBold
+                )
+
+                Text(
+                    "Asah kemampuan matematika SMP kamu.",
+                    color = Color.White.copy(alpha = 0.9f),
+                    fontSize = 14.sp
+                )
+
+                Spacer(Modifier.height(20.dp))
+
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    InfoBox(
+                        "JUMLAH SOAL",
+                        "${daftarSoal.size}",
+                        Modifier.weight(1f)
+                    )
+                    InfoBox(
+                        "JAWABAN BENAR",
+                        "$jumlahBenar",
+                        Modifier.weight(1f)
+                    )
+                    InfoBox(
+                        "NOMOR",
+                        if (selesai) "Selesai"
+                        else "${nomorSoal + 1}/${daftarSoal.size}",
+                        Modifier.weight(1f)
+                    )
+                }
+            }
+        }
+
+        Column(Modifier.padding(horizontal = 18.dp)) {
+
+            Spacer(Modifier.height(20.dp))
+
+            if (!selesai) {
+
+                // PROGRESS
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
                     Text(
-                        text = soal.pertanyaan,
-                        fontSize = 19.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = Color(0xFF183153)
+                        "PROGRES LATIHAN",
+                        color = Navy,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 12.sp
                     )
+                    Text(
+                        "${(progress * 100).toInt()}%",
+                        color = Blue,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
 
-                    Spacer(modifier = Modifier.height(20.dp))
+                Spacer(Modifier.height(9.dp))
 
-                    soal.pilihan.forEachIndexed { index, pilihan ->
+                LinearProgressIndicator(
+                    progress = { animatedProgress },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(9.dp)
+                        .clip(CircleShape),
+                    color = Purple,
+                    trackColor = Color(0xFFDBEAFE)
+                )
 
-                        val huruf = ('A' + index).toString()
+                Spacer(Modifier.height(20.dp))
 
-                        val sudahMenjawab = jawabanDipilih != -1
-                        val benar = index == soal.jawabanIndex
-                        val dipilih = index == jawabanDipilih
+                // KARTU SOAL
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(23.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = Color.White
+                    ),
+                    elevation = CardDefaults.cardElevation(5.dp)
+                ) {
+                    Column(Modifier.padding(20.dp)) {
 
-                        val warna = when {
-                            sudahMenjawab && benar ->
-                                Color(0xFFDCFCE7)
-
-                            dipilih && !benar ->
-                                Color(0xFFFEE2E2)
-
-                            else ->
-                                Color(0xFFF1F5F9)
-                        }
-
-                        val warnaTeks = when {
-                            sudahMenjawab && benar ->
-                                Color(0xFF166534)
-
-                            dipilih && !benar ->
-                                Color(0xFF991B1B)
-
-                            else ->
-                                Color(0xFF183153)
-                        }
-
-                        Card(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 5.dp),
-                            shape = RoundedCornerShape(12.dp),
-                            colors = CardDefaults.cardColors(
-                                containerColor = warna
-                            ),
-                            onClick = {
-                                if (jawabanDipilih == -1) {
-                                    jawabanDipilih = index
-
-                                    if (index == soal.jawabanIndex) {
-                                        jumlahBenar++
-                                    }
-                                }
-                            }
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Row(
+                            Text(
+                                "📝",
+                                fontSize = 22.sp
+                            )
+
+                            Spacer(Modifier.width(9.dp))
+
+                            Text(
+                                "PERTANYAAN",
+                                color = Blue,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 13.sp
+                            )
+
+                            Spacer(Modifier.weight(1f))
+
+                            Text(
+                                "SOAL ${nomorSoal + 1}",
+                                color = Purple,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 12.sp,
+                                modifier = Modifier
+                                    .clip(CircleShape)
+                                    .background(Color(0xFFF3E8FF))
+                                    .padding(horizontal = 12.dp, vertical = 7.dp)
+                            )
+                        }
+
+                        Spacer(Modifier.height(22.dp))
+
+                        Text(
+                            soal.pertanyaan,
+                            color = Navy,
+                            fontSize = 21.sp,
+                            lineHeight = 30.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+
+                        Spacer(Modifier.height(22.dp))
+
+                        Text(
+                            "PILIH JAWABAN YANG BENAR",
+                            color = Color.Gray,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+
+                        Spacer(Modifier.height(12.dp))
+
+                        val warnaPilihan = listOf(
+                            Color(0xFFEFF6FF),
+                            Color(0xFFFFF7ED),
+                            Color(0xFFF5F3FF),
+                            Color(0xFFFDF2F8)
+                        )
+
+                        soal.pilihan.forEachIndexed { index, pilihan ->
+
+                            val huruf = ('A' + index).toString()
+                            val benar = index == soal.jawabanIndex
+                            val dipilih = index == jawabanDipilih
+                            val sudahMenjawab = jawabanDipilih != -1
+
+                            val warnaTarget = when {
+                                sudahMenjawab && benar ->
+                                    Color(0xFFDCFCE7)
+                                dipilih && !benar ->
+                                    Color(0xFFFEE2E2)
+                                else ->
+                                    warnaPilihan[index % warnaPilihan.size]
+                            }
+
+                            val warna by animateColorAsState(
+                                targetValue = warnaTarget,
+                                label = "warna pilihan"
+                            )
+
+                            val warnaTeks = when {
+                                sudahMenjawab && benar -> Green
+                                dipilih && !benar -> Red
+                                else -> Navy
+                            }
+
+                            Card(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(15.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    text = "$huruf.",
-                                    fontWeight = FontWeight.Bold,
-                                    color = warnaTeks,
-                                    fontSize = 16.sp
-                                )
-
-                                Text(
-                                    text = "  $pilihan",
-                                    color = warnaTeks,
-                                    fontSize = 16.sp
-                                )
-
-                                Spacer(modifier = Modifier.weight(1f))
-
-                                if (sudahMenjawab && benar) {
-                                    Text(
-                                        text = "✓",
-                                        color = Color(0xFF15803D),
-                                        fontWeight = FontWeight.Bold
-                                    )
+                                    .padding(vertical = 5.dp),
+                                shape = RoundedCornerShape(16.dp),
+                                colors = CardDefaults.cardColors(
+                                    containerColor = warna
+                                ),
+                                elevation = CardDefaults.cardElevation(0.dp),
+                                onClick = {
+                                    if (jawabanDipilih == -1) {
+                                        jawabanDipilih = index
+                                        if (benar) jumlahBenar++
+                                    }
                                 }
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(15.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(39.dp)
+                                            .clip(RoundedCornerShape(12.dp))
+                                            .background(
+                                                if (sudahMenjawab && benar)
+                                                    Green
+                                                else if (dipilih && !benar)
+                                                    Red
+                                                else
+                                                    Color.White
+                                            ),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Text(
+                                            huruf,
+                                            color = if (
+                                                sudahMenjawab && (benar || dipilih)
+                                            ) Color.White else Blue,
+                                            fontWeight = FontWeight.ExtraBold,
+                                            fontSize = 16.sp
+                                        )
+                                    }
 
-                                if (dipilih && !benar) {
+                                    Spacer(Modifier.width(13.dp))
+
                                     Text(
-                                        text = "✗",
-                                        color = Color.Red,
-                                        fontWeight = FontWeight.Bold
+                                        pilihan,
+                                        color = warnaTeks,
+                                        fontWeight = FontWeight.SemiBold,
+                                        fontSize = 17.sp,
+                                        modifier = Modifier.weight(1f)
                                     )
+
+                                    if (sudahMenjawab && benar) {
+                                        Text("✓", color = Green,
+                                            fontSize = 23.sp,
+                                            fontWeight = FontWeight.Bold)
+                                    } else if (dipilih && !benar) {
+                                        Text("✕", color = Red,
+                                            fontSize = 23.sp,
+                                            fontWeight = FontWeight.Bold)
+                                    }
                                 }
                             }
                         }
                     }
                 }
-            }
 
-            if (jawabanDipilih != -1) {
+                // PEMBAHASAN
+                if (jawabanDipilih != -1) {
+                    val benar = jawabanDipilih == soal.jawabanIndex
 
-                Spacer(modifier = Modifier.height(15.dp))
+                    Spacer(Modifier.height(16.dp))
 
-                val benar = jawabanDipilih == soal.jawabanIndex
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(19.dp),
+                        colors = CardDefaults.cardColors(
+                            containerColor = if (benar)
+                                Color(0xFFDCFCE7)
+                            else Color(0xFFFFE4E6)
+                        )
+                    ) {
+                        Column(Modifier.padding(18.dp)) {
 
+                            Text(
+                                if (benar) "🎉 HEBAT! JAWABAN BENAR"
+                                else "💡 JANGAN MENYERAH!",
+                                color = if (benar) Green else Red,
+                                fontWeight = FontWeight.ExtraBold,
+                                fontSize = 16.sp
+                            )
+
+                            Spacer(Modifier.height(10.dp))
+
+                            Text(
+                                "Jawaban benar: ${'A' + soal.jawabanIndex}. " +
+                                    soal.pilihan[soal.jawabanIndex],
+                                color = Navy,
+                                fontWeight = FontWeight.Bold
+                            )
+
+                            Spacer(Modifier.height(12.dp))
+
+                            HorizontalDivider(
+                                color = Color.Gray.copy(alpha = 0.2f)
+                            )
+
+                            Spacer(Modifier.height(12.dp))
+
+                            Text(
+                                "📖 PEMBAHASAN",
+                                color = Navy,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 13.sp
+                            )
+
+                            Spacer(Modifier.height(7.dp))
+
+                            Text(
+                                soal.pembahasan,
+                                color = Color(0xFF334155),
+                                fontSize = 15.sp,
+                                lineHeight = 23.sp
+                            )
+                        }
+                    }
+
+                    Spacer(Modifier.height(18.dp))
+
+                    Button(
+                        onClick = {
+                            if (nomorSoal < daftarSoal.lastIndex) {
+                                nomorSoal++
+                                jawabanDipilih = -1
+                            } else {
+                                selesai = true
+                            }
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(56.dp),
+                        shape = RoundedCornerShape(17.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Blue
+                        )
+                    ) {
+                        Text(
+                            if (nomorSoal < daftarSoal.lastIndex)
+                                "SOAL BERIKUTNYA  →"
+                            else "LIHAT HASIL AKHIR  🏆",
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
+
+            } else {
+
+                // HALAMAN HASIL
                 Card(
                     modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(25.dp),
                     colors = CardDefaults.cardColors(
-                        containerColor = if (benar)
-                            Color(0xFFDCFCE7)
-                        else
-                            Color(0xFFFEE2E2)
-                    )
+                        containerColor = Color.White
+                    ),
+                    elevation = CardDefaults.cardElevation(6.dp)
                 ) {
                     Column(
-                        modifier = Modifier.padding(16.dp)
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(25.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
                     ) {
 
+                        Text("🏆", fontSize = 65.sp)
+
+                        Spacer(Modifier.height(10.dp))
+
                         Text(
-                            text = if (benar)
-                                "BENAR! 🎉"
-                            else
-                                "BELUM TEPAT",
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 17.sp,
-                            color = if (benar)
-                                Color(0xFF166534)
-                            else
-                                Color(0xFF991B1B)
+                            "LATIHAN SELESAI!",
+                            color = Navy,
+                            fontSize = 24.sp,
+                            fontWeight = FontWeight.ExtraBold
                         )
 
-                        Spacer(modifier = Modifier.height(8.dp))
-
                         Text(
-                            text = "Jawaban benar: ${
-                                ('A' + soal.jawabanIndex)
-                            }. ${soal.pilihan[soal.jawabanIndex]}",
-                            fontWeight = FontWeight.Bold,
-                            color = Color(0xFF183153)
+                            "Terima kasih sudah berlatih.",
+                            color = Color.Gray
                         )
 
-                        Spacer(modifier = Modifier.height(8.dp))
+                        Spacer(Modifier.height(25.dp))
+
+                        Box(
+                            modifier = Modifier
+                                .size(155.dp)
+                                .clip(CircleShape)
+                                .background(
+                                    Brush.linearGradient(
+                                        listOf(Blue, Purple)
+                                    )
+                                ),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text(
+                                    "${jumlahBenar * 100 / daftarSoal.size}",
+                                    color = Color.White,
+                                    fontSize = 48.sp,
+                                    fontWeight = FontWeight.Black
+                                )
+                                Text(
+                                    "NILAI",
+                                    color = Color.White,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                        }
+
+                        Spacer(Modifier.height(22.dp))
 
                         Text(
-                            text = "Pembahasan:",
+                            "$jumlahBenar dari ${daftarSoal.size} soal benar",
+                            color = Navy,
+                            fontSize = 18.sp,
                             fontWeight = FontWeight.Bold
                         )
 
                         Text(
-                            text = soal.pembahasan,
-                            color = Color(0xFF334155)
+                            when {
+                                jumlahBenar == daftarSoal.size ->
+                                    "Luar biasa! Sempurna! 🌟"
+                                jumlahBenar * 100 / daftarSoal.size >= 70 ->
+                                    "Bagus! Terus tingkatkan! 💪"
+                                else ->
+                                    "Tetap semangat, coba lagi! 📚"
+                            },
+                            color = Purple,
+                            fontWeight = FontWeight.SemiBold
                         )
-                    }
-                }
 
-                Spacer(modifier = Modifier.height(16.dp))
+                        Spacer(Modifier.height(25.dp))
 
-                Button(
-                    onClick = {
-                        if (nomorSoal < daftarSoal.lastIndex) {
-                            nomorSoal++
-                            jawabanDipilih = -1
-                        } else {
-                            selesai = true
+                        Button(
+                            onClick = {
+                                nomorSoal = 0
+                                jawabanDipilih = -1
+                                jumlahBenar = 0
+                                selesai = false
+                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(54.dp),
+                            shape = RoundedCornerShape(15.dp)
+                        ) {
+                            Text(
+                                "↻  ULANGI LATIHAN",
+                                fontWeight = FontWeight.Bold
+                            )
                         }
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFF15803D)
-                    )
-                ) {
-                    Text(
-                        text = if (nomorSoal < daftarSoal.lastIndex)
-                            "SOAL BERIKUTNYA →"
-                        else
-                            "LIHAT HASIL AKHIR"
-                    )
-                }
-            }
 
-        } else {
+                        Spacer(Modifier.height(9.dp))
 
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(
-                    containerColor = Color.White
-                ),
-                shape = RoundedCornerShape(18.dp)
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(24.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-
-                    Text(
-                        text = "UJIAN SELESAI",
-                        fontSize = 22.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color(0xFF15803D)
-                    )
-
-                    Spacer(modifier = Modifier.height(20.dp))
-
-                    Text(
-                        text = "$jumlahBenar / ${daftarSoal.size}",
-                        fontSize = 42.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color(0xFF14532D)
-                    )
-
-                    Text(
-                        text = "Jawaban benar",
-                        color = Color.Gray
-                    )
-
-                    Spacer(modifier = Modifier.height(12.dp))
-
-                    Text(
-                        text = "Nilai: ${
-                            jumlahBenar * 100 / daftarSoal.size
-                        }",
-                        fontSize = 25.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-
-                    Spacer(modifier = Modifier.height(24.dp))
-
-                    Button(
-                        onClick = {
-                            nomorSoal = 0
-                            jawabanDipilih = -1
-                            jumlahBenar = 0
-                            selesai = false
-                        },
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text("ULANGI LATIHAN")
-                    }
-
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    Button(
-                        onClick = onFinish,
-                        modifier = Modifier.fillMaxWidth(),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Color.Gray
-                        )
-                    ) {
-                        Text("KEMBALI KE MENU")
+                        OutlinedButton(
+                            onClick = onFinish,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(54.dp),
+                            shape = RoundedCornerShape(15.dp)
+                        ) {
+                            Text(
+                                "←  KEMBALI KE MENU",
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
                     }
                 }
             }
+
+            Spacer(Modifier.height(20.dp))
+
+            Text(
+                "MATH315 • BELAJAR MATEMATIKA LEBIH MENYENANGKAN",
+                color = Color.Gray,
+                fontSize = 10.sp,
+                modifier = Modifier.align(Alignment.CenterHorizontally)
+            )
         }
+    }
+}
+
+@Composable
+private fun InfoBox(
+    judul: String,
+    nilai: String,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(14.dp))
+            .background(Color.White.copy(alpha = 0.18f))
+            .padding(10.dp)
+    ) {
+        Text(
+            judul,
+            color = Color.White.copy(alpha = 0.8f),
+            fontSize = 9.sp,
+            fontWeight = FontWeight.Bold
+        )
+        Spacer(Modifier.height(5.dp))
+        Text(
+            nilai,
+            color = Color.White,
+            fontSize = 18.sp,
+            fontWeight = FontWeight.ExtraBold
+        )
     }
 }
