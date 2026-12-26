@@ -280,7 +280,7 @@ object SoalSmpNativeData {
                 "Rata-rata data adalah 6",
                 "Nilai tertinggi adalah 8"
             ),
-            jawabanMulti = setOf(0, 1, 3),
+            jawabanMulti = setOf(0, 1, 2, 3),
             pembahasan = "Jumlah = 24, modus = 6, rata-rata = 24 ÷ 4 = 6, dan nilai tertinggi = 8. Jadi pernyataan rata-rata 6 juga benar."
         ),
 
