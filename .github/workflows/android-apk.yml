@@ -1,3 +1,4 @@
+
 name: Build Android APK dan AAB
 
 on:
@@ -16,27 +17,62 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
+      # 1. Checkout repository
       - name: Checkout
         uses: actions/checkout@v4
 
+      # 2. Setup Node.js
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
 
+      # 3. Setup Java 21
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
 
+      # 4. Install dependencies
       - name: Install dependencies
         run: npm install
 
+      # 5. Sync web assets Capacitor
       - name: Sync web assets
         run: npx cap sync android
 
+      # 6. Validasi AndroidManifest.xml
+      - name: Validasi AndroidManifest XML
+        run: |
+          echo "===================================="
+          echo "MEMERIKSA ANDROID MANIFEST"
+          echo "===================================="
+
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+
+          path = "android/app/src/main/AndroidManifest.xml"
+
+          try:
+              ET.parse(path)
+              print("BERHASIL: AndroidManifest.xml valid")
+          except ET.ParseError as e:
+              print("GAGAL: AndroidManifest.xml tidak valid")
+              print("Detail error:", e)
+              raise
+          PY
+
+          echo
+          echo "===================================="
+          echo "ISI ANDROID MANIFEST"
+          echo "===================================="
+
+          sed -n '1,200p' android/app/src/main/AndroidManifest.xml
+
+      # 7. Restore debug keystore
       - name: Restore debug keystore
         env:
           KS: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
@@ -45,28 +81,74 @@ jobs:
             echo "Secret DEBUG_KEYSTORE_BASE64 kosong"
             exit 1
           fi
+
           mkdir -p ~/.android
+
           echo "$KS" | tr -d ' \r\n' | base64 -d > ~/.android/debug.keystore
 
-      - name: Build APK dan AAB
-        run: cd android && ./gradlew assembleDebug bundleDebug
+          echo "Debug keystore berhasil dipulihkan"
 
+      # 8. Build APK dan AAB
+      - name: Build APK dan AAB
+        run: |
+          cd android
+          ./gradlew assembleDebug bundleDebug --stacktrace --info
+
+      # 9. Buat APK dari AAB
       - name: Buat APK dari AAB
         run: |
           echo "=== CARI FILE AAB ==="
+
           find android -name "*.aab" -type f
+
           AAB_FILE=$(find android -path "*bundle/apkDebug/*.aab" -type f | head -n 1)
+
+          if [ -z "$AAB_FILE" ]; then
+            echo "ERROR: File AAB tidak ditemukan"
+            exit 1
+          fi
+
           echo "AAB ketemu: $AAB_FILE"
+
           ls -lh "$AAB_FILE"
-          curl -L -o bundletool.jar https://github.com/google/bundletool/releases/download/1.15.6/bundletool-all-1.15.6.jar
+
+          # Download bundletool
+          curl -L -o bundletool.jar \
+            https://github.com/google/bundletool/releases/download/1.15.6/bundletool-all-1.15.6.jar
+
           ls -lh bundletool.jar
-          keytool -genkeypair -keystore /tmp/test.keystore -alias test -keyalg RSA -keysize 2048 -validity 10000 -storepass android -keypass android -dname "CN=Math315, OU=Math315, O=Math315, C=ID"
-          java -jar bundletool.jar build-apks --bundle="$AAB_FILE" --output=math315-dari-aab.apks --ks=/tmp/test.keystore --ks-pass=pass:android --ks-key-alias=test --key-pass=pass:android --mode=universal
+
+          # Membuat keystore sementara
+          keytool -genkeypair \
+            -keystore /tmp/test.keystore \
+            -alias test \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -storepass android \
+            -keypass android \
+            -dname "CN=Math315, OU=Math315, O=Math315, C=ID"
+
+          # Membuat APK universal dari AAB
+          java -jar bundletool.jar build-apks \
+            --bundle="$AAB_FILE" \
+            --output=math315-dari-aab.apks \
+            --ks=/tmp/test.keystore \
+            --ks-pass=pass:android \
+            --ks-key-alias=test \
+            --key-pass=pass:android \
+            --mode=universal
+
+          # Ekstrak APK
           mv math315-dari-aab.apks math315-dari-aab.zip
+
           unzip -o math315-dari-aab.zip universal.apk
+
           mv universal.apk math315-dari-aab.apk
+
           ls -lh math315-dari-aab.apk
 
+      # 10. Upload APK dan AAB
       - name: Upload APK dan AAB
         uses: actions/upload-artifact@v4
         with:
@@ -77,6 +159,7 @@ jobs:
             math315-dari-aab.apk
           if-no-files-found: error
 
+      # 11. Buat GitHub Release
       - name: Buat Release
         uses: softprops/action-gh-release@v2
         with:
