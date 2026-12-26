@@ -313,3 +313,87 @@
     },
 
    
+    // 5. GOOGLE PLAY BILLING
+    getPlayProductDetails: async function (productId) {
+      var buildInfo = await getBuildInfo();
+      if (!buildInfo.isPlayStore) {
+        throw new Error('Google Play Billing hanya tersedia pada aplikasi Google Play.');
+      }
+      var plugin = getPlayBillingPlugin();
+      if (!plugin || typeof plugin.getProductDetails !== 'function') {
+        throw new Error('Plugin Google Play Billing belum tersedia di aplikasi ini.');
+      }
+      return await plugin.getProductDetails({
+        productId: productId || PLAY_PRODUCT_ID,
+        productType: 'auto'
+      });
+    },
+
+    purchasePlayPremium: async function (productId) {
+      var buildInfo = await getBuildInfo();
+      if (!buildInfo.isPlayStore) {
+        throw new Error('Google Play Billing hanya tersedia pada aplikasi Google Play.');
+      }
+      var plugin = getPlayBillingPlugin();
+      if (!plugin || typeof plugin.launchPurchase !== 'function') {
+        throw new Error('Plugin Google Play Billing belum tersedia di aplikasi ini.');
+      }
+      var uid = (auth && auth.currentUser) ? auth.currentUser.uid : '';
+      var res = await plugin.launchPurchase({
+        productId: productId || PLAY_PRODUCT_ID,
+        productType: 'auto',
+        uid: uid
+      });
+      if (res && (res.status === 'purchased' || res.status === 'already_owned')) {
+        await applyPlayPurchase(res);
+        return { success: true, status: res.status, purchase: res };
+      }
+      return { success: false, status: (res && res.status) || 'unknown', purchase: res };
+    },
+
+    restorePlayPurchases: async function () {
+      var buildInfo = await getBuildInfo();
+      if (!buildInfo.isPlayStore) {
+        throw new Error('Google Play Billing hanya tersedia pada aplikasi Google Play.');
+      }
+      var plugin = getPlayBillingPlugin();
+      if (!plugin || typeof plugin.queryPurchases !== 'function') {
+        throw new Error('Plugin Google Play Billing belum tersedia di aplikasi ini.');
+      }
+      var res = await plugin.queryPurchases();
+      var list = (res && Array.isArray(res.purchases)) ? res.purchases : [];
+      if (res && res.hasActivePremium && list.length > 0) {
+        await applyPlayPurchase(list[0]);
+        return { restored: true, hasActivePremium: true, purchase: list[0], purchases: list };
+      }
+      return { restored: false, hasActivePremium: false, purchases: [] };
+    },
+
+    syncPlayPurchases: syncPlayPurchases,
+    openPlayPurchaseSheet: openPlayPurchaseSheet,
+    closePlayPurchaseSheet: closePlayPurchaseSheet,
+    applyPlayStoreUiRestrictions: applyPlayStoreUiRestrictions,
+
+    // 6. LOGOUT
+    logout: async function () {
+      try {
+        var GoogleAuth = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.GoogleAuth;
+        if (GoogleAuth && typeof GoogleAuth.signOut === 'function') {
+          await GoogleAuth.signOut();
+        }
+      } catch (e) {
+        console.warn('GoogleAuth signOut warn:', e);
+      }
+      if (auth) {
+        await auth.signOut();
+      }
+      state.user = null;
+      state.profile = null;
+      recomputeEntitlement(null);
+      saveCache();
+      notify();
+    }
+  };
+
+  window.MathAuth = MathAuth;
+})(window);
