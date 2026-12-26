@@ -165,3 +165,102 @@
       buildInfoPromise = (async function () {
         try {
           var cap = window.Capacitor;
+
+  function applyPlayStoreUiRestrictions() {
+    if (!state.isPlayStore) return;
+    try {
+      document.documentElement.setAttribute('data-play-store', 'true');
+      var nodes = document.querySelectorAll('a[href*="tab-voucher"], .voucher-only, .non-play-only');
+      nodes.forEach(function (el) {
+        el.style.display = 'none';
+      });
+    } catch (e) {}
+  }
+
+  // Listener Firebase Auth State
+  if (auth) {
+    var dbRef = null;
+    auth.onAuthStateChanged(function (user) {
+      state.user = user;
+      state.authLoaded = true;
+
+      if (dbRef) {
+        dbRef.off();
+        dbRef = null;
+      }
+
+      if (user && db) {
+        dbRef = db.ref('users/' + user.uid);
+        dbRef.on('value', function (snap) {
+          var val = snap.val() || {};
+          state.profile = val;
+          recomputeEntitlement(val);
+          saveCache();
+          notify();
+        }, function (err) {
+          console.warn('DB read error:', err);
+          recomputeEntitlement(state.profile);
+          saveCache();
+          notify();
+        });
+
+        if (state.isPlayStore && state.playPurchase && getCachedPlayUntil() > Date.now()) {
+          writePlayPurchaseToDb(user, state.playPurchase, Math.max(getCachedPlayUntil(), state.premiumUntil || 0));
+        }
+      } else {
+        if (!user) {
+          state.profile = null;
+          recomputeEntitlement(null);
+        }
+        saveCache();
+        notify();
+      }
+    });
+  } else {
+    state.authLoaded = true;
+    recomputeEntitlement(null);
+    notify();
+  }
+
+  // Inisialisasi Build Info & Play Billing listener otomatis
+  (function initPlayStore() {
+    getBuildInfo().then(function (info) {
+      if (info && info.isPlayStore) {
+        applyPlayStoreUiRestrictions();
+        var plugin = getPlayBillingPlugin();
+        if (plugin && typeof plugin.addListener === 'function') {
+          try {
+            plugin.addListener('purchaseUpdated', function (res) {
+              if (res && (res.status === 'purchased' || res.status === 'already_owned')) {
+                applyPlayPurchase(res);
+              }
+            });
+          } catch (e) {}
+        }
+        syncPlayPurchases();
+      }
+      notify();
+    });
+
+    if (typeof document !== 'undefined') {
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', function () {
+          if (state.isPlayStore) applyPlayStoreUiRestrictions();
+        });
+      }
+    }
+  })();
+
+  // Normalisasi nomor telepon ke format internasional e.g. 628123456789
+  function normalizePhone(phone) {
+    if (!phone) return '';
+    var clean = String(phone).replace(/[^0-9]/g, '');
+    if (clean.startsWith('0')) clean = '62' + clean.slice(1);
+    else if (!clean.startsWith('62')) clean = '62' + clean;
+    return clean;
+  }
+
+  function formatPlayPriceFallback(details) {
+    if (details && details.formattedPrice) return details.formattedPrice;
+    return 'Rp 10.000';
+  }
