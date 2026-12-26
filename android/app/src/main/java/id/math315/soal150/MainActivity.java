@@ -1,4 +1,3 @@
-
 package id.math315.soal150;
 
 import android.os.Bundle;
@@ -15,6 +14,9 @@ public class MainActivity extends BridgeActivity {
 
         // Plugin baru: Soal SMP Native Kotlin
         registerPlugin(SoalSmpNativePlugin.class);
+
+        // Plugin login Google (Firebase Auth)
+        registerPlugin(GoogleAuthPlugin.class);
 
         super.onCreate(savedInstanceState);
     }
