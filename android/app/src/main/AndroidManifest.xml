@@ -2,6 +2,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <application
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
@@ -10,7 +12,7 @@
         android:supportsRtl="true"
         android:theme="@style/AppTheme">
 
-        <!-- ACTIVITY SMP KOTLIN LAMA -->
+        <!-- Activity lama: pembayaran dan Soal Kotlin -->
         <activity
             android:name=".SoalKotlinActivity"
             android:exported="true"
@@ -21,23 +23,23 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-
                 <data
                     android:scheme="math315"
                     android:host="payment-success" />
             </intent-filter>
+
         </activity>
 
-        <!-- ACTIVITY BARU SMP NATIVE KOTLIN -->
+        <!-- Activity baru: Soal SMP Native Kotlin -->
         <activity
             android:name=".SoalSmpNativeActivity"
             android:exported="false"
             android:theme="@style/AppTheme" />
 
-        <!-- MAIN ACTIVITY -->
+        <!-- Activity utama aplikasi -->
         <activity
-            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode|navigation"
             android:name=".MainActivity"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode|navigation"
             android:label="@string/title_activity_main"
             android:theme="@style/AppTheme.NoActionBarLaunch"
             android:launchMode="singleTask"
@@ -50,7 +52,7 @@
 
         </activity>
 
-        <!-- FILE PROVIDER -->
+        <!-- FileProvider lama -->
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
@@ -60,11 +62,9 @@
             <meta-data
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths" />
+
         </provider>
 
     </application>
-
-    <!-- PERMISSIONS -->
-    <uses-permission android:name="android.permission.INTERNET" />
 
 </manifest>
