@@ -1,0 +1,40 @@
+{
+  "project_info": {
+    "project_number": "9019551034",
+    "firebase_url": "https://math314-app-default-rtdb.firebaseio.com",
+    "project_id": "math314-app",
+    "storage_bucket": "math314-app.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:9019551034:android:774f91509d7b77b3a0b403",
+        "android_client_info": {
+          "package_name": "id.math315.soal150"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "9019551034-tt3010rv8bbltqtoe5jmj9uvj1m6chia.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCX7MEOAmUuE6jt4oqIXGjf8Ji_-F4J2Ak"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "9019551034-tt3010rv8bbltqtoe5jmj9uvj1m6chia.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
