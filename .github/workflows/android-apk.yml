@@ -1,3 +1,4 @@
+
 name: Build Android APK dan AAB
 
 on:
@@ -17,102 +18,235 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: math315-android-build
+  cancel-in-progress: false
+
 jobs:
   build:
     name: Build APK dan AAB
     runs-on: ubuntu-latest
+    timeout-minutes: 45
 
     steps:
+
       # 1. CHECKOUT
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
-      # 2. NODE.JS
+      # 2. VALIDASI VERSI
+      - name: Validasi versi release
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+
+          if [[ ! "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([.-][A-Za-z0-9.-]+)?$ ]]; then
+            echo "Format versi tidak valid: $VERSION"
+            echo "Contoh: v1.0.5"
+            exit 1
+          fi
+
+          echo "Versi release: $VERSION"
+
+          if git rev-parse "$VERSION" >/dev/null 2>&1; then
+            echo "Tag $VERSION sudah tersedia."
+            exit 1
+          fi
+
+      # 3. NODE.JS 22
       - name: Setup Node.js 22
         uses: actions/setup-node@v4
         with:
-          node-version: 22
-          cache: npm
+          node-version: '22'
 
-      # 3. JAVA
+      # 4. JAVA 21
       - name: Setup Java 21
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
 
-      # 4. ANDROID SDK
+      # 5. ANDROID SDK
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
         with:
           packages: platform-tools
 
-      # 5. INSTALL DEPENDENCIES
+      # 6. INSTALL DEPENDENCIES
       - name: Install dependencies
-        run: npm install
+        run: |
+          set -euo pipefail
 
-      # 6. SYNC CAPACITOR
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install
+          fi
+
+      # 7. PERIKSA CAPACITOR
+      - name: Periksa Capacitor
+        run: |
+          set -euo pipefail
+          npx cap --version
+          test -d android
+
+      # 8. SYNC CAPACITOR
       - name: Sync Capacitor
-        run: npx cap sync android
+        run: |
+          set -euo pipefail
+          npx cap sync android
 
-      # 7. GRADLE PERMISSION
+      # 9. GRADLE PERMISSION
       - name: Grant Gradle permission
-        run: chmod +x android/gradlew
+        run: |
+          set -euo pipefail
+          chmod +x android/gradlew
 
-      # 8. PASANG DEBUG KEYSTORE TETAP (agar SHA-1 APK tidak berubah)
+      # 10. PASANG DEBUG KEYSTORE TETAP
       - name: Pasang debug keystore
         env:
           DEBUG_KEYSTORE: ${{ secrets.DEBUG_KEYSTORE }}
         run: |
-          test -n "$DEBUG_KEYSTORE" || { echo "Secret DEBUG_KEYSTORE kosong"; exit 1; }
-          DIR="${ANDROID_USER_HOME:-$HOME/.android}"
-          mkdir -p "$DIR"
-          echo "$DEBUG_KEYSTORE" | base64 -d > "$DIR/debug.keystore"
-          keytool -list -keystore "$DIR/debug.keystore" -storepass android -alias androiddebugkey
+          set -euo pipefail
 
-      # 9. BUILD APK DAN AAB
+          if [ -z "$DEBUG_KEYSTORE" ]; then
+            echo "ERROR: Secret DEBUG_KEYSTORE kosong."
+            exit 1
+          fi
+
+          mkdir -p "$HOME/.android"
+
+          printf '%s' "$DEBUG_KEYSTORE" \
+            | base64 --decode > "$HOME/.android/debug.keystore"
+
+          keytool -list \
+            -keystore "$HOME/.android/debug.keystore" \
+            -storepass android \
+            -alias androiddebugkey
+
+          echo "Debug keystore berhasil dipasang."
+
+      # 11. PERIKSA KONFIGURASI GRADLE
+      - name: Periksa konfigurasi Gradle
+        working-directory: android
+        run: |
+          set -euo pipefail
+
+          ./gradlew --version
+
+          echo "Memeriksa task varian APK dan Play Store..."
+
+          ./gradlew :app:tasks --all | grep -E \
+            'assembleApkDebug|bundlePlayRelease'
+
+      # 12. BUILD APK DAN AAB
       - name: Build APK dan AAB
         working-directory: android
-        run: ./gradlew clean assembleApkDebug bundlePlayRelease
+        run: |
+          set -euo pipefail
 
-      # 10. CEK KONFIGURASI SIGNING
+          ./gradlew clean assembleApkDebug bundlePlayRelease \
+            --no-daemon \
+            --stacktrace
+
+      # 13. PERIKSA SIGNING REPORT
       - name: Periksa signingReport
         working-directory: android
-        run: ./gradlew :app:signingReport
+        run: |
+          set -euo pipefail
+          ./gradlew :app:signingReport --no-daemon
 
-      # 11. SIAPKAN FILE RELEASE
-      - name: Siapkan nama file
+      # 14. SIAPKAN FILE RELEASE
+      - name: Siapkan file release
         env:
           VERSION: ${{ inputs.version }}
         run: |
+          set -euo pipefail
+
           mkdir -p release
 
-          APK="android/app/build/outputs/apk/apk/debug/app-apk-debug.apk"
-          AAB="android/app/build/outputs/bundle/playRelease/app-play-release.aab"
+          echo "Mencari hasil APK..."
 
-          for FILE in "$APK" "$AAB"; do
-            if [ ! -f "$FILE" ]; then
-              echo "File tidak ditemukan: $FILE"
-              find android/app/build/outputs -type f
-              exit 1
-            fi
-          done
+          mapfile -t APK_FILES < <(
+            find android/app/build/outputs/apk/apk/debug \
+              -type f -name '*.apk' 2>/dev/null
+          )
 
-          cp "$APK" "release/Math315-$VERSION.apk"
-          cp "$AAB" "release/Math315-PlayStore-$VERSION.aab"
+          echo "Mencari hasil AAB..."
 
-          echo "=== FILE RELEASE ==="
+          mapfile -t AAB_FILES < <(
+            find android/app/build/outputs/bundle/playRelease \
+              -type f -name '*.aab' 2>/dev/null
+          )
+
+          if [ "${#APK_FILES[@]}" -ne 1 ]; then
+            echo "ERROR: APK tidak ditemukan atau hasilnya tidak tunggal."
+            find android/app/build/outputs/apk -type f || true
+            exit 1
+          fi
+
+          if [ "${#AAB_FILES[@]}" -ne 1 ]; then
+            echo "ERROR: AAB tidak ditemukan atau hasilnya tidak tunggal."
+            find android/app/build/outputs/bundle -type f || true
+            exit 1
+          fi
+
+          cp "${APK_FILES[0]}" \
+            "release/Math315-$VERSION.apk"
+
+          cp "${AAB_FILES[0]}" \
+            "release/Math315-PlayStore-$VERSION.aab"
+
+          echo "=== HASIL RELEASE ==="
           ls -lh release/
 
-      # 12. SHA-1 DAN SHA-256 DARI APK HASIL BUILD
+      # 15. VERIFIKASI APK
       - name: Periksa sertifikat APK
         env:
           VERSION: ${{ inputs.version }}
         run: |
-          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -n1)
-          "$APKSIGNER" verify --print-certs "release/Math315-$VERSION.apk"
+          set -euo pipefail
 
-      # 13. UPLOAD ARTIFACTS
+          APK="release/Math315-$VERSION.apk"
+
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" \
+            -type f -name apksigner | sort -V | tail -n1)
+
+          if [ -z "$APKSIGNER" ]; then
+            echo "ERROR: apksigner tidak ditemukan."
+            exit 1
+          fi
+
+          echo "=== VERIFIKASI APK ==="
+
+          "$APKSIGNER" verify --verbose "$APK"
+
+          "$APKSIGNER" verify --print-certs "$APK"
+
+          echo "=== SHA-256 FILE APK ==="
+          sha256sum "$APK"
+
+      # 16. VERIFIKASI FILE AAB
+      - name: Periksa AAB
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+
+          AAB="release/Math315-PlayStore-$VERSION.aab"
+
+          test -s "$AAB"
+
+          echo "=== UKURAN AAB ==="
+          ls -lh "$AAB"
+
+          echo "=== SHA-256 AAB ==="
+          sha256sum "$AAB"
+
+      # 17. UPLOAD ARTIFACTS
       - name: Upload APK dan AAB
         uses: actions/upload-artifact@v4
         with:
@@ -121,20 +255,32 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      # 14. GITHUB RELEASE
+      # 18. GITHUB RELEASE
       - name: Buat GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ inputs.version }}
           name: Math315 ${{ inputs.version }}
+          target_commitish: ${{ github.sha }}
           body: |
             ## Math315 Android
 
             ${{ inputs.catatan }}
 
-            ### File:
-            - APK: Distribusi biasa dengan fitur voucher.
-            - AAB: Google Play Store tanpa pembelian voucher eksternal.
+            ### File distribusi
+
+            **1. APK Math315**
+            - Distribusi Android biasa.
+            - Mendukung voucher.
+            - Mendukung pembelian premium eksternal.
+
+            **2. AAB Math315 Play Store**
+            - Khusus Google Play Store.
+            - Tanpa pembelian voucher eksternal.
+            - Menggunakan integrasi Google Play Billing.
+
+            ### Versi
+            ${{ inputs.version }}
 
           files: release/*
           generate_release_notes: true
