@@ -1,6 +1,7 @@
 
 package id.math315.soal150
 
+import android.os.CancellationSignal
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -18,6 +19,22 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
+import androidx.credentials.ClearCredentialStateRequest
+import androidx.credentials.CredentialManager
+import androidx.credentials.CredentialManagerCallback
+import androidx.credentials.CustomCredential
+import androidx.credentials.GetCredentialRequest
+import androidx.credentials.GetCredentialResponse
+import androidx.credentials.exceptions.ClearCredentialException
+import androidx.credentials.exceptions.GetCredentialCancellationException
+import androidx.credentials.exceptions.GetCredentialException
+import com.google.android.libraries.identity.googleid.GetGoogleIdOption
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
+import com.google.android.libraries.identity.googleid.GoogleIdTokenParsingException
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.FirebaseUser
+import com.google.firebase.auth.GoogleAuthProvider
 import kotlinx.coroutines.delay
 
 class SoalSmpNativeActivity : ComponentActivity() {
@@ -28,19 +45,126 @@ class SoalSmpNativeActivity : ComponentActivity() {
         setContent {
             MaterialTheme {
                 SoalSmpNativeScreen(
-                    onBack = { finish() }
+                    onBack = { finish() },
+                    onGoogleSignIn = { callback -> signInWithGoogle(callback) },
+                    onGoogleSignOut = { callback -> signOutFromGoogle(callback) }
                 )
             }
         }
+    }
+
+    private fun signInWithGoogle(onComplete: (FirebaseUser?, String?) -> Unit) {
+        val clientIdResource = resources.getIdentifier(
+            "default_web_client_id",
+            "string",
+            packageName
+        )
+        val clientId = if (clientIdResource == 0) {
+            null
+        } else {
+            getString(clientIdResource).takeIf { it.isNotBlank() }
+        }
+        if (clientId == null) {
+            onComplete(
+                null,
+                "Konfigurasi Google Sign-In belum lengkap. Periksa google-services.json dan provider Google di Firebase."
+            )
+            return
+        }
+
+        val googleIdOption = GetGoogleIdOption.Builder()
+            .setFilterByAuthorizedAccounts(false)
+            .setServerClientId(clientId)
+            .setAutoSelectEnabled(false)
+            .build()
+        val request = GetCredentialRequest.Builder()
+            .addCredentialOption(googleIdOption)
+            .build()
+        val credentialManager = CredentialManager.create(this)
+        val mainExecutor = ContextCompat.getMainExecutor(this)
+
+        credentialManager.getCredentialAsync(
+            this,
+            request,
+            CancellationSignal(),
+            mainExecutor,
+            object : CredentialManagerCallback<GetCredentialResponse, GetCredentialException> {
+                override fun onResult(result: GetCredentialResponse) {
+                    val credential = result.credential
+                    if (credential !is CustomCredential ||
+                        credential.type != GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
+                    ) {
+                        onComplete(null, "Jenis kredensial Google tidak dikenali.")
+                        return
+                    }
+
+                    val googleCredential = try {
+                        GoogleIdTokenCredential.createFrom(credential.data)
+                    } catch (e: GoogleIdTokenParsingException) {
+                        onComplete(null, "Token Google tidak valid: ${e.message}")
+                        return
+                    }
+
+                    val firebaseCredential = GoogleAuthProvider.getCredential(
+                        googleCredential.idToken,
+                        null
+                    )
+                    FirebaseAuth.getInstance()
+                        .signInWithCredential(firebaseCredential)
+                        .addOnCompleteListener(this@SoalSmpNativeActivity) { task ->
+                            if (task.isSuccessful) {
+                                onComplete(FirebaseAuth.getInstance().currentUser, null)
+                            } else {
+                                onComplete(
+                                    null,
+                                    "Login gagal: ${task.exception?.localizedMessage ?: "kesalahan tidak diketahui"}"
+                                )
+                            }
+                        }
+                }
+
+                override fun onError(e: GetCredentialException) {
+                    if (e is GetCredentialCancellationException) {
+                        onComplete(null, null)
+                    } else {
+                        onComplete(
+                            null,
+                            "Login Google gagal: ${e.message ?: e.type}"
+                        )
+                    }
+                }
+            }
+        )
+    }
+
+    private fun signOutFromGoogle(onComplete: (String?) -> Unit) {
+        FirebaseAuth.getInstance().signOut()
+        CredentialManager.create(this).clearCredentialStateAsync(
+            ClearCredentialStateRequest(),
+            CancellationSignal(),
+            ContextCompat.getMainExecutor(this),
+            object : CredentialManagerCallback<Void?, ClearCredentialException> {
+                override fun onResult(result: Void?) = onComplete(null)
+                override fun onError(e: ClearCredentialException) {
+                    onComplete("Firebase sudah keluar, tetapi sesi Google perangkat tidak dapat dibersihkan.")
+                }
+            }
+        )
     }
 }
 
 @Composable
 fun SoalSmpNativeScreen(
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onGoogleSignIn: (((FirebaseUser?, String?) -> Unit) -> Unit),
+    onGoogleSignOut: ((String?) -> Unit) -> Unit
 ) {
     val daftarSoal = SoalSmpNativeData.daftarSoal
     val totalSoal = daftarSoal.size
+
+    var googleUser by remember { mutableStateOf(FirebaseAuth.getInstance().currentUser) }
+    var googleSignInLoading by remember { mutableStateOf(false) }
+    var googleSignInError by remember { mutableStateOf<String?>(null) }
 
     var nomorSoal by remember { mutableIntStateOf(0) }
     var sisaWaktu by remember { mutableIntStateOf(75 * 60) }
@@ -199,6 +323,30 @@ fun SoalSmpNativeScreen(
                 )
             }
         }
+
+        Spacer(Modifier.height(16.dp))
+
+        GoogleLoginCard(
+            user = googleUser,
+            isLoading = googleSignInLoading,
+            errorMessage = googleSignInError,
+            onSignIn = {
+                googleSignInLoading = true
+                googleSignInError = null
+                onGoogleSignIn { user, error ->
+                    googleSignInLoading = false
+                    googleUser = user ?: FirebaseAuth.getInstance().currentUser
+                    googleSignInError = error
+                }
+            },
+            onSignOut = {
+                googleUser = null
+                googleSignInError = null
+                onGoogleSignOut { error ->
+                    googleSignInError = error
+                }
+            }
+        )
 
         Spacer(Modifier.height(16.dp))
 
@@ -791,6 +939,97 @@ fun SoalSmpNativeScreen(
             color = Color.Gray,
             fontSize = 11.sp
         )
+    }
+}
+
+@Composable
+private fun GoogleLoginCard(
+    user: FirebaseUser?,
+    isLoading: Boolean,
+    errorMessage: String?,
+    onSignIn: () -> Unit,
+    onSignOut: () -> Unit
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+        elevation = CardDefaults.cardElevation(2.dp)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(
+                text = if (user == null) "Masuk dengan Google" else "Akun Google",
+                color = Color(0xFF172554),
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold
+            )
+
+            if (user == null) {
+                Text(
+                    text = "Hubungkan akun Google Anda dengan Math315.",
+                    color = Color(0xFF64748B),
+                    fontSize = 13.sp
+                )
+                Button(
+                    onClick = onSignIn,
+                    enabled = !isLoading,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFF2563EB)
+                    )
+                ) {
+                    if (isLoading) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(18.dp),
+                            color = Color.White,
+                            strokeWidth = 2.dp
+                        )
+                        Spacer(Modifier.width(10.dp))
+                        Text("Menghubungkan...")
+                    } else {
+                        Text("Lanjutkan dengan Google")
+                    }
+                }
+            } else {
+                Text(
+                    text = user.displayName?.takeIf { it.isNotBlank() }
+                        ?: user.email.orEmpty(),
+                    color = Color(0xFF334155),
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Medium
+                )
+                user.displayName?.takeIf { it.isNotBlank() }?.let {
+                    user.email?.let { email ->
+                        Text(
+                            text = email,
+                            color = Color(0xFF64748B),
+                            fontSize = 13.sp
+                        )
+                    }
+                }
+                OutlinedButton(
+                    onClick = onSignOut,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Text("Keluar")
+                }
+            }
+
+            errorMessage?.let {
+                Text(
+                    text = it,
+                    color = Color(0xFFDC2626),
+                    fontSize = 12.sp
+                )
+            }
+        }
     }
 }
 

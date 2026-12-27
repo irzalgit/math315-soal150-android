@@ -7,6 +7,7 @@ Proyek ini membungkus salinan `soal150.html` ke aplikasi Android menggunakan Cap
 - App ID: `id.math315.soal150`.
 - Nama aplikasi: `Math315 Soal150`.
 - Tautan checkout pada salinan aplikasi diarahkan ke `https://math315.id/checkout.html`.
+- Layar **Soal SMP Native** memakai Jetpack Compose dan menyediakan login Google melalui Credential Manager serta Firebase Auth, tanpa WebView.
 - GitHub Actions untuk menghasilkan APK debug saat workflow dijalankan manual.
 
 ## Build APK lewat GitHub Actions
@@ -18,7 +19,8 @@ Proyek ini membungkus salinan `soal150.html` ke aplikasi Android menggunakan Cap
 6. Pasang APK pada HP Android untuk pengujian.
 
 ## Catatan sebelum pengujian
-- File HTML memakai Firebase Auth `signInWithPopup`. Login Google di Android WebView berpotensi tidak berjalan; perlu integrasi autentikasi native/redirect dan pengujian pada perangkat.
+- Login Google pada layar Soal SMP Native membutuhkan konfigurasi Firebase Android yang benar di `android/app/google-services.json` dan provider Google aktif di Firebase Authentication.
+- Halaman HTML masih memakai Firebase Auth `signInWithPopup`; integrasi native pada layar Soal SMP tidak mengubah alur login di halaman WebView.
 - Firebase, KaTeX, dan beberapa pustaka dimuat dari internet, sehingga koneksi internet diperlukan.
 - Checkout diarahkan ke situs Math315. Ini untuk pengujian awal; sebelum publikasi Play Store, kebijakan pembayaran Google Play harus ditinjau.
 - APK debug hanya untuk uji coba. Publikasi Play Store memerlukan AAB release yang ditandatangani dan pengujian kebijakan/privasi.
