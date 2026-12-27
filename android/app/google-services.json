@@ -15,6 +15,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "9019551034-vtglmehhdeu0obhm52vk2r32hp8aluj1.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "id.math315.soal150",
+            "certificate_hash": "192fd26c0acaa2630f183e65af8c3888756d66af"
+          }
+        },
+        {
           "client_id": "9019551034-tt3010rv8bbltqtoe5jmj9uvj1m6chia.apps.googleusercontent.com",
           "client_type": 3
         }
