@@ -1,4 +1,3 @@
-
 name: Build Android APK dan AAB
 
 on:
@@ -24,109 +23,96 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      # =========================================
       # 1. CHECKOUT
-      # =========================================
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      # =========================================
       # 2. NODE.JS
-      # =========================================
       - name: Setup Node.js 22
         uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
 
-      # =========================================
       # 3. JAVA
-      # =========================================
       - name: Setup Java 21
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
 
-      # =========================================
       # 4. ANDROID SDK
-      # =========================================
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
         with:
           packages: platform-tools
 
-      # =========================================
       # 5. INSTALL DEPENDENCIES
-      # =========================================
       - name: Install dependencies
-        run: |
-          npm install
+        run: npm install
 
-      # =========================================
       # 6. SYNC CAPACITOR
-      # =========================================
-      - name: Build web assets
-        run: |
-          npx cap sync android
+      - name: Sync Capacitor
+        run: npx cap sync android
 
-      # =========================================
       # 7. GRADLE PERMISSION
-      # =========================================
       - name: Grant Gradle permission
-        run: |
-          chmod +x android/gradlew
+        run: chmod +x android/gradlew
 
-      # =========================================
-      # 8. BUILD APK DAN AAB
-      # =========================================
+      # 8. PASANG DEBUG KEYSTORE TETAP (agar SHA-1 APK tidak berubah)
+      - name: Pasang debug keystore
+        env:
+          DEBUG_KEYSTORE: ${{ secrets.DEBUG_KEYSTORE }}
+        run: |
+          test -n "$DEBUG_KEYSTORE" || { echo "Secret DEBUG_KEYSTORE kosong"; exit 1; }
+          DIR="${ANDROID_USER_HOME:-$HOME/.android}"
+          mkdir -p "$DIR"
+          echo "$DEBUG_KEYSTORE" | base64 -d > "$DIR/debug.keystore"
+          keytool -list -keystore "$DIR/debug.keystore" -storepass android -alias androiddebugkey
+
+      # 9. BUILD APK DAN AAB
       - name: Build APK dan AAB
-        run: |
-          cd android
-          ./gradlew clean
-          ./gradlew assembleApkDebug bundlePlayRelease
+        working-directory: android
+        run: ./gradlew clean assembleApkDebug bundlePlayRelease
 
-      # =========================================
-      # 9. CEK SHA-1 DAN SHA-256
-      # =========================================
-      - name: Periksa SHA-1 dan SHA-256
-        run: |
-          cd android
-          ./gradlew :app:signingReport
+      # 10. CEK KONFIGURASI SIGNING
+      - name: Periksa signingReport
+        working-directory: android
+        run: ./gradlew :app:signingReport
 
-      # =========================================
-      # 10. SIAPKAN FILE RELEASE
-      # =========================================
+      # 11. SIAPKAN FILE RELEASE
       - name: Siapkan nama file
+        env:
+          VERSION: ${{ inputs.version }}
         run: |
           mkdir -p release
 
           APK="android/app/build/outputs/apk/apk/debug/app-apk-debug.apk"
-
           AAB="android/app/build/outputs/bundle/playRelease/app-play-release.aab"
 
-          if [ ! -f "$APK" ]; then
-            echo "APK tidak ditemukan: $APK"
-            find android/app/build/outputs -type f
-            exit 1
-          fi
+          for FILE in "$APK" "$AAB"; do
+            if [ ! -f "$FILE" ]; then
+              echo "File tidak ditemukan: $FILE"
+              find android/app/build/outputs -type f
+              exit 1
+            fi
+          done
 
-          if [ ! -f "$AAB" ]; then
-            echo "AAB tidak ditemukan: $AAB"
-            find android/app/build/outputs -type f
-            exit 1
-          fi
-
-          cp "$APK" "release/Math315-${{ inputs.version }}.apk"
-
-          cp "$AAB" "release/Math315-PlayStore-${{ inputs.version }}.aab"
+          cp "$APK" "release/Math315-$VERSION.apk"
+          cp "$AAB" "release/Math315-PlayStore-$VERSION.aab"
 
           echo "=== FILE RELEASE ==="
           ls -lh release/
 
-      # =========================================
-      # 11. UPLOAD ARTIFACTS
-      # =========================================
+      # 12. SHA-1 DAN SHA-256 DARI APK HASIL BUILD
+      - name: Periksa sertifikat APK
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -n1)
+          "$APKSIGNER" verify --print-certs "release/Math315-$VERSION.apk"
+
+      # 13. UPLOAD ARTIFACTS
       - name: Upload APK dan AAB
         uses: actions/upload-artifact@v4
         with:
@@ -135,9 +121,7 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      # =========================================
-      # 12. GITHUB RELEASE
-      # =========================================
+      # 14. GITHUB RELEASE
       - name: Buat GitHub Release
         uses: softprops/action-gh-release@v2
         with:
@@ -151,11 +135,6 @@ jobs:
             ### File:
             - APK: Distribusi biasa dengan fitur voucher.
             - AAB: Google Play Store tanpa pembelian voucher eksternal.
-
-            ### Pemeriksaan:
-            - SHA-1 Android
-            - SHA-256 Android
-            - Build APK dan AAB
 
           files: release/*
           generate_release_notes: true
