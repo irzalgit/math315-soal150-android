@@ -113,8 +113,8 @@ jobs:
           set -euo pipefail
 
           if [ -z "$DEBUG_KEYSTORE" ]; then
-            echo "ERROR: Secret DEBUG_KEYSTORE kosong."
-            exit 1
+            echo "Secret DEBUG_KEYSTORE tidak disetel; Gradle akan menggunakan debug keystore bawaan."
+            exit 0
           fi
 
           mkdir -p "$HOME/.android"
