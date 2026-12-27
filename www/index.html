@@ -179,7 +179,36 @@ h2{margin:0 0 8px;font-size:22px}
  border:0;
  cursor:pointer;
 }
+.btn:disabled{
+ opacity:.65;
+ cursor:wait;
+}
 .sd .btn{background:#16965b}
+
+.google-native-btn{
+ display:block;
+ width:100%;
+ margin-top:10px;
+ padding:14px;
+ border-radius:12px;
+ border:1px solid #d5deea;
+ background:#fff;
+ color:#183153;
+ font-size:14px;
+ font-weight:bold;
+ cursor:pointer;
+}
+.google-native-btn:disabled{
+ opacity:.6;
+ cursor:wait;
+}
+.google-native-status{
+ font-size:12px;
+ text-align:center;
+ margin-top:9px;
+ color:#64748b;
+ line-height:1.5;
+}
 footer{
  text-align:center;
  color:#8290a3;
@@ -268,14 +297,28 @@ footer{
    <div class="desc">Full Android Native · Tanpa WebView</div>
   </div>
  </div>
+
  <div class="count" style="color:#16a34a;">
   10 SOAL MATEMATIKA SEDERHANA
  </div>
+
  <button class="btn" type="button"
          style="background:#16a34a;"
          onclick="bukaSoalSmpNative()">
   MULAI SOAL NATIVE KOTLIN →
  </button>
+
+ <!-- LOGIN GOOGLE DI BAWAH TOMBOL MULAI -->
+ <button class="google-native-btn"
+         type="button"
+         id="btnGoogleNativeLogin"
+         onclick="loginGoogleNative()">
+  🌐 LOGIN DENGAN AKUN GOOGLE
+ </button>
+
+ <div id="googleNativeStatus" class="google-native-status">
+  Login Google untuk masuk ke Soal SMP Native Kotlin
+ </div>
 </section>
 
 <!-- CARD SMA -->
@@ -401,6 +444,82 @@ function logoutConfirm() {
  }
 }
 
+/* LOGIN GOOGLE */
+async function loginGoogleNative() {
+ var button = document.getElementById('btnGoogleNativeLogin');
+ var status = document.getElementById('googleNativeStatus');
+ var auth = window.MathAuth;
+
+ if (!auth || typeof auth.loginWithGoogle !== 'function') {
+  alert('Fungsi login Google belum tersedia di auth.js.');
+  return;
+ }
+
+ if (button) {
+  button.disabled = true;
+  button.textContent = 'MEMPROSES LOGIN GOOGLE...';
+ }
+
+ if (status) {
+  status.textContent = 'Menghubungkan ke akun Google...';
+  status.style.color = '#64748b';
+ }
+
+ try {
+  var user = await auth.loginWithGoogle();
+
+  if (!user) {
+   if (status) {
+    status.textContent = 'Login Google dibatalkan.';
+    status.style.color = '#64748b';
+   }
+   return;
+  }
+
+  // Tunggu status Firebase tersinkronisasi.
+  var synced = false;
+
+  for (var i = 0; i < 30; i++) {
+   var state = auth.getState();
+
+   if (state.user && state.user.uid === user.uid) {
+    synced = true;
+    break;
+   }
+
+   await new Promise(function(resolve) {
+    setTimeout(resolve, 200);
+   });
+  }
+
+  if (status) {
+   status.textContent = 'Login berhasil: ' +
+    (user.displayName || user.email || 'Akun Google');
+   status.style.color = '#16965b';
+  }
+
+  if (!synced) {
+   console.warn('Login berhasil, menunggu pembaruan status Firebase.');
+  }
+
+ } catch(e) {
+  console.error('Google Native Login:', e);
+
+  if (status) {
+   status.textContent = 'Login gagal: ' + e.message;
+   status.style.color = '#dc2626';
+  }
+
+  alert('Login Google gagal: ' + e.message);
+
+ } finally {
+  if (button) {
+   button.disabled = false;
+   button.textContent = '🌐 LOGIN DENGAN AKUN GOOGLE';
+  }
+ }
+}
+
 /* CARD SMP KOTLIN LAMA */
 async function bukaSoalKotlin() {
  var auth = window.MathAuth;
@@ -411,14 +530,11 @@ async function bukaSoalKotlin() {
  }
 
  var state = auth.getState();
+ var user = state.user ||
+  (auth.auth && auth.auth.currentUser);
 
- if (!state.authLoaded) {
-  alert('Mohon tunggu, sedang memeriksa akun.');
-  return;
- }
-
- if (!state.user) {
-  alert('Silakan login terlebih dahulu.');
+ if (!state.authLoaded || !user) {
+  alert('Silakan login terlebih dahulu atau tunggu pemeriksaan akun selesai.');
   return;
  }
 
@@ -426,7 +542,7 @@ async function bukaSoalKotlin() {
   var idToken = await auth.getIdToken();
 
   await window.Capacitor.Plugins.SoalKotlin.open({
-   uid:state.user.uid,
+   uid:user.uid,
    idToken:idToken,
    isPremium:state.isPremium === true,
    premiumUntil:state.premiumUntil || 0
@@ -447,14 +563,11 @@ async function bukaSoalSmpNative() {
  }
 
  var state = auth.getState();
+ var user = state.user ||
+  (auth.auth && auth.auth.currentUser);
 
- if (!state.authLoaded) {
-  alert('Mohon tunggu, sedang memeriksa akun.');
-  return;
- }
-
- if (!state.user) {
-  alert('Silakan login terlebih dahulu.');
+ if (!state.authLoaded || !user) {
+  alert('Silakan login dengan Google atau akun Math315 terlebih dahulu.');
   return;
  }
 
@@ -468,13 +581,14 @@ async function bukaSoalSmpNative() {
   }
 
   await window.Capacitor.Plugins.SoalSmpNative.open({
-   uid:state.user.uid,
+   uid:user.uid,
    idToken:idToken,
    isPremium:state.isPremium === true,
    premiumUntil:state.premiumUntil || 0
   });
 
  } catch(e) {
+  console.error('Soal SMP Native:', e);
   alert('Gagal membuka Soal SMP Native: ' + e.message);
  }
 }
