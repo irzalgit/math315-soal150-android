@@ -19,7 +19,6 @@ import com.getcapacitor.Plugin
 import com.getcapacitor.PluginCall
 import com.getcapacitor.PluginMethod
 import com.getcapacitor.annotation.CapacitorPlugin
-import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.android.libraries.identity.googleid.GoogleIdTokenParsingException
@@ -113,18 +112,15 @@ class GoogleAuthPlugin : Plugin() {
 
         signInInProgress = true
 
-        // TAHAP 1: Google account picker
         requestGoogleCredential(
             call,
-            clientId,
-            useButtonFlow = false
+            clientId
         )
     }
 
     private fun requestGoogleCredential(
         call: PluginCall,
-        clientId: String,
-        useButtonFlow: Boolean
+        clientId: String
     ) {
 
         val currentActivity = activity
@@ -139,28 +135,9 @@ class GoogleAuthPlugin : Plugin() {
             return
         }
 
-        val option = if (useButtonFlow) {
-
-            // TAHAP 2:
-            // Alur tombol Sign in with Google.
-            // Digunakan jika akun tidak ditemukan
-            // pada tahap pertama.
-
-            GetSignInWithGoogleOption.Builder(
-                clientId
-            ).build()
-
-        } else {
-
-            // TAHAP 1:
-            // Mencari akun Google yang tersedia.
-
-            GetGoogleIdOption.Builder()
-                .setFilterByAuthorizedAccounts(false)
-                .setServerClientId(clientId)
-                .setAutoSelectEnabled(false)
-                .build()
-        }
+        val option = GetSignInWithGoogleOption.Builder(
+            clientId
+        ).build()
 
         val request = GetCredentialRequest.Builder()
             .addCredentialOption(option)
@@ -191,24 +168,6 @@ class GoogleAuthPlugin : Plugin() {
                     override fun onError(
                         e: GetCredentialException
                     ) {
-
-                        // Jika akun tidak ditemukan pada
-                        // tahap pertama, otomatis lanjut
-                        // ke tombol Google.
-
-                        if (
-                            !useButtonFlow &&
-                            e is NoCredentialException
-                        ) {
-
-                            requestGoogleCredential(
-                                call,
-                                clientId,
-                                useButtonFlow = true
-                            )
-
-                            return
-                        }
 
                         signInInProgress = false
 
