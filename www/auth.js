@@ -1454,6 +1454,12 @@
 
           var result = await GoogleAuth.signIn();
 
+          // DEBUG: Android juga melaporkan "cancelled" saat konfigurasi
+          // OAuth ditolak, jadi tampilkan rinciannya.
+          if (result && result.status === 'cancelled' && result.debug) {
+            throw new Error('Dibatalkan oleh sistem.\n' + result.debug);
+          }
+
           // Pengguna membatalkan dialog Google.
           if (
             !result ||
