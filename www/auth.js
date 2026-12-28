@@ -6,7 +6,7 @@
  * 3. Kode Voucher / Aktivasi Lisensi Premium (non-Play Store)
  * 4. Google Sign-In (Native Capacitor & Web Popup)
  * 5. Google Play Billing (Khusus build Google Play)
- */[span_1](start_span)[span_1](end_span)
+ */
 
 (function (window) {
   'use strict';
@@ -285,13 +285,25 @@
   if (auth) {
     var dbRef = null;
     auth.onAuthStateChanged(function (user) {
+      var previousUid = state.user && state.user.uid;
       state.user = user;
       state.authLoaded = true;
+
+      var userChanged = previousUid !== (user && user.uid);
+      if (userChanged) {
+        state.profile = null;
+        recomputeEntitlement(null);
+      } else if (!user) {
+        recomputeEntitlement(null);
+      }
 
       if (dbRef) {
         dbRef.off();
         dbRef = null;
       }
+
+      saveCache();
+      notify();
 
       if (user && db) {
         dbRef = db.ref('users/' + user.uid);
@@ -858,10 +870,12 @@
       // Sinkronkan metadata login ke RTDB (konsisten dengan listener onAuthStateChanged)
       if (firebaseUser && db) {
         try {
-          await db.ref('users/' + firebaseUser.uid).update({
+          db.ref('users/' + firebaseUser.uid).update({
             email: firebaseUser.email || '',
             name: firebaseUser.displayName || (firebaseUser.email ? firebaseUser.email.split('@')[0] : 'Siswa Math315'),
             last_login: Date.now()
+          }).catch(function (dbErr) {
+            console.warn('Sync Google profile DB warn:', dbErr);
           });
         } catch (dbErr) {
           console.warn('Sync Google profile DB warn:', dbErr);
@@ -946,4 +960,4 @@
   };
 
   window.MathAuth = MathAuth;
-})(window);[span_2](start_span)[span_2](end_span)
+})(window);

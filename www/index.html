@@ -476,30 +476,10 @@ async function loginGoogleNative() {
    return;
   }
 
-  // Tunggu status Firebase tersinkronisasi.
-  var synced = false;
-
-  for (var i = 0; i < 30; i++) {
-   var state = auth.getState();
-
-   if (state.user && state.user.uid === user.uid) {
-    synced = true;
-    break;
-   }
-
-   await new Promise(function(resolve) {
-    setTimeout(resolve, 200);
-   });
-  }
-
   if (status) {
    status.textContent = 'Login berhasil: ' +
     (user.displayName || user.email || 'Akun Google');
    status.style.color = '#16965b';
-  }
-
-  if (!synced) {
-   console.warn('Login berhasil, menunggu pembaruan status Firebase.');
   }
 
  } catch(e) {

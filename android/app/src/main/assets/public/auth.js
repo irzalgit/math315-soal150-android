@@ -285,13 +285,25 @@
   if (auth) {
     var dbRef = null;
     auth.onAuthStateChanged(function (user) {
+      var previousUid = state.user && state.user.uid;
       state.user = user;
       state.authLoaded = true;
+
+      var userChanged = previousUid !== (user && user.uid);
+      if (userChanged) {
+        state.profile = null;
+        recomputeEntitlement(null);
+      } else if (!user) {
+        recomputeEntitlement(null);
+      }
 
       if (dbRef) {
         dbRef.off();
         dbRef = null;
       }
+
+      saveCache();
+      notify();
 
       if (user && db) {
         dbRef = db.ref('users/' + user.uid);
@@ -758,66 +770,119 @@
       };
     },
 
-    // 4. GOOGLE SIGN-IN (DENGAN SAFE FALLBACK)
+    // 4. GOOGLE SIGN-IN (NATIVE CAPACITOR & WEB POPUP)
     loginWithGoogle: async function () {
-      if (!auth) throw new Error('Firebase Auth belum siap.');
+      if (!auth) {
+        throw new Error('Firebase Auth belum siap.');
+      }
 
-      var isNative = (typeof window.Capacitor !== 'undefined' &&
-                      typeof window.Capacitor.isNativePlatform === 'function' &&
-                      window.Capacitor.isNativePlatform()) ||
-                     (typeof window.androidBridge !== 'undefined');
+      var cap = window.Capacitor;
+      var isNative = !!(
+        cap &&
+        typeof cap.isNativePlatform === 'function' &&
+        cap.isNativePlatform()
+      );
+
+      var firebaseUser = null;
 
       if (isNative) {
+        var GoogleAuth =
+          (cap.Plugins && cap.Plugins.GoogleAuth) ||
+          (typeof cap.registerPlugin === 'function'
+            ? cap.registerPlugin('GoogleAuth')
+            : null);
+
+        if (!GoogleAuth || typeof GoogleAuth.signIn !== 'function') {
+          throw new Error('Plugin GoogleAuth tidak tersedia. Periksa MainActivity.');
+        }
+
         try {
-          var GoogleAuth = (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.GoogleAuth) ||
-                           (window.Capacitor && typeof window.Capacitor.registerPlugin === 'function' && window.Capacitor.registerPlugin('GoogleAuth')) ||
-                           (window.Plugins && window.Plugins.GoogleAuth);
-
-          if (!GoogleAuth) {
-            throw new Error('Plugin Google Native belum siap di aplikasi ini. Silakan gunakan login via WhatsApp atau Email.');
+          if (typeof GoogleAuth.initialize === 'function') {
+            await GoogleAuth.initialize();
           }
 
-          try {
-            await GoogleAuth.initialize({
-              clientId: '9019551034-tt3010rv8bbltqtoe5jmj9uvj1m6chia.apps.googleusercontent.com',
-              scopes: ['profile', 'email'],
-              grantOfflineAccess: true
-            });
-          } catch (initErr) {
-            console.warn('GoogleAuth init:', initErr);
+          var result = await GoogleAuth.signIn();
+
+          // Pembatalan bukan error.
+          if (
+            !result ||
+            result.status === 'cancelled' ||
+            result.signedIn === false
+          ) {
+            return null;
           }
 
-          var googleUser = await GoogleAuth.signIn();
-          var idToken = (googleUser && googleUser.authentication && googleUser.authentication.idToken) ||
-                        (googleUser && googleUser.idToken);
+          var idToken =
+            (result.authentication &&
+              result.authentication.idToken) ||
+            result.idToken;
 
-          if (!idToken) throw new Error('Token login Google tidak diterima.');
+          if (!idToken) {
+            throw new Error('ID Token Google tidak diterima.');
+          }
 
-          var credential = firebase.auth.GoogleAuthProvider.credential(idToken);
-          var res = await auth.signInWithCredential(credential);
-          return res.user;
+          // Sinkronkan sesi Firebase Android dengan WebView.
+          var credential =
+            firebase.auth.GoogleAuthProvider.credential(idToken);
+
+          var login = await auth.signInWithCredential(credential);
+
+          if (!login || !login.user) {
+            throw new Error('Data pengguna Firebase tidak ditemukan.');
+          }
+
+          firebaseUser = login.user;
         } catch (err) {
           var msg = err && err.message ? err.message : String(err);
-          if (msg.includes('cancel') || msg.includes('12501') || msg.includes('closed')) {
-            return null; // Dibatalkan oleh user
+          var lower = msg.toLowerCase();
+
+          if (
+            lower.includes('cancel') ||
+            lower.includes('canceled') ||
+            lower.includes('dismiss') ||
+            lower.includes('12501')
+          ) {
+            return null;
           }
-          throw new Error('Google Sign-In gagal di aplikasi: ' + msg + '. Silakan gunakan login WhatsApp atau Email.');
+
+          throw new Error('Google Sign-In gagal: ' + msg);
+        }
+      } else {
+        // Login melalui browser.
+        var provider = new firebase.auth.GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: 'select_account' });
+
+        try {
+          var response = await auth.signInWithPopup(provider);
+          firebaseUser = response && response.user ? response.user : null;
+        } catch (err) {
+          if (
+            err.code === 'auth/popup-closed-by-user' ||
+            err.code === 'auth/cancelled-popup-request'
+          ) {
+            return null;
+          }
+
+          throw err;
         }
       }
 
-      // Fallback web browser
-      var provider = new firebase.auth.GoogleAuthProvider();
-      provider.setCustomParameters({ prompt: 'select_account' });
-      try {
-        var resPopup = await auth.signInWithPopup(provider);
-        return resPopup.user;
-      } catch (err) {
-        if (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment') {
-          throw new Error('Browser memblokir pop-up Google. Gunakan opsi login WhatsApp atau Email di atas.');
+      // Sinkronkan metadata login ke RTDB (konsisten dengan listener onAuthStateChanged)
+      if (firebaseUser && db) {
+        try {
+          db.ref('users/' + firebaseUser.uid).update({
+            email: firebaseUser.email || '',
+            name: firebaseUser.displayName || (firebaseUser.email ? firebaseUser.email.split('@')[0] : 'Siswa Math315'),
+            last_login: Date.now()
+          }).catch(function (dbErr) {
+            console.warn('Sync Google profile DB warn:', dbErr);
+          });
+        } catch (dbErr) {
+          console.warn('Sync Google profile DB warn:', dbErr);
         }
-        if (err.code === 'auth/popup-closed-by-user') return null;
-        throw err;
       }
+
+      return firebaseUser;
     },
 
     // 5. GOOGLE PLAY BILLING
