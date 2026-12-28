@@ -22,7 +22,9 @@
   };
 
   // Inisialisasi Firebase jika library tersedia
-  if (typeof firebase !== 'undefined' && !firebase.apps.length) {
+  if (typeof firebase !== 'undefined' &&
+      (!firebase.apps || !firebase.apps.length) &&
+      typeof firebase.initializeApp === 'function') {
     try {
       firebase.initializeApp(firebaseConfig);
     } catch (e) {
@@ -30,8 +32,20 @@
     }
   }
 
-  var auth = typeof firebase !== 'undefined' ? firebase.auth() : null;
-  var db = typeof firebase !== 'undefined' ? firebase.database() : null;
+  var auth = null;
+  var db = null;
+  if (typeof firebase !== 'undefined') {
+    try {
+      auth = typeof firebase.auth === 'function' ? firebase.auth() : null;
+    } catch (e) {
+      console.warn('Firebase Auth unavailable:', e);
+    }
+    try {
+      db = typeof firebase.database === 'function' ? firebase.database() : null;
+    } catch (e) {
+      console.warn('Firebase Database unavailable:', e);
+    }
+  }
 
   var PLAY_PRODUCT_ID = 'premium_1bulan';
   var PLAY_PREMIUM_DURATION_MS = 31 * 24 * 60 * 60 * 1000;

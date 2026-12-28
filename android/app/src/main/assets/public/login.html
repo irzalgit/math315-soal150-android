@@ -456,6 +456,14 @@ function clearAlert() {
   b.innerHTML = '';
 }
 
+function getMathAuth() {
+  var auth = window.MathAuth;
+  if (!auth) {
+    showAlert('Sistem login belum siap. Periksa koneksi lalu muat ulang halaman.', 'error');
+  }
+  return auth;
+}
+
 function switchTab(tabId) {
   clearAlert();
   document.querySelectorAll('.tab-btn').forEach(function(b){ b.classList.remove('active'); });
@@ -533,6 +541,8 @@ async function handleWaSubmit(e) {
 async function handleEmailSubmit(e) {
   e.preventDefault();
   clearAlert();
+  var auth = getMathAuth();
+  if (!auth) return;
   var email = document.getElementById('emailVal').value.trim();
   var pass = document.getElementById('emailPass').value;
   var name = document.getElementById('emailName').value.trim();
@@ -544,11 +554,11 @@ async function handleEmailSubmit(e) {
   try {
     if (emailMode === 'register') {
       showAlert('⏳ Mendaftarkan akun baru...', 'info');
-      await MathAuth.registerWithEmail(email, pass, name, phone);
+      await auth.registerWithEmail(email, pass, name, phone);
       showAlert('✅ Pendaftaran berhasil! Mengalihkan...', 'success');
     } else {
       showAlert('⏳ Masuk ke akun...', 'info');
-      await MathAuth.loginWithEmail(email, pass);
+      await auth.loginWithEmail(email, pass);
       showAlert('✅ Login berhasil! Mengalihkan...', 'success');
     }
     setTimeout(goBack, 1000);
@@ -627,45 +637,51 @@ async function handleLogout() {
 }
 
 // Render status login jika sudah masuk
-MathAuth.onStateChange(function(st) {
-  var ub = document.getElementById('userBanner');
-  var badge = document.getElementById('userBadge');
-  var text = document.getElementById('userInfoText');
-  var sub = document.getElementById('userSubText');
-  var isPlay = !!st.isPlayStore;
+var pageAuth = window.MathAuth;
+if (pageAuth && typeof pageAuth.onStateChange === 'function') {
+  pageAuth.onStateChange(function(st) {
+    var ub = document.getElementById('userBanner');
+    var badge = document.getElementById('userBadge');
+    var text = document.getElementById('userInfoText');
+    var sub = document.getElementById('userSubText');
+    var isPlay = !!st.isPlayStore;
 
-  var btnTabVoucher = document.getElementById('btnTabVoucher');
-  var tabVoucher = document.getElementById('tab-voucher');
-  if (isPlay) {
-    if (btnTabVoucher) btnTabVoucher.style.display = 'none';
-    if (tabVoucher) tabVoucher.style.display = 'none';
-    if (tabVoucher && tabVoucher.classList.contains('active')) {
-      switchTab('tab-wa');
+    var btnTabVoucher = document.getElementById('btnTabVoucher');
+    var tabVoucher = document.getElementById('tab-voucher');
+    if (isPlay) {
+      if (btnTabVoucher) btnTabVoucher.style.display = 'none';
+      if (tabVoucher) tabVoucher.style.display = 'none';
+      if (tabVoucher && tabVoucher.classList.contains('active')) {
+        switchTab('tab-wa');
+      }
     }
-  }
 
-  if (st.user || st.isPremium) {
-    ub.classList.add('active');
-    text.textContent = 'Halo, ' + MathAuth.getUserName();
-    if (st.isPremium) {
-      badge.className = 'user-badge premium';
-      badge.textContent = '👑 Premium Aktif';
-      var expStr = st.premiumUntil ? 'Berlaku s/d ' + new Date(st.premiumUntil).toLocaleDateString('id-ID', {day:'numeric',month:'short',year:'numeric'}) : 'Aktif';
-      sub.textContent = 'Seluruh pembahasan soal SD, SMP, SMA & CPNS terbuka (' + expStr + ')';
+    if (st.user || st.isPremium) {
+      ub.classList.add('active');
+      text.textContent = 'Halo, ' + pageAuth.getUserName();
+      if (st.isPremium) {
+        badge.className = 'user-badge premium';
+        badge.textContent = '👑 Premium Aktif';
+        var expStr = st.premiumUntil ? 'Berlaku s/d ' + new Date(st.premiumUntil).toLocaleDateString('id-ID', {day:'numeric',month:'short',year:'numeric'}) : 'Aktif';
+        sub.textContent = 'Seluruh pembahasan soal SD, SMP, SMA & CPNS terbuka (' + expStr + ')';
+      } else {
+        badge.className = 'user-badge regular';
+        badge.textContent = 'Akun Reguler';
+        sub.textContent = isPlay
+          ? 'Akses nomor 1-5 gratis. Upgrade ke Premium melalui Google Play untuk membuka semua.'
+          : 'Akses nomor 1-5 gratis. Masukkan voucher atau beli paket untuk membuka semua.';
+      }
     } else {
-      badge.className = 'user-badge regular';
-      badge.textContent = 'Akun Reguler';
-      sub.textContent = isPlay
-        ? 'Akses nomor 1-5 gratis. Upgrade ke Premium melalui Google Play untuk membuka semua.'
-        : 'Akses nomor 1-5 gratis. Masukkan voucher atau beli paket untuk membuka semua.';
+      ub.classList.remove('active');
     }
-  } else {
-    ub.classList.remove('active');
-  }
-});
+  });
+} else {
+  pageAuth = null;
+}
 
 // Buka tab awal jika ada param
-MathAuth.getBuildInfo().then(function(info) {
+if (pageAuth && typeof pageAuth.getBuildInfo === 'function') {
+pageAuth.getBuildInfo().then(function(info) {
   if (info && info.isPlayStore) {
     var btnTabVoucher = document.getElementById('btnTabVoucher');
     var tabVoucher = document.getElementById('tab-voucher');
@@ -680,6 +696,12 @@ MathAuth.getBuildInfo().then(function(info) {
     switchTab(initialTab);
   }
 });
+} else if (initialTab && document.getElementById(initialTab)) {
+  switchTab(initialTab);
+}
+if (!pageAuth) {
+  showAlert('Sistem login belum siap. Periksa koneksi lalu muat ulang halaman.', 'error');
+}
 </script>
 
 </body>
