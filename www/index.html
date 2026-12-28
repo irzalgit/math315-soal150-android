@@ -487,6 +487,9 @@ async function loginGoogleNative() {
 
   if (status) {
    status.textContent = 'Login gagal: ' + e.message;
+   status.style.whiteSpace = 'pre-wrap';
+   status.style.wordBreak = 'break-word';
+   status.style.userSelect = 'text';
    status.style.color = '#dc2626';
   }
 
