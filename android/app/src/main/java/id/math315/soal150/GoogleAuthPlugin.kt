@@ -1,9 +1,12 @@
 
 package id.math315.soal150
 
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.CancellationSignal
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.util.Log
 import androidx.credentials.ClearCredentialStateRequest
 import androidx.credentials.CredentialManager
@@ -26,6 +29,7 @@ import com.google.android.libraries.identity.googleid.GoogleIdTokenParsingExcept
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.GoogleAuthProvider
+import java.security.MessageDigest
 import java.util.concurrent.Executor
 
 @CapacitorPlugin(name = "GoogleAuth")
@@ -84,6 +88,49 @@ class GoogleAuthPlugin : Plugin() {
             Log.e(TAG, "Gagal membaca Web Client ID", e)
             null
         }
+    }
+
+    // DEBUG: SHA-1 sertifikat yang menandatangani APK yang terpasang.
+    @Suppress("DEPRECATION")
+    private fun apkSha1(): String {
+        return try {
+            val pm = context.packageManager
+            val signatures =
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    pm.getPackageInfo(
+                        context.packageName,
+                        PackageManager.GET_SIGNING_CERTIFICATES
+                    ).signingInfo?.apkContentsSigners
+                } else {
+                    pm.getPackageInfo(
+                        context.packageName,
+                        PackageManager.GET_SIGNATURES
+                    ).signatures
+                }
+
+            signatures?.joinToString(", ") { signature ->
+                MessageDigest.getInstance("SHA-1")
+                    .digest(signature.toByteArray())
+                    .joinToString(":") { "%02X".format(it) }
+            } ?: "tidak terbaca"
+        } catch (e: Exception) {
+            "tidak terbaca: ${e.message}"
+        }
+    }
+
+    // DEBUG: rincian kegagalan untuk ditampilkan di layar.
+    private fun debugInfo(
+        e: GetCredentialException,
+        clientId: String,
+        startedAt: Long
+    ): String {
+        return "Jenis: ${e.javaClass.simpleName}\n" +
+            "Type: ${e.type}\n" +
+            "Pesan: ${e.message ?: "-"}\n" +
+            "Durasi: ${SystemClock.elapsedRealtime() - startedAt} ms\n" +
+            "Package: ${context.packageName}\n" +
+            "SHA-1 APK: ${apkSha1()}\n" +
+            "Web Client ID: $clientId"
     }
 
     @PluginMethod
@@ -166,6 +213,8 @@ class GoogleAuthPlugin : Plugin() {
         val manager = CredentialManager.create(context)
         val cancellationSignal = CancellationSignal()
 
+        val startedAt = SystemClock.elapsedRealtime()
+
         try {
 
             val option = GetSignInWithGoogleOption.Builder(
@@ -216,6 +265,9 @@ class GoogleAuthPlugin : Plugin() {
                             e
                         )
 
+                        val debug = debugInfo(e, clientId, startedAt)
+                        Log.e(TAG, debug)
+
                         when (e) {
 
                             is GetCredentialCancellationException -> {
@@ -226,6 +278,7 @@ class GoogleAuthPlugin : Plugin() {
                                 res.put("status", "cancelled")
                                 res.put("errorType", errorType)
                                 res.put("message", errorMessage)
+                                res.put("debug", debug)
 
                                 call.resolve(res)
                             }
@@ -235,7 +288,8 @@ class GoogleAuthPlugin : Plugin() {
                                 call.reject(
                                     "Tidak ada kredensial Google yang " +
                                     "tersedia. Periksa akun Google dan " +
-                                    "Google Play Services pada perangkat."
+                                    "Google Play Services pada perangkat.\n" +
+                                    debug
                                 )
                             }
 
@@ -244,7 +298,8 @@ class GoogleAuthPlugin : Plugin() {
                                 call.reject(
                                     "Google Sign-In gagal. " +
                                     "Jenis: $errorType. " +
-                                    "Detail: $errorMessage"
+                                    "Detail: $errorMessage\n" +
+                                    debug
                                 )
                             }
                         }
