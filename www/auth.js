@@ -6,7 +6,7 @@
  * 3. Kode Voucher / Aktivasi Lisensi Premium (non-Play Store)
  * 4. Google Sign-In (Native Capacitor & Web Popup)
  * 5. Google Play Billing (Khusus build Google Play)
- */[span_1](start_span)[span_1](end_span)
+ */
 
 (function (window) {
   'use strict';
@@ -22,7 +22,9 @@
   };
 
   // Inisialisasi Firebase jika library tersedia
-  if (typeof firebase !== 'undefined' && !firebase.apps.length) {
+  if (typeof firebase !== 'undefined' &&
+      (!firebase.apps || !firebase.apps.length) &&
+      typeof firebase.initializeApp === 'function') {
     try {
       firebase.initializeApp(firebaseConfig);
     } catch (e) {
@@ -30,8 +32,20 @@
     }
   }
 
-  var auth = typeof firebase !== 'undefined' ? firebase.auth() : null;
-  var db = typeof firebase !== 'undefined' ? firebase.database() : null;
+  var auth = null;
+  var db = null;
+  if (typeof firebase !== 'undefined') {
+    try {
+      auth = typeof firebase.auth === 'function' ? firebase.auth() : null;
+    } catch (e) {
+      console.warn('Firebase Auth unavailable:', e);
+    }
+    try {
+      db = typeof firebase.database === 'function' ? firebase.database() : null;
+    } catch (e) {
+      console.warn('Firebase Database unavailable:', e);
+    }
+  }
 
   var PLAY_PRODUCT_ID = 'premium_1bulan';
   var PLAY_PREMIUM_DURATION_MS = 31 * 24 * 60 * 60 * 1000;
@@ -285,13 +299,25 @@
   if (auth) {
     var dbRef = null;
     auth.onAuthStateChanged(function (user) {
+      var previousUid = state.user && state.user.uid;
       state.user = user;
       state.authLoaded = true;
+
+      var userChanged = previousUid !== (user && user.uid);
+      if (userChanged) {
+        state.profile = null;
+        recomputeEntitlement(null);
+      } else if (!user) {
+        recomputeEntitlement(null);
+      }
 
       if (dbRef) {
         dbRef.off();
         dbRef = null;
       }
+
+      saveCache();
+      notify();
 
       if (user && db) {
         dbRef = db.ref('users/' + user.uid);
@@ -858,10 +884,12 @@
       // Sinkronkan metadata login ke RTDB (konsisten dengan listener onAuthStateChanged)
       if (firebaseUser && db) {
         try {
-          await db.ref('users/' + firebaseUser.uid).update({
+          db.ref('users/' + firebaseUser.uid).update({
             email: firebaseUser.email || '',
             name: firebaseUser.displayName || (firebaseUser.email ? firebaseUser.email.split('@')[0] : 'Siswa Math315'),
             last_login: Date.now()
+          }).catch(function (dbErr) {
+            console.warn('Sync Google profile DB warn:', dbErr);
           });
         } catch (dbErr) {
           console.warn('Sync Google profile DB warn:', dbErr);
@@ -946,4 +974,4 @@
   };
 
   window.MathAuth = MathAuth;
-})(window);[span_2](start_span)[span_2](end_span)
+})(window);
