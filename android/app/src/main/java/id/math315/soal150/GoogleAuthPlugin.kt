@@ -4,6 +4,7 @@ package id.math315.soal150
 import android.os.CancellationSignal
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
 import androidx.credentials.ClearCredentialStateRequest
 import androidx.credentials.CredentialManager
 import androidx.credentials.CredentialManagerCallback
@@ -30,7 +31,12 @@ import java.util.concurrent.Executor
 @CapacitorPlugin(name = "GoogleAuth")
 class GoogleAuthPlugin : Plugin() {
 
+    companion object {
+        private const val TAG = "Math315GoogleAuth"
+    }
+
     private val mainHandler = Handler(Looper.getMainLooper())
+
     private val mainExecutor = Executor { command ->
         mainHandler.post(command)
     }
@@ -38,8 +44,12 @@ class GoogleAuthPlugin : Plugin() {
     @Volatile
     private var signInInProgress = false
 
+    private val auth: FirebaseAuth
+        get() = FirebaseAuth.getInstance()
+
     private fun userToJson(user: FirebaseUser?): JSObject {
         val res = JSObject()
+
         res.put("signedIn", user != null)
 
         if (user != null) {
@@ -54,29 +64,48 @@ class GoogleAuthPlugin : Plugin() {
     }
 
     private fun webClientId(): String? {
-        val resId = context.resources.getIdentifier(
-            "default_web_client_id",
-            "string",
-            context.packageName
-        )
+        return try {
+            val resId = context.resources.getIdentifier(
+                "default_web_client_id",
+                "string",
+                context.packageName
+            )
 
-        if (resId == 0) return null
-
-        return context.getString(resId).takeIf {
-            it.isNotBlank()
+            if (resId == 0) {
+                null
+            } else {
+                context.getString(resId).trim()
+                    .takeIf {
+                        it.isNotBlank() &&
+                        it.endsWith(".apps.googleusercontent.com")
+                    }
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "Gagal membaca Web Client ID", e)
+            null
         }
     }
 
     @PluginMethod
     fun initialize(call: PluginCall) {
-        call.resolve()
+        val res = JSObject()
+        res.put("initialized", true)
+        res.put("provider", "GoogleAuth")
+        res.put("native", true)
+
+        call.resolve(res)
     }
 
     @PluginMethod
     fun getCurrentUser(call: PluginCall) {
-        call.resolve(
-            userToJson(FirebaseAuth.getInstance().currentUser)
+        val res = userToJson(auth.currentUser)
+        res.put(
+            "status",
+            if (auth.currentUser != null) "signed_in"
+            else "signed_out"
         )
+
+        call.resolve(res)
     }
 
     @PluginMethod
@@ -84,8 +113,19 @@ class GoogleAuthPlugin : Plugin() {
 
         if (signInInProgress) {
             call.reject(
-                "Login Google sedang berlangsung. Tunggu sebentar."
+                "Login Google sedang berlangsung. Tunggu hingga selesai."
             )
+            return
+        }
+
+        val currentActivity = activity
+
+        if (
+            currentActivity == null ||
+            currentActivity.isFinishing ||
+            currentActivity.isDestroyed
+        ) {
+            call.reject("Aktivitas aplikasi tidak tersedia.")
             return
         }
 
@@ -93,29 +133,17 @@ class GoogleAuthPlugin : Plugin() {
 
         if (clientId == null) {
             call.reject(
-                "Web Client ID tidak ditemukan. " +
-                "Periksa google-services.json."
-            )
-            return
-        }
-
-        val currentActivity = activity
-
-        if (currentActivity == null ||
-            currentActivity.isFinishing
-        ) {
-            call.reject(
-                "Aktivitas aplikasi tidak tersedia."
+                "Web Client ID tidak ditemukan atau tidak valid. " +
+                "Periksa google-services.json dan konfigurasi Firebase."
             )
             return
         }
 
         signInInProgress = true
 
-        requestGoogleCredential(
-            call,
-            clientId
-        )
+        Log.d(TAG, "Memulai Google Sign-In")
+
+        requestGoogleCredential(call, clientId)
     }
 
     private fun requestGoogleCredential(
@@ -125,43 +153,48 @@ class GoogleAuthPlugin : Plugin() {
 
         val currentActivity = activity
 
-        if (currentActivity == null ||
-            currentActivity.isFinishing
+        if (
+            currentActivity == null ||
+            currentActivity.isFinishing ||
+            currentActivity.isDestroyed
         ) {
             signInInProgress = false
-            call.reject(
-                "Aktivitas aplikasi tidak tersedia."
-            )
+            call.reject("Aktivitas aplikasi tidak tersedia.")
             return
         }
 
-        val option = GetSignInWithGoogleOption.Builder(
-            clientId
-        ).build()
-
-        val request = GetCredentialRequest.Builder()
-            .addCredentialOption(option)
-            .build()
-
         val manager = CredentialManager.create(context)
+        val cancellationSignal = CancellationSignal()
 
         try {
+
+            val option = GetSignInWithGoogleOption.Builder(
+                clientId
+            ).build()
+
+            val request = GetCredentialRequest.Builder()
+                .addCredentialOption(option)
+                .build()
 
             manager.getCredentialAsync(
                 currentActivity,
                 request,
-                CancellationSignal(),
+                cancellationSignal,
                 mainExecutor,
 
-                object :
-                    CredentialManagerCallback<
-                        GetCredentialResponse,
-                        GetCredentialException
-                    > {
+                object : CredentialManagerCallback<
+                    GetCredentialResponse,
+                    GetCredentialException
+                > {
 
                     override fun onResult(
                         result: GetCredentialResponse
                     ) {
+                        Log.d(
+                            TAG,
+                            "Google credential berhasil diterima"
+                        )
+
                         handleCredential(call, result)
                     }
 
@@ -171,13 +204,28 @@ class GoogleAuthPlugin : Plugin() {
 
                         signInInProgress = false
 
+                        val errorType =
+                            e.javaClass.simpleName
+
+                        val errorMessage =
+                            e.message ?: "Tidak diketahui"
+
+                        Log.e(
+                            TAG,
+                            "Credential Error: $errorType - $errorMessage",
+                            e
+                        )
+
                         when (e) {
 
                             is GetCredentialCancellationException -> {
 
                                 val res = JSObject()
+
                                 res.put("signedIn", false)
                                 res.put("status", "cancelled")
+                                res.put("errorType", errorType)
+                                res.put("message", errorMessage)
 
                                 call.resolve(res)
                             }
@@ -185,19 +233,18 @@ class GoogleAuthPlugin : Plugin() {
                             is NoCredentialException -> {
 
                                 call.reject(
-                                    "Google belum menyediakan akun " +
-                                    "untuk login. Tambahkan akun Google " +
-                                    "melalui dialog login atau Pengaturan HP."
+                                    "Tidak ada kredensial Google yang " +
+                                    "tersedia. Periksa akun Google dan " +
+                                    "Google Play Services pada perangkat."
                                 )
                             }
 
                             else -> {
 
                                 call.reject(
-                                    "Google Sign-In gagal: " +
-                                    (e.message ?: e.type) +
-                                    ". Periksa Google Play Services " +
-                                    "dan konfigurasi OAuth Firebase."
+                                    "Google Sign-In gagal. " +
+                                    "Jenis: $errorType. " +
+                                    "Detail: $errorMessage"
                                 )
                             }
                         }
@@ -208,6 +255,8 @@ class GoogleAuthPlugin : Plugin() {
         } catch (e: Exception) {
 
             signInInProgress = false
+
+            Log.e(TAG, "Gagal menjalankan Credential Manager", e)
 
             call.reject(
                 "Gagal membuka Google Sign-In: " +
@@ -221,53 +270,73 @@ class GoogleAuthPlugin : Plugin() {
         response: GetCredentialResponse
     ) {
 
-        val credential = response.credential
+        try {
 
-        if (
-            credential !is CustomCredential ||
-            credential.type !=
-            GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
-        ) {
+            val credential = response.credential
 
-            signInInProgress = false
+            if (
+                credential !is CustomCredential ||
+                credential.type !=
+                GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
+            ) {
 
-            call.reject(
-                "Jenis kredensial Google tidak dikenali."
-            )
+                signInInProgress = false
 
-            return
-        }
+                call.reject(
+                    "Jenis kredensial Google tidak dikenali."
+                )
 
-        val googleCredential = try {
+                return
+            }
 
-            GoogleIdTokenCredential.createFrom(
-                credential.data
-            )
+            val googleCredential =
+                GoogleIdTokenCredential.createFrom(
+                    credential.data
+                )
+
+            val idToken = googleCredential.idToken
+
+            if (idToken.isBlank()) {
+
+                signInInProgress = false
+
+                call.reject(
+                    "Google tidak mengembalikan ID Token. " +
+                    "Periksa Web Client ID OAuth."
+                )
+
+                return
+            }
+
+            authenticateFirebase(call, idToken)
 
         } catch (e: GoogleIdTokenParsingException) {
 
             signInInProgress = false
 
+            Log.e(TAG, "Google ID Token tidak valid", e)
+
             call.reject(
-                "Token Google tidak valid: ${e.message}"
+                "Gagal membaca Google ID Token: ${e.message}"
             )
 
-            return
-        }
-
-        val idToken = googleCredential.idToken
-
-        if (idToken.isBlank()) {
+        } catch (e: Exception) {
 
             signInInProgress = false
 
-            call.reject(
-                "Google tidak mengembalikan ID Token. " +
-                "Periksa Web Client ID OAuth."
-            )
+            Log.e(TAG, "Kesalahan membaca credential", e)
 
-            return
+            call.reject(
+                "Kesalahan memproses kredensial Google: " +
+                (e.message ?: "Tidak diketahui")
+            )
         }
+    }
+
+    private fun authenticateFirebase(
+        call: PluginCall,
+        idToken: String
+    ) {
 
         val firebaseCredential =
             GoogleAuthProvider.getCredential(
@@ -275,27 +344,36 @@ class GoogleAuthPlugin : Plugin() {
                 null
             )
 
-        FirebaseAuth.getInstance()
-            .signInWithCredential(firebaseCredential)
+        auth.signInWithCredential(firebaseCredential)
             .addOnCompleteListener(mainExecutor) { task ->
 
                 signInInProgress = false
 
                 if (task.isSuccessful) {
 
-                    val res = userToJson(
-                        FirebaseAuth.getInstance().currentUser
-                    )
+                    val user = auth.currentUser
+
+                    if (user == null) {
+                        call.reject(
+                            "Autentikasi berhasil tetapi Firebase User kosong."
+                        )
+                        return@addOnCompleteListener
+                    }
+
+                    val res = userToJson(user)
 
                     res.put("status", "signed_in")
-                    res.put("idToken", idToken)
+                    res.put("provider", "google")
+                    res.put("native", true)
 
                     val authentication = JSObject()
                     authentication.put("idToken", idToken)
 
-                    res.put(
-                        "authentication",
-                        authentication
+                    res.put("authentication", authentication)
+
+                    Log.d(
+                        TAG,
+                        "Firebase Google Login berhasil: ${user.uid}"
                     )
 
                     notifyListeners(
@@ -307,14 +385,21 @@ class GoogleAuthPlugin : Plugin() {
 
                 } else {
 
+                    val exception = task.exception
+
+                    Log.e(
+                        TAG,
+                        "Firebase Authentication gagal",
+                        exception
+                    )
+
                     call.reject(
                         "Login Firebase gagal: " +
                         (
-                            task.exception?.message
+                            exception?.message
                             ?: "Kesalahan tidak diketahui"
                         ) +
-                        ". Pastikan provider Google aktif " +
-                        "di Firebase Authentication."
+                        ". Periksa Google provider dan konfigurasi OAuth."
                     )
                 }
             }
@@ -323,52 +408,77 @@ class GoogleAuthPlugin : Plugin() {
     @PluginMethod
     fun signOut(call: PluginCall) {
 
-        FirebaseAuth.getInstance().signOut()
+        auth.signOut()
 
-        val manager = CredentialManager.create(context)
+        val res = userToJson(null)
+        res.put("status", "signed_out")
 
-        manager.clearCredentialStateAsync(
-            ClearCredentialStateRequest(),
-            CancellationSignal(),
-            mainExecutor,
+        // Firebase sudah logout.
+        // Credential Manager hanya membersihkan status kredensial.
 
-            object :
-                CredentialManagerCallback<
+        try {
+
+            val manager = CredentialManager.create(context)
+
+            manager.clearCredentialStateAsync(
+                ClearCredentialStateRequest(),
+                CancellationSignal(),
+                mainExecutor,
+
+                object : CredentialManagerCallback<
                     Void?,
                     ClearCredentialException
                 > {
 
-                override fun onResult(result: Void?) {
+                    override fun onResult(result: Void?) {
 
-                    val res = userToJson(null)
-                    res.put("status", "signed_out")
+                        Log.d(
+                            TAG,
+                            "Credential state berhasil dibersihkan"
+                        )
 
-                    notifyListeners(
-                        "authStateChanged",
-                        res
-                    )
+                        notifyListeners(
+                            "authStateChanged",
+                            res
+                        )
 
-                    call.resolve(res)
+                        call.resolve(res)
+                    }
+
+                    override fun onError(
+                        e: ClearCredentialException
+                    ) {
+
+                        Log.w(
+                            TAG,
+                            "Credential cleanup gagal, Firebase tetap logout",
+                            e
+                        )
+
+                        notifyListeners(
+                            "authStateChanged",
+                            res
+                        )
+
+                        call.resolve(res)
+                    }
                 }
+            )
 
-                override fun onError(
-                    e: ClearCredentialException
-                ) {
+        } catch (e: Exception) {
 
-                    // Firebase tetap logout meskipun
-                    // pembersihan Credential Manager gagal.
+            Log.w(
+                TAG,
+                "Gagal membersihkan Credential Manager",
+                e
+            )
 
-                    val res = userToJson(null)
-                    res.put("status", "signed_out")
+            notifyListeners(
+                "authStateChanged",
+                res
+            )
 
-                    notifyListeners(
-                        "authStateChanged",
-                        res
-                    )
-
-                    call.resolve(res)
-                }
-            }
-        )
+            call.resolve(res)
+        }
     }
 }
