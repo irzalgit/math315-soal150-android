@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -222,6 +221,11 @@ h2{
  cursor:pointer;
 }
 
+.btn:disabled{
+ opacity:.65;
+ cursor:not-allowed;
+}
+
 .sd .btn{background:#16965b}
 
 .play-card{
@@ -246,6 +250,21 @@ h2{
  line-height:1.6;
  color:#718096;
  margin:12px 0 0;
+}
+
+.google-btn{
+ background:#4285f4;
+ color:white;
+}
+
+.native-btn{
+ background:#16a34a;
+ color:white;
+}
+
+.native-actions{
+ display:grid;
+ gap:10px;
 }
 
 footer{
@@ -362,9 +381,7 @@ footer{
 <section class="card">
 
  <div class="card-top">
-  <div class="emoji" style="background:#e6f7f5">
-   📄
-  </div>
+  <div class="emoji" style="background:#e6f7f5">📄</div>
 
   <div>
    <h2>Soal TKA SMP (Diknas)</h2>
@@ -414,8 +431,7 @@ footer{
          style="border:2px solid #16a34a;">
 
  <div class="card-top">
-  <div class="emoji"
-       style="background:#dcfce7;">
+  <div class="emoji" style="background:#dcfce7;">
    📱
   </div>
 
@@ -431,12 +447,23 @@ footer{
   10 SOAL MATEMATIKA SEDERHANA
  </div>
 
- <button class="btn"
-         type="button"
-         style="background:#16a34a;"
-         onclick="bukaSoalSmpNative()">
-  MULAI SOAL NATIVE KOTLIN →
- </button>
+ <div class="native-actions">
+
+  <button class="btn google-btn"
+          id="btnGoogleSmpNative"
+          type="button"
+          onclick="loginGoogleSmpNative()">
+   🔵 LOGIN DENGAN AKUN GOOGLE
+  </button>
+
+  <button class="btn native-btn"
+          id="btnStartSmpNative"
+          type="button"
+          onclick="bukaSoalSmpNative()">
+   MULAI SOAL NATIVE KOTLIN →
+  </button>
+
+ </div>
 
 </section>
 
@@ -467,10 +494,7 @@ footer{
          style="border:2px solid #c0392b;">
 
  <div class="card-top">
-  <div class="emoji"
-       style="background:#fdecea;">
-   🏛️
-  </div>
+  <div class="emoji" style="background:#fdecea;">🏛️</div>
 
   <div>
    <h2>Latihan CPNS</h2>
@@ -497,10 +521,7 @@ footer{
          style="border:2px solid #2f5bea;">
 
  <div class="card-top">
-  <div class="emoji"
-       style="background:#e9efff;">
-   🎓
-  </div>
+  <div class="emoji" style="background:#e9efff;">🎓</div>
 
   <div>
    <h2>Latihan UTBK</h2>
@@ -541,8 +562,6 @@ MathAuth.onStateChange(function(st) {
 
  var isPlay = !!st.isPlayStore;
 
- /* TAMPILKAN BILLING HANYA PADA APLIKASI PLAY STORE */
-
  var playBillingCard =
   document.getElementById('playBillingCard');
 
@@ -560,8 +579,6 @@ MathAuth.onStateChange(function(st) {
      : 'Berlangganan Premium 1 bulan melalui Google Play. Harga final ditampilkan langsung oleh Google Play sebelum pembayaran.';
   }
  }
-
- /* STATUS AKUN */
 
  if (st.user || st.isPremium) {
 
@@ -677,6 +694,56 @@ MathAuth.onStateChange(function(st) {
 
 
 /* =====================================================
+   LOGIN GOOGLE KHUSUS CARD SMP NATIVE KOTLIN
+===================================================== */
+
+async function loginGoogleSmpNative() {
+
+ var btn = document.getElementById('btnGoogleSmpNative');
+
+ if (!window.MathAuth) {
+  alert('Sistem login belum siap. Silakan coba kembali.');
+  return;
+ }
+
+ if (typeof MathAuth.loginWithGoogle !== 'function') {
+  alert('Fungsi login Google tidak ditemukan di auth.js.');
+  return;
+ }
+
+ try {
+
+  btn.disabled = true;
+  btn.textContent = '⏳ MENGHUBUNGKAN KE GOOGLE...';
+
+  var user = await MathAuth.loginWithGoogle();
+
+  if (user) {
+
+   alert(
+    'Login Google berhasil. Silakan mulai Soal SMP Native Kotlin.'
+   );
+
+  }
+
+ } catch(err) {
+
+  alert(
+   'Login Google gagal: ' +
+   (err && err.message ? err.message : err)
+  );
+
+ } finally {
+
+  btn.disabled = false;
+  btn.textContent = '🔵 LOGIN DENGAN AKUN GOOGLE';
+
+ }
+
+}
+
+
+/* =====================================================
    GOOGLE PLAY BILLING
 ===================================================== */
 
@@ -734,9 +801,7 @@ async function bukaUpgradePlay() {
 function logoutConfirm() {
 
  if (confirm('Yakin ingin keluar dari akun?')) {
-
   MathAuth.logout();
-
  }
 
 }
@@ -751,26 +816,20 @@ async function bukaSoalKotlin() {
  var auth = window.MathAuth;
 
  if (!auth) {
-
   alert('Sistem login belum siap.');
   return;
-
  }
 
  var state = auth.getState();
 
  if (!state.authLoaded) {
-
   alert('Mohon tunggu, sedang memeriksa akun.');
   return;
-
  }
 
  if (!state.user) {
-
   alert('Silakan login terlebih dahulu.');
   return;
-
  }
 
  try {
@@ -807,26 +866,24 @@ async function bukaSoalSmpNative() {
  var auth = window.MathAuth;
 
  if (!auth) {
-
   alert('Sistem login belum siap.');
   return;
-
  }
 
  var state = auth.getState();
 
  if (!state.authLoaded) {
-
   alert('Mohon tunggu, sedang memeriksa akun.');
   return;
-
  }
 
  if (!state.user) {
 
-  alert('Silakan login terlebih dahulu.');
-  return;
+  alert(
+   'Silakan login menggunakan tombol LOGIN DENGAN AKUN GOOGLE pada card ini.'
+  );
 
+  return;
  }
 
  try {
