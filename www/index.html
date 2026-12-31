@@ -15,12 +15,14 @@
 
 <style>
 *{box-sizing:border-box}
+
 body{
  margin:0;
  font-family:Arial,sans-serif;
  background:#f1f5fb;
  color:#183153;
 }
+
 header{
  background:linear-gradient(135deg,#102b50,#1766a5);
  color:white;
@@ -28,13 +30,16 @@ header{
  padding:40px 20px 48px;
  border-radius:0 0 28px 28px;
 }
+
 .logo{
  font-size:13px;
  letter-spacing:3px;
  font-weight:bold;
  color:#a9d8ff;
 }
+
 h1{font-size:28px;margin:14px 0 8px}
+
 header p{
  font-size:14px;
  line-height:1.5;
@@ -42,11 +47,13 @@ header p{
  margin:0 auto;
  max-width:480px;
 }
+
 main{
  max-width:650px;
  margin:-24px auto 0;
  padding:0 18px 35px;
 }
+
 .auth-status-card{
  background:white;
  border-radius:18px;
@@ -60,120 +67,192 @@ main{
  flex-wrap:wrap;
  gap:12px;
 }
-.auth-left{display:flex;align-items:center;gap:12px}
+
+.auth-left{
+ display:flex;
+ align-items:center;
+ gap:12px;
+}
+
 .auth-avatar{
- width:42px;height:42px;border-radius:12px;
+ width:42px;
+ height:42px;
+ border-radius:12px;
  background:#e8f3ff;
- display:flex;align-items:center;
- justify-content:center;font-size:22px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ font-size:22px;
 }
+
 .auth-title{
- font-size:14px;font-weight:bold;
- color:#102b50;margin-bottom:2px;
+ font-size:14px;
+ font-weight:bold;
+ color:#102b50;
+ margin-bottom:2px;
 }
+
 .auth-sub{
- font-size:12px;color:#61748d;
- display:flex;align-items:center;gap:6px;
+ font-size:12px;
+ color:#61748d;
+ display:flex;
+ align-items:center;
+ gap:6px;
+ flex-wrap:wrap;
 }
+
 .badge-status{
- display:inline-block;padding:2px 8px;
- border-radius:12px;font-size:11px;font-weight:bold;
+ display:inline-block;
+ padding:2px 8px;
+ border-radius:12px;
+ font-size:11px;
+ font-weight:bold;
 }
-.badge-prem{background:#fff3cd;color:#856404}
-.badge-reg{background:#e2eaf4;color:#2d4360}
-.auth-actions{display:flex;align-items:center;gap:8px}
+
+.badge-prem{
+ background:#fff3cd;
+ color:#856404;
+}
+
+.badge-reg{
+ background:#e2eaf4;
+ color:#2d4360;
+}
+
+.auth-actions{
+ display:flex;
+ align-items:center;
+ gap:8px;
+ flex-wrap:wrap;
+}
+
 .btn-auth{
- display:inline-block;padding:8px 14px;
- font-size:12.5px;font-weight:bold;
- border-radius:10px;text-decoration:none;
- border:none;cursor:pointer;
+ display:inline-block;
+ padding:8px 14px;
+ font-size:12.5px;
+ font-weight:bold;
+ border-radius:10px;
+ text-decoration:none;
+ border:none;
+ cursor:pointer;
 }
-.btn-auth-primary{background:#1766a5;color:white}
-.btn-auth-gold{background:#e69500;color:white}
-.btn-auth-outline{background:#f0f4f9;color:#475b75}
+
+.btn-auth-primary{
+ background:#1766a5;
+ color:white;
+}
+
+.btn-auth-gold{
+ background:#e69500;
+ color:white;
+}
+
+.btn-auth-outline{
+ background:#f0f4f9;
+ color:#475b75;
+}
 
 .intro{
- text-align:center;font-size:16px;
- font-weight:bold;margin:24px 0 16px;
- color:#354a67;letter-spacing:.5px;
+ text-align:center;
+ font-size:16px;
+ font-weight:bold;
+ margin:24px 0 16px;
+ color:#354a67;
+ letter-spacing:.5px;
 }
+
 .card{
- background:white;border-radius:20px;
- padding:24px;margin-bottom:18px;
+ background:white;
+ border-radius:20px;
+ padding:24px;
+ margin-bottom:18px;
  box-shadow:0 5px 20px #18315312;
  border:1px solid #e4ebf4;
 }
-.card-top{display:flex;align-items:center;gap:16px}
-.emoji{
- width:65px;height:65px;border-radius:17px;
- display:flex;align-items:center;
- justify-content:center;font-size:34px;
- background:#e8f3ff;
-}
-.sd .emoji{background:#e7f8ed}
-h2{margin:0 0 8px;font-size:22px}
-.desc{color:#718096;font-size:14px}
-.count{
- font-size:14px;font-weight:bold;
- margin:20px 0;color:#1766a5;
-}
-.btn{
- display:block;width:100%;text-decoration:none;
- text-align:center;background:#1766a5;
- color:white;padding:15px;border-radius:12px;
- font-weight:bold;font-size:15px;
- border:0;cursor:pointer;
-}
-.sd .btn{background:#16965b}
 
-/* PANDUAN UNDUH */
-.download-guide{
- background:#eaf4ff;
- border:1px solid #b9d8f5;
- border-radius:18px;
- padding:20px;
- margin-bottom:20px;
- color:#183153;
+.card-top{
+ display:flex;
+ align-items:center;
+ gap:16px;
 }
-.download-guide h2{
- font-size:19px;
+
+.emoji{
+ width:65px;
+ height:65px;
+ border-radius:17px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ font-size:34px;
+ background:#e8f3ff;
+ flex-shrink:0;
+}
+
+.sd .emoji{background:#e7f8ed}
+
+h2{
  margin:0 0 8px;
+ font-size:22px;
 }
-.download-guide p{
- font-size:13px;
- line-height:1.6;
- margin:8px 0;
- color:#405875;
+
+.desc{
+ color:#718096;
+ font-size:14px;
 }
-.download-guide ol{
- padding-left:22px;
- margin:10px 0 14px;
+
+.count{
+ font-size:14px;
+ font-weight:bold;
+ margin:20px 0;
+ color:#1766a5;
 }
-.download-guide li{
- font-size:13px;
- line-height:1.65;
- margin:5px 0;
-}
-.download-btn{
+
+.btn{
  display:block;
  width:100%;
- padding:14px 16px;
- border-radius:12px;
- background:#1766a5;
- color:#fff;
  text-decoration:none;
  text-align:center;
+ background:#1766a5;
+ color:white;
+ padding:15px;
+ border-radius:12px;
  font-weight:bold;
  font-size:15px;
+ border:0;
+ cursor:pointer;
 }
-.download-note{
- font-size:12px!important;
- color:#526a86!important;
- margin-top:10px!important;
+
+.sd .btn{background:#16965b}
+
+.play-card{
+ border:2px solid #e69500;
 }
+
+.play-card .emoji{
+ background:#fff4d6;
+}
+
+.play-card .count{
+ color:#b77900;
+}
+
+.play-btn{
+ background:#e69500;
+ color:white;
+}
+
+.play-note{
+ font-size:12px;
+ line-height:1.6;
+ color:#718096;
+ margin:12px 0 0;
+}
+
 footer{
- text-align:center;color:#8290a3;
- font-size:12px;padding:20px;
+ text-align:center;
+ color:#8290a3;
+ font-size:12px;
+ padding:20px;
 }
 </style>
 </head>
@@ -183,191 +262,262 @@ footer{
 <header>
  <div class="logo">MATH315</div>
  <h1>PORTAL MATEMATIKA</h1>
- <p>Belajar, Berlatih, dan Kuasai Matematika.<br>
- Pilih jenjang pendidikanmu untuk mulai belajar.</p>
+ <p>
+  Belajar, Berlatih, dan Kuasai Matematika.<br>
+  Pilih jenjang pendidikanmu untuk mulai belajar.
+ </p>
 </header>
 
 <main>
 
 <!-- STATUS AKUN -->
 <div class="auth-status-card" id="authStatusCard">
+
  <div class="auth-left">
   <div class="auth-avatar" id="authAvatar">👤</div>
+
   <div>
-   <div class="auth-title" id="authTitle">Memeriksa Akun...</div>
-   <div class="auth-sub" id="authSub">Silakan tunggu sebentar</div>
+   <div class="auth-title" id="authTitle">
+    Memeriksa Akun...
+   </div>
+
+   <div class="auth-sub" id="authSub">
+    Silakan tunggu sebentar
+   </div>
   </div>
  </div>
+
  <div class="auth-actions" id="authActions">
   <a href="login.html?redirect=index.html"
-     class="btn-auth btn-auth-primary">🔑 Masuk / Daftar</a>
+     class="btn-auth btn-auth-primary">
+   🔑 Masuk / Daftar
+  </a>
  </div>
+
 </div>
 
-<!-- PANDUAN UNDUH APK -->
-<section class="download-guide">
- <h2>📲 Unduh Aplikasi Math315</h2>
+<!-- GOOGLE PLAY BILLING -->
+<section class="card play-card"
+         id="playBillingCard"
+         style="display:none;">
 
- <p>
- Gunakan browser Google Chrome agar proses pengunduhan
- dan pemasangan aplikasi berjalan lancar.
+ <div class="card-top">
+  <div class="emoji">⭐</div>
+
+  <div>
+   <h2>Math315 Premium</h2>
+   <div class="desc">
+    Langganan resmi melalui Google Play
+   </div>
+  </div>
+ </div>
+
+ <div class="count">
+  PREMIUM 1 BULAN · GOOGLE PLAY
+ </div>
+
+ <p class="desc"
+    id="playBillingDescription"
+    style="line-height:1.6;margin:0 0 16px;">
+  Berlangganan Math315 Premium melalui Google Play.
  </p>
 
- <a class="download-btn"
-    href="https://github.com/irzalgit/math315-soal150-android/releases/latest"
-    target="_blank"
-    rel="noopener noreferrer">
-  ⬇️ UNDUH APK MATH315
- </a>
+ <button class="btn play-btn"
+         type="button"
+         onclick="bukaUpgradePlay()">
+  ⭐ LIHAT PEMBAYARAN GOOGLE PLAY
+ </button>
 
- <p><strong>Jika halaman dibuka dari TikTok atau aplikasi lain:</strong></p>
-
- <ol>
-  <li>
-   Tekan ikon <strong>tiga titik (⋮)</strong>
-   di pojok kanan atas.
-  </li>
-  <li>
-   Pilih <strong>Buka di browser</strong>
-   atau <strong>Open in browser</strong>.
-  </li>
-  <li>
-   Selanjutnya tekan ikon <strong>Chrome</strong>
-   untuk membuka halaman melalui Google Chrome.
-  </li>
-  <li>
-   Setelah terbuka di Chrome, tekan kembali
-   tombol <strong>UNDUH APK MATH315</strong>.
-  </li>
-  <li>
-   Pada halaman GitHub Releases, pilih file APK
-   terbaru untuk mengunduh aplikasi.
-  </li>
- </ol>
-
- <p class="download-note">
- Catatan: Pastikan file APK berasal dari rilis resmi Math315.
- Jika Android meminta izin pemasangan aplikasi dari sumber ini,
- periksa keamanan file sebelum melanjutkan.
+ <p class="play-note">
+  Harga ditampilkan langsung oleh Google Play.
+  Pembelian dan pemulihan transaksi diproses melalui
+  layanan Google Play.
  </p>
+
 </section>
 
 <div class="intro">PILIH MATERI BELAJAR</div>
 
 <!-- CARD SD -->
 <section class="card sd">
+
  <div class="card-top">
   <div class="emoji">📗</div>
+
   <div>
    <h2>Matematika SD</h2>
    <div class="desc">SD / MI · Kelas 6</div>
   </div>
  </div>
+
  <div class="count">120 SOAL LATIHAN</div>
- <a class="btn" href="soalsd.html">MULAI BELAJAR SD →</a>
+
+ <a class="btn" href="soalsd.html">
+  MULAI BELAJAR SD →
+ </a>
+
 </section>
 
 <!-- CARD TKA SMP -->
 <section class="card">
+
  <div class="card-top">
-  <div class="emoji" style="background:#e6f7f5">📄</div>
+  <div class="emoji" style="background:#e6f7f5">
+   📄
+  </div>
+
   <div>
    <h2>Soal TKA SMP (Diknas)</h2>
    <div class="desc">SMP / MTs · Latihan TKA</div>
   </div>
  </div>
+
  <div class="count" style="color:#0d9488">
   SOAL &amp; PEMBAHASAN DIKNAS
  </div>
- <a class="btn" style="background:#0d9488"
+
+ <a class="btn"
+    style="background:#0d9488"
     href="smpdiknasdoc.html">
   MULAI TKA SMP (DIKNAS) →
  </a>
+
 </section>
 
 <!-- CARD SMP KOTLIN LAMA -->
-<section class="card" style="border:2px solid #1766a5;">
+<section class="card"
+         style="border:2px solid #1766a5;">
+
  <div class="card-top">
   <div class="emoji">📱</div>
+
   <div>
    <h2>Matematika SMP Kotlin</h2>
    <div class="desc">Android Native · Kelas 9</div>
   </div>
  </div>
- <div class="count">LATIHAN SOAL VERSI KOTLIN</div>
- <button class="btn" type="button" onclick="bukaSoalKotlin()">
+
+ <div class="count">
+  LATIHAN SOAL VERSI KOTLIN
+ </div>
+
+ <button class="btn"
+         type="button"
+         onclick="bukaSoalKotlin()">
   MULAI SOAL KOTLIN →
  </button>
+
 </section>
 
 <!-- CARD SMP NATIVE KOTLIN -->
-<section class="card" style="border:2px solid #16a34a;">
+<section class="card"
+         style="border:2px solid #16a34a;">
+
  <div class="card-top">
-  <div class="emoji" style="background:#dcfce7;">📱</div>
+  <div class="emoji"
+       style="background:#dcfce7;">
+   📱
+  </div>
+
   <div>
    <h2>Soal SMP Native Kotlin</h2>
-   <div class="desc">Full Android Native · Tanpa WebView</div>
+   <div class="desc">
+    Full Android Native · Tanpa WebView
+   </div>
   </div>
  </div>
+
  <div class="count" style="color:#16a34a;">
   10 SOAL MATEMATIKA SEDERHANA
  </div>
- <button class="btn" type="button"
+
+ <button class="btn"
+         type="button"
          style="background:#16a34a;"
          onclick="bukaSoalSmpNative()">
   MULAI SOAL NATIVE KOTLIN →
  </button>
+
 </section>
 
 <!-- CARD SMA -->
 <section class="card">
+
  <div class="card-top">
   <div class="emoji">📘</div>
+
   <div>
    <h2>Latihan TKA SMA</h2>
    <div class="desc">SMA / MA · Persiapan TKA</div>
   </div>
  </div>
- <div class="count">150–155 SOAL LATIHAN</div>
+
+ <div class="count">
+  150–155 SOAL LATIHAN
+ </div>
+
  <a class="btn" href="soal_sma.html">
   MULAI LATIHAN TKA SMA →
  </a>
+
 </section>
 
 <!-- CARD CPNS -->
-<section class="card" style="border:2px solid #c0392b;">
+<section class="card"
+         style="border:2px solid #c0392b;">
+
  <div class="card-top">
-  <div class="emoji" style="background:#fdecea;">🏛️</div>
+  <div class="emoji"
+       style="background:#fdecea;">
+   🏛️
+  </div>
+
   <div>
    <h2>Latihan CPNS</h2>
-   <div class="desc">Seleksi CPNS · TWK, TIU, TKP</div>
+   <div class="desc">
+    Seleksi CPNS · TWK, TIU, TKP
+   </div>
   </div>
  </div>
+
  <div class="count" style="color:#c0392b;">
   SOAL LATIHAN CPNS TERBARU
  </div>
- <a class="btn" style="background:#c0392b;"
+
+ <a class="btn"
+    style="background:#c0392b;"
     href="cpnsbaru1.html">
   MULAI LATIHAN CPNS →
  </a>
+
 </section>
 
 <!-- CARD UTBK -->
-<section class="card" style="border:2px solid #2f5bea;">
+<section class="card"
+         style="border:2px solid #2f5bea;">
+
  <div class="card-top">
-  <div class="emoji" style="background:#e9efff;">🎓</div>
+  <div class="emoji"
+       style="background:#e9efff;">
+   🎓
+  </div>
+
   <div>
    <h2>Latihan UTBK</h2>
    <div class="desc">UTBK-SNBT · 7 Subtes</div>
   </div>
  </div>
+
  <div class="count" style="color:#2f5bea;">
   160 SOAL PREDIKSI UTBK
  </div>
- <a class="btn" style="background:#2f5bea;"
+
+ <a class="btn"
+    style="background:#2f5bea;"
     href="utbk1.html">
   MULAI LATIHAN UTBK →
  </a>
+
 </section>
 
 </main>
@@ -377,184 +527,397 @@ footer{
 </footer>
 
 <script>
-/* STATUS LOGIN */
+
+/* =====================================================
+   STATUS LOGIN DAN PREMIUM
+===================================================== */
+
 MathAuth.onStateChange(function(st) {
+
  var avatar = document.getElementById('authAvatar');
  var title = document.getElementById('authTitle');
  var sub = document.getElementById('authSub');
  var actions = document.getElementById('authActions');
+
  var isPlay = !!st.isPlayStore;
 
+ /* TAMPILKAN BILLING HANYA PADA APLIKASI PLAY STORE */
+
+ var playBillingCard =
+  document.getElementById('playBillingCard');
+
+ var playBillingDescription =
+  document.getElementById('playBillingDescription');
+
+ if (playBillingCard) {
+  playBillingCard.style.display =
+   isPlay ? 'block' : 'none';
+
+  if (playBillingDescription) {
+   playBillingDescription.textContent =
+    st.isPremium
+     ? 'Premium Anda terdeteksi aktif. Anda dapat memeriksa atau memulihkan pembelian melalui Google Play.'
+     : 'Berlangganan Premium 1 bulan melalui Google Play. Harga final ditampilkan langsung oleh Google Play sebelum pembayaran.';
+  }
+ }
+
+ /* STATUS AKUN */
+
  if (st.user || st.isPremium) {
+
   avatar.textContent = st.isPremium ? '👑' : '🎓';
-  title.textContent = 'Halo, ' + MathAuth.getUserName();
+
+  title.textContent =
+   'Halo, ' + MathAuth.getUserName();
 
   if (st.isPremium) {
+
    var expStr = st.premiumUntil
-    ? ' · s/d ' + new Date(st.premiumUntil).toLocaleDateString(
-       'id-ID',{day:'numeric',month:'short'})
+    ? ' · s/d ' +
+      new Date(st.premiumUntil).toLocaleDateString(
+       'id-ID',
+       {day:'numeric',month:'short'}
+      )
     : '';
 
    sub.innerHTML =
-    '<span class="badge-status badge-prem">👑 Premium Aktif' +
-    expStr + '</span>';
+    '<span class="badge-status badge-prem">' +
+    '👑 Premium Aktif' +
+    expStr +
+    '</span>';
 
    if (st.user) {
+
     actions.innerHTML =
-     '<button type="button" class="btn-auth btn-auth-outline" onclick="logoutConfirm()">Keluar</button>';
+     '<button type="button" ' +
+     'class="btn-auth btn-auth-outline" ' +
+     'onclick="logoutConfirm()">' +
+     'Keluar</button>';
+
    } else {
+
     actions.innerHTML =
-     '<a href="login.html?redirect=index.html" class="btn-auth btn-auth-primary">🔑 Masuk Akun</a>';
+     '<a href="login.html?redirect=index.html" ' +
+     'class="btn-auth btn-auth-primary">' +
+     '🔑 Masuk Akun</a>';
+
    }
 
   } else if (isPlay) {
+
    sub.innerHTML =
-    '<span class="badge-status badge-reg">Akun Reguler</span>';
+    '<span class="badge-status badge-reg">' +
+    'Akun Reguler</span>';
 
    actions.innerHTML =
-    '<button type="button" class="btn-auth btn-auth-gold" onclick="bukaUpgradePlay()">⭐ Upgrade Premium</button>' +
-    '<button type="button" class="btn-auth btn-auth-outline" onclick="logoutConfirm()">Keluar</button>';
+    '<button type="button" ' +
+    'class="btn-auth btn-auth-gold" ' +
+    'onclick="bukaUpgradePlay()">' +
+    '⭐ Upgrade Premium</button>' +
+
+    '<button type="button" ' +
+    'class="btn-auth btn-auth-outline" ' +
+    'onclick="logoutConfirm()">' +
+    'Keluar</button>';
 
   } else {
+
    sub.innerHTML =
-    '<span class="badge-status badge-reg">Akun Reguler</span> ' +
-    '<a href="login.html?tab=tab-voucher&redirect=index.html" style="font-size:12px;color:#1766a5;text-decoration:none;">(Punya Voucher?)</a>';
+    '<span class="badge-status badge-reg">' +
+    'Akun Reguler</span> ' +
+
+    '<a href="login.html?tab=tab-voucher&redirect=index.html" ' +
+    'style="font-size:12px;color:#1766a5;text-decoration:none;">' +
+    '(Punya Voucher?)</a>';
 
    actions.innerHTML =
-    '<a href="login.html?tab=tab-voucher&redirect=index.html" class="btn-auth btn-auth-gold">🎫 Voucher</a>' +
-    '<button type="button" class="btn-auth btn-auth-outline" onclick="logoutConfirm()">Keluar</button>';
+    '<a href="login.html?tab=tab-voucher&redirect=index.html" ' +
+    'class="btn-auth btn-auth-gold">' +
+    '🎫 Voucher</a>' +
+
+    '<button type="button" ' +
+    'class="btn-auth btn-auth-outline" ' +
+    'onclick="logoutConfirm()">' +
+    'Keluar</button>';
+
   }
 
  } else {
+
   avatar.textContent = '🔒';
   title.textContent = 'Belum Masuk';
-  sub.innerHTML = 'Masuk untuk membuka seluruh pembahasan';
+
+  sub.innerHTML =
+   'Masuk untuk membuka seluruh pembahasan';
 
   if (isPlay) {
+
    actions.innerHTML =
-    '<a href="login.html?redirect=index.html" class="btn-auth btn-auth-primary">🔑 Masuk / Daftar</a>' +
-    '<button type="button" class="btn-auth btn-auth-gold" onclick="bukaUpgradePlay()">⭐ Premium</button>';
+    '<a href="login.html?redirect=index.html" ' +
+    'class="btn-auth btn-auth-primary">' +
+    '🔑 Masuk / Daftar</a>' +
+
+    '<button type="button" ' +
+    'class="btn-auth btn-auth-gold" ' +
+    'onclick="bukaUpgradePlay()">' +
+    '⭐ Premium</button>';
+
   } else {
+
    actions.innerHTML =
-    '<a href="login.html?redirect=index.html" class="btn-auth btn-auth-primary">🔑 Masuk / Daftar</a>';
+    '<a href="login.html?redirect=index.html" ' +
+    'class="btn-auth btn-auth-primary">' +
+    '🔑 Masuk / Daftar</a>';
+
   }
+
  }
+
 });
 
-function bukaUpgradePlay() {
- if (typeof MathAuth !== 'undefined' &&
-     typeof MathAuth.openPlayPurchaseSheet === 'function') {
-  MathAuth.openPlayPurchaseSheet({
+
+/* =====================================================
+   GOOGLE PLAY BILLING
+===================================================== */
+
+async function bukaUpgradePlay() {
+
+ try {
+
+  if (
+   typeof MathAuth === 'undefined' ||
+   typeof MathAuth.openPlayPurchaseSheet !== 'function'
+  ) {
+
+   throw new Error(
+    'Layanan Google Play Billing belum siap.'
+   );
+
+  }
+
+  var info = await MathAuth.getBuildInfo();
+
+  if (!info || !info.isPlayStore) {
+
+   throw new Error(
+    'Pembayaran Google Play hanya tersedia pada aplikasi Math315 versi Play Store.'
+   );
+
+  }
+
+  await MathAuth.openPlayPurchaseSheet({
+
    productId:'premium_1bulan',
-   productName:'Langganan Math315 Premium (1 Bulan)'
+
+   productName:
+    'Langganan Math315 Premium (1 Bulan)'
+
   });
+
+ } catch(err) {
+
+  alert(
+   err && err.message
+    ? err.message
+    : 'Tidak dapat membuka Google Play Billing.'
+  );
+
  }
+
 }
+
+
+/* =====================================================
+   LOGOUT
+===================================================== */
 
 function logoutConfirm() {
+
  if (confirm('Yakin ingin keluar dari akun?')) {
+
   MathAuth.logout();
+
  }
+
 }
 
-/* CARD SMP KOTLIN LAMA */
+
+/* =====================================================
+   CARD SMP KOTLIN LAMA
+===================================================== */
+
 async function bukaSoalKotlin() {
+
  var auth = window.MathAuth;
 
  if (!auth) {
+
   alert('Sistem login belum siap.');
   return;
+
  }
 
  var state = auth.getState();
 
  if (!state.authLoaded) {
+
   alert('Mohon tunggu, sedang memeriksa akun.');
   return;
+
  }
 
  if (!state.user) {
+
   alert('Silakan login terlebih dahulu.');
   return;
+
  }
 
  try {
+
   var idToken = await auth.getIdToken();
 
   await window.Capacitor.Plugins.SoalKotlin.open({
+
    uid:state.user.uid,
+
    idToken:idToken,
+
    isPremium:state.isPremium === true,
+
    premiumUntil:state.premiumUntil || 0
+
   });
 
  } catch(e) {
+
   alert('Gagal membuka soal: ' + e.message);
+
  }
+
 }
 
-/* CARD BARU SMP NATIVE KOTLIN */
+
+/* =====================================================
+   CARD BARU SMP NATIVE KOTLIN
+===================================================== */
+
 async function bukaSoalSmpNative() {
+
  var auth = window.MathAuth;
 
  if (!auth) {
+
   alert('Sistem login belum siap.');
   return;
+
  }
 
  var state = auth.getState();
 
  if (!state.authLoaded) {
+
   alert('Mohon tunggu, sedang memeriksa akun.');
   return;
+
  }
 
  if (!state.user) {
+
   alert('Silakan login terlebih dahulu.');
   return;
+
  }
 
  try {
+
   var idToken = await auth.getIdToken();
 
-  if (!window.Capacitor ||
-      !window.Capacitor.Plugins ||
-      !window.Capacitor.Plugins.SoalSmpNative) {
-   throw new Error('Plugin Soal SMP Native belum terpasang.');
+  if (
+   !window.Capacitor ||
+   !window.Capacitor.Plugins ||
+   !window.Capacitor.Plugins.SoalSmpNative
+  ) {
+
+   throw new Error(
+    'Plugin Soal SMP Native belum terpasang.'
+   );
+
   }
 
   await window.Capacitor.Plugins.SoalSmpNative.open({
+
    uid:state.user.uid,
+
    idToken:idToken,
+
    isPremium:state.isPremium === true,
+
    premiumUntil:state.premiumUntil || 0
+
   });
 
  } catch(e) {
-  alert('Gagal membuka Soal SMP Native: ' + e.message);
+
+  alert(
+   'Gagal membuka Soal SMP Native: ' + e.message
+  );
+
  }
+
 }
 
-/* MATH315 PAYMENT DEEP LINK */
+
+/* =====================================================
+   MATH315 PAYMENT DEEP LINK
+===================================================== */
+
 (function registerPaymentDeepLink() {
- var appPlugin = window.Capacitor &&
+
+ var appPlugin =
+  window.Capacitor &&
   window.Capacitor.Plugins &&
   window.Capacitor.Plugins.App;
 
- if (!appPlugin || typeof appPlugin.addListener !== 'function') {
-  console.warn('Capacitor App plugin belum tersedia.');
+ if (
+  !appPlugin ||
+  typeof appPlugin.addListener !== 'function'
+ ) {
+
+  console.warn(
+   'Capacitor App plugin belum tersedia.'
+  );
+
   return;
+
  }
 
- appPlugin.addListener('appUrlOpen', function(event) {
-  var url = event && event.url ? event.url : '';
+ appPlugin.addListener(
+  'appUrlOpen',
+  function(event) {
 
-  if (url.indexOf('math315://payment-success') === 0) {
-   console.log('Kembali dari pembayaran Faspay.');
-   window.location.reload();
+   var url =
+    event && event.url
+     ? event.url
+     : '';
+
+   if (
+    url.indexOf('math315://payment-success') === 0
+   ) {
+
+    console.log(
+     'Kembali dari pembayaran Faspay.'
+    );
+
+    window.location.reload();
+
+   }
+
   }
- });
+ );
+
 })();
+
 </script>
 
 </body>
