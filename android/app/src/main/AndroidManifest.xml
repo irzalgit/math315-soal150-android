@@ -35,6 +35,12 @@
             android:exported="false"
             android:theme="@style/AppTheme" />
 
+        <!-- Activity menu native -->
+        <activity
+            android:name=".MenuNativeActivity"
+            android:exported="false"
+            android:theme="@style/AppTheme" />
+
         <!-- Activity utama aplikasi -->
         <activity
             android:name=".MainActivity"
