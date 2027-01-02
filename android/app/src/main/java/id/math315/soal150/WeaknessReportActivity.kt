@@ -16,7 +16,7 @@ class WeaknessReportActivity : ComponentActivity() {
         val jenjang = intent.getStringExtra("extra_jenjang") ?: "SMP"
         val nilai = intent.getIntExtra("extra_nilai", 0)
         val jumlahBenar = intent.getIntExtra("extra_jumlah_benar", 0)
-        val totalSoal = intent.getIntExtra("extra_total_soal", 30).coerceAtLeast(1)
+        val totalSoal = intent.getIntExtra("extra_total_soal", SoalSmpNativeData.daftarSoal.size).coerceAtLeast(1)
         val jumlahDijawab = intent.getIntExtra("extra_jumlah_dijawab", 0)
 
         val report = buildFallbackReport(
@@ -43,54 +43,66 @@ class WeaknessReportActivity : ComponentActivity() {
         totalSoal: Int,
         jumlahDijawab: Int
     ): WeaknessReport {
+        val soalBank = SoalSmpNativeData.daftarSoal
+        val bankSize = soalBank.size.coerceAtLeast(1)
         val baseRatio = (jumlahBenar.toDouble() / totalSoal.toDouble()).coerceIn(0.0, 1.0)
         val salahAtauKosong = (totalSoal - jumlahBenar).coerceAtLeast(0)
-        val attemptedPerTopic = (totalSoal.coerceAtLeast(3) / 3).coerceAtLeast(1)
 
-        val rawSpecs = listOf(
-            Triple("Aljabar", 0.85, 74_000L) to "Salah tanda negatif",
-            Triple("Geometri", 1.00, 68_000L) to "Lupa satuan luas",
-            Triple("Statistika", 1.15, 52_000L) to "Salah hitung median"
+        val elementSpecs = listOf(
+            Elemen.BILANGAN to Triple("Bilangan", 0.90, 60_000L),
+            Elemen.ALJABAR to Triple("Aljabar", 0.85, 74_000L),
+            Elemen.GEOMETRI_PENGUKURAN to Triple("Geometri & Pengukuran", 1.00, 68_000L),
+            Elemen.DATA_PELUANG to Triple("Data & Peluang", 1.10, 52_000L)
         )
 
-        val topics = rawSpecs.map { (spec, distractor) ->
-            val (topik, factor, avgMs) = spec
+        val topics = elementSpecs.map { (elemen, spec) ->
+            val (label, factor, avgMs) = spec
+            val soalElemen = soalBank.filter { it.elemen == elemen }
+            val proporsiSoal = soalElemen.size.toDouble() / bankSize.toDouble()
+            val attempted = (jumlahDijawab * proporsiSoal).roundToInt().coerceIn(0, soalElemen.size.coerceAtLeast(1))
             val acc = (baseRatio * factor).coerceIn(0.0, 1.0)
-            val correct = (attemptedPerTopic * acc).roundToInt().coerceIn(0, attemptedPerTopic)
+            val correct = (attempted * acc).roundToInt().coerceIn(0, attempted)
             val priority = ((1.0 - acc) * 100.0) + (avgMs / 10_000.0)
+
+            val subelemenContoh = soalElemen.firstOrNull()?.subelemen?.replace('_', ' ') ?: label.lowercase()
+
             TopicWeakness(
-                topik = topik,
-                totalAttempted = attemptedPerTopic,
+                topik = label,
+                totalAttempted = attempted,
                 correctCount = correct,
                 accuracy = acc,
                 avgDurationMs = avgMs,
-                topDistractor = distractor,
+                topDistractor = "Subelemen: $subelemenContoh",
                 priorityScore = priority
             )
         }.sortedByDescending { it.priorityScore }
 
         val diagnoses = mapOf(
-            "Aljabar" to "Sering tertukar tanda saat memindahkan suku ke ruas lain.",
-            "Geometri" to "Langkah rumus sudah benar, namun satuan hasil akhir sering terlewat.",
-            "Statistika" to "Perlu mengurutkan data terlebih dahulu sebelum mencari nilai tengah."
+            "Bilangan" to "Perlu ketelitian pada pecahan, perbandingan, dan operasi bilangan bulat.",
+            "Aljabar" to "Cek kembali tanda operasi dan penyederhanaan suku sejenis.",
+            "Geometri & Pengukuran" to "Pastikan rumus luas, keliling, volume, dan konversi satuan sesuai.",
+            "Data & Peluang" to "Urutkan data sebelum menentukan median serta cek ruang sampel peluang."
         )
 
         val fokusUtama = topics.take(2).joinToString(" dan ") { w ->
             val pct = (w.accuracy * 100.0).roundToInt()
-            w.topik + " (" + pct + "%)"
+            "${w.topik} ($pct%)"
         }
 
         val remedialCount = salahAtauKosong.coerceAtMost(5)
-        val recommendedIds = (1..remedialCount).map { idx -> "soal_smp_" + idx }
-        val recommendedTopics = topics.take(2).map { it.topik }
+        val topikPrioritas = topics.take(2).map { it.topik }.toSet()
+        val recommendedIds = soalBank
+            .filter { elemenLabel(it.elemen) in topikPrioritas }
+            .map { it.id }
+            .take(remedialCount)
+            .ifEmpty { soalBank.take(remedialCount).map { it.id } }
 
-        val summaryText = "Fokus utama " + jenjang + " saat ini ada pada " + fokusUtama + "."
+        val summaryText = "Fokus utama $jenjang saat ini ada pada $fokusUtama."
         val coachText = if (salahAtauKosong == 0) {
             "Semua soal sudah benar. Lanjutkan latihan pengayaan untuk menjaga konsistensi."
         } else {
-            "Nilai " + nilai + " (" + jumlahBenar + "/" + totalSoal + " benar, " +
-                jumlahDijawab + " dijawab). Kerjakan " + remedialCount +
-                " soal remedial perlahan dan cek ulang tanda operasi."
+            "Nilai $nilai ($jumlahBenar/$totalSoal benar, $jumlahDijawab dijawab). " +
+                "Kerjakan $remedialCount soal remedial perlahan dan cek ulang tanda operasi."
         }
 
         return WeaknessReport(
@@ -98,9 +110,16 @@ class WeaknessReportActivity : ComponentActivity() {
             aiSummary = summaryText,
             coachingMessage = coachText,
             topicDiagnoses = diagnoses,
-            recommendedTopics = recommendedTopics,
+            recommendedTopics = topics.take(2).map { it.topik },
             recommendedSoalIds = recommendedIds,
             source = ReportSource.OFFLINE_FALLBACK
         )
+    }
+
+    private fun elemenLabel(elemen: Elemen): String = when (elemen) {
+        Elemen.BILANGAN -> "Bilangan"
+        Elemen.ALJABAR -> "Aljabar"
+        Elemen.GEOMETRI_PENGUKURAN -> "Geometri & Pengukuran"
+        Elemen.DATA_PELUANG -> "Data & Peluang"
     }
 }
