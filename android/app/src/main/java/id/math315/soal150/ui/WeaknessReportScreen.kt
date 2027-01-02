@@ -51,7 +51,7 @@ fun WeaknessReportScreen(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp)
                     ) {
-                        Text("Latih \${report.recommendedSoalIds.size} Soal Terlemah")
+                        Text("Latih ${report.recommendedSoalIds.size} Soal Terlemah")
                     }
                     OutlinedButton(
                         onClick = onBackToList,
@@ -161,7 +161,7 @@ private fun TopicWeaknessCard(
                     fontWeight = FontWeight.Bold
                 )
                 Text(
-                    text = "\$percent% • \$avgSec dtk/soal",
+                    text = "$percent% • $avgSec dtk/soal",
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
