@@ -16,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -920,6 +921,28 @@ fun SoalSmpNativeScreen(
                     ) {
                         Text("ULANGI SIMULASI")
                     }
+
+                    Spacer(Modifier.height(10.dp))
+
+                    val context = LocalContext.current
+                    Button(
+                        onClick = {
+                            android.widget.Toast.makeText(
+                                context,
+                                "Nilai: $nilai | Benar: $jumlahBenar/$totalSoal | Dijawab: $jumlahDijawab",
+                                android.widget.Toast.LENGTH_SHORT
+                            ).show()
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color(0xFF1E40AF),
+                            contentColor = Color.White
+                        )
+                    ) {
+                        Text("LIHAT KEMAMPUAN")
+                    }
+
+                    Spacer(Modifier.height(10.dp))
 
                     OutlinedButton(
                         onClick = onBack,
