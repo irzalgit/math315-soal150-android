@@ -31,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import id.math315.soal150.Elemen
 import id.math315.soal150.SoalSmpNativeData
 import id.math315.soal150.SoalSmpNativeItem
@@ -150,7 +151,8 @@ fun FokusKelemahanScreen(
                     ) {
                         Text(
                             text = if (isOffline) "Offline" else "Online",
-                            style = MaterialTheme.colorScheme.labelMedium,
+                            fontSize = 12.sp,
+                                fontWeight = FontWeight.Medium,
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
                         )
                     }
@@ -298,7 +300,8 @@ private fun FokusElemenCard(
                 ) {
                     Text(
                         text = "Subelemen terlemah: ${sub.formatSubelemen()}",
-                        style = MaterialTheme.typography.labelMedium,
+                        fontSize = 12.sp,
+                                fontWeight = FontWeight.Medium,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                     )
                 }
