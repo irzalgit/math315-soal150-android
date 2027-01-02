@@ -1,342 +1,139 @@
-
 package id.math315.soal150
 
+import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
-import android.webkit.WebView
-import android.webkit.WebViewClient
-import android.webkit.WebChromeClient
+import android.view.Gravity
+import android.view.View
+import android.widget.Button
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import org.json.JSONObject
 
 class SoalKotlinActivity : AppCompatActivity() {
 
-    private lateinit var webView: WebView
+    private var btnLihatKemampuan: Button? = null
+    private var lastFinishedPayload: String? = null
+    private var answeredCount = 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        webView = WebView(this)
-        setContentView(webView)
+        val rootLayout = FrameLayout(this).apply {
+            setBackgroundColor(Color.parseColor("#F6F7FB"))
+        }
 
-        webView.settings.javaScriptEnabled = true
-        webView.settings.domStorageEnabled = true
-        webView.webViewClient = WebViewClient()
-        webView.webChromeClient = WebChromeClient()
+        val scrollView = ScrollView(this).apply {
+            setPadding(32, 32, 32, 200)
+            clipToPadding = false
+        }
 
-        try {
-            val data = loadDataSmp()
+        val contentLayout = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+        }
 
-            webView.loadDataWithBaseURL(
-                "https://localhost/",
-                buatHtml(data),
-                "text/html",
-                "UTF-8",
-                null
+        val tvHeader = TextView(this).apply {
+            text = "Latihan Soal (Murni Kotlin)"
+            textSize = 20f
+            setTextColor(Color.parseColor("#1B1F2A"))
+        }
+
+        val tvStatus = TextView(this).apply {
+            text = "Status: belum selesai"
+            textSize = 14f
+            setTextColor(Color.parseColor("#5B6475"))
+            setPadding(0, 8, 0, 24)
+        }
+
+        val btnJawabContoh = Button(this).apply {
+            text = "Tandai 1 Jawaban"
+            isAllCaps = false
+            setOnClickListener {
+                answeredCount += 1
+                tvStatus.text = "Jawaban tercatat: $answeredCount"
+            }
+        }
+
+        val btnSelesai = Button(this).apply {
+            text = "Selesai Menjawab"
+            isAllCaps = false
+            setBackgroundColor(Color.parseColor("#4F46E5"))
+            setTextColor(Color.WHITE)
+            setOnClickListener {
+                val payload = JSONObject().apply {
+                    put("answeredCount", answeredCount)
+                    put("finished", true)
+                }.toString()
+
+                tvStatus.text = "Selesai ($answeredCount jawaban) — laporan siap"
+                showKemampuanButtonAfterFinish(payload)
+            }
+        }
+
+        contentLayout.addView(tvHeader)
+        contentLayout.addView(tvStatus)
+        contentLayout.addView(btnJawabContoh)
+        contentLayout.addView(btnSelesai)
+        scrollView.addView(contentLayout)
+
+        rootLayout.addView(
+            scrollView,
+            FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT
             )
-        } catch (e: Exception) {
-            Toast.makeText(
-                this,
-                "Gagal memuat soal SMP: ${e.message}",
-                Toast.LENGTH_LONG
-            ).show()
-        }
+        )
+
+        setupKemampuanButton(rootLayout)
+        setContentView(rootLayout)
     }
 
-    // Membaca JSON langsung dari Android assets
-    private fun loadDataSmp(): JSONObject {
-        val teks = assets.open("public/data/soalsmp.json")
-            .bufferedReader()
-            .use { it.readText() }
+    private fun setupKemampuanButton(container: FrameLayout) {
+        if (btnLihatKemampuan != null) return
 
-        return JSONObject(teks)
-    }
-
-    private fun buatHtml(data: JSONObject): String {
-        val json = data.toString()
-
-        return """
-        <!doctype html>
-        <html lang="id">
-        <head>
-        <meta charset="utf-8">
-        <meta name="viewport"
-              content="width=device-width, initial-scale=1">
-
-        <title>Rumus dan Soal SMP</title>
-
-        <link rel="stylesheet"
-        href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
-
-        <style>
-          *{box-sizing:border-box}
-          body{
-            font-family:system-ui,sans-serif;
-            margin:0;
-            padding:14px;
-            background:#f6f7fb;
-            color:#1b1f2a
-          }
-          h1{font-size:1.15rem;margin:0 0 4px}
-          .sub{color:#5b6475;font-size:.85rem;margin-bottom:12px}
-          input{
-            width:100%;
-            padding:11px;
-            border:1px solid #d7dbe8;
-            border-radius:10px;
-            font-size:1rem;
-            margin-bottom:14px
-          }
-          .kartu{
-            background:#fff;
-            border-radius:12px;
-            padding:14px;
-            margin-bottom:12px;
-            box-shadow:0 1px 3px rgba(0,0,0,.08)
-          }
-          .nomor{
-            display:inline-block;
-            background:#4f46e5;
-            color:#fff;
-            font-weight:700;
-            border-radius:8px;
-            padding:3px 9px;
-            margin-right:8px
-          }
-          .elemen{
-            color:#5b6475;
-            font-size:.8rem;
-            text-transform:uppercase;
-            letter-spacing:.05em
-          }
-          h3{display:inline;font-size:1rem}
-          .rumus{
-            overflow-x:auto;
-            padding:10px 0;
-            font-size:1.05rem
-          }
-          .ket{color:#444;font-size:.92rem}
-          button{
-            margin-top:10px;
-            padding:9px 14px;
-            border:0;
-            border-radius:9px;
-            background:#4f46e5;
-            color:#fff;
-            font-size:.95rem
-          }
-          .contoh{
-            display:none;
-            margin-top:12px;
-            border-top:1px solid #e3e6ef;
-            padding-top:12px
-          }
-          .langkah{margin:8px 0}
-          .jawaban{
-            background:#eef7ee;
-            border-radius:9px;
-            padding:10px;
-            margin-top:10px;
-            font-weight:600
-          }
-          .kosong{
-            background:#fff;
-            padding:15px;
-            border-radius:10px;
-            color:#b91c1c
-          }
-        </style>
-        </head>
-
-        <body>
-
-        <h1 id="judul"></h1>
-        <div class="sub" id="sub"></div>
-
-        <input id="cari" type="search"
-        placeholder="Cari rumus, misalnya pecahan, segitiga, peluang">
-
-        <div id="daftar"></div>
-
-        <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
-        <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
-
-        <script>
-        const DATA = $json;
-
-        const daftar = document.getElementById('daftar');
-
-        document.getElementById('judul').textContent =
-            DATA.judul || 'Rumus Matematika SMP';
-
-        document.getElementById('sub').textContent =
-            (DATA.jumlah_rumus || DATA.rumus.length) +
-            ' rumus dan ' +
-            (DATA.jumlah_soal || DATA.rumus.length) +
-            ' soal, diperbarui ' +
-            (DATA.diperbarui || '');
-
-        function esc(s){
-          return String(s == null ? '' : s)
-            .replace(/&/g,'&amp;')
-            .replace(/</g,'&lt;')
-            .replace(/>/g,'&gt;')
-            .replace(/"/g,'&quot;')
-            .replace(/'/g,'&#39;');
+        val bg = GradientDrawable().apply {
+            setColor(Color.parseColor("#1E40AF"))
+            cornerRadius = 28f
         }
 
-        function renderMath(el){
-          if(window.renderMathInElement){
-            renderMathInElement(el,{
-              delimiters:[
-                {left:'$$',right:'$$',display:true},
-                {left:'$',right:'$',display:false},
-                {left:'\\\\(',right:'\\\\)',display:false},
-                {left:'\\\\[',right:'\\\\]',display:true}
-              ],
-              throwOnError:false
-            });
-          }
-        }
+        val button = Button(this).apply {
+            text = "Lihat Kemampuan"
+            isAllCaps = false
+            visibility = View.GONE
+            background = bg
+            setTextColor(Color.WHITE)
+            setPadding(40, 24, 40, 24)
 
-        function tampil(kata){
-
-          daftar.innerHTML = '';
-
-          const k = (kata || '').toLowerCase();
-
-          if(!Array.isArray(DATA.rumus)){
-            daftar.innerHTML =
-              '<div class="kosong">Data rumus tidak valid.</div>';
-            return;
-          }
-
-          let jumlah = 0;
-
-          DATA.rumus.forEach(function(r){
-
-            const teksCari = (
-              r.nomor + ' ' +
-              r.nama + ' ' +
-              r.elemen + ' ' +
-              r.subelemen + ' ' +
-              r.keterangan
-            ).toLowerCase();
-
-            if(k && teksCari.indexOf(k) === -1) return;
-
-            jumlah++;
-
-            // Contoh soal berada di dalam r.contoh
-            const soal = r.contoh || null;
-
-            const kartu = document.createElement('div');
-            kartu.className = 'kartu';
-
-            let html =
-              '<div class="elemen">' +
-              esc(r.elemen) + ' - ' +
-              esc(r.subelemen) +
-              '</div>' +
-
-              '<div><span class="nomor">(' +
-              esc(r.nomor) +
-              ')</span><h3>' +
-              esc(r.nama) +
-              '</h3></div>' +
-
-              '<div class="rumus">$$' +
-              esc(r.rumus) +
-              '$$</div>' +
-
-              '<div class="ket">' +
-              esc(r.keterangan) +
-              '</div>';
-
-            if(soal){
-
-              html +=
-                '<button type="button">Contoh soal</button>' +
-                '<div class="contoh">' +
-
-                '<p><strong>Soal.</strong> ' +
-                esc(soal.soal) +
-                '</p>';
-
-              if(Array.isArray(soal.langkah)){
-
-                soal.langkah.forEach(function(l){
-
-                  html +=
-                    '<div class="langkah">' +
-                    esc(l.teks) +
-
-                    (l.tex
-                      ? '<div class="rumus">$$' +
-                        esc(l.tex) +
-                        '$$</div>'
-                      : '') +
-
-                    '</div>';
-                });
-              }
-
-              html +=
-                '<div class="jawaban">Jawaban: $$' +
-                esc(soal.jawaban) +
-                '$$</div></div>';
+            val params = FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT
+            ).apply {
+                gravity = Gravity.BOTTOM or Gravity.END
+                setMargins(32, 32, 32, 96)
             }
+            layoutParams = params
 
-            kartu.innerHTML = html;
-
-            const tombol = kartu.querySelector('button');
-
-            if(tombol){
-
-              tombol.onclick = function(){
-
-                const c = kartu.querySelector('.contoh');
-
-                const buka = c.style.display === 'block';
-
-                c.style.display = buka ? 'none' : 'block';
-
-                tombol.textContent =
-                  buka ? 'Contoh soal' : 'Tutup';
-
-                renderMath(kartu);
-              };
+            setOnClickListener {
+                Toast.makeText(
+                    this@SoalKotlinActivity,
+                    "Tahap 1 siap: ${lastFinishedPayload ?: "{}"}",
+                    Toast.LENGTH_SHORT
+                ).show()
             }
-
-            daftar.appendChild(kartu);
-
-            renderMath(kartu);
-          });
-
-          if(jumlah === 0){
-            daftar.innerHTML =
-              '<div class="kosong">Rumus tidak ditemukan.</div>';
-          }
         }
 
-        document.getElementById('cari')
-          .addEventListener('input',function(e){
-            tampil(e.target.value);
-          });
-
-        tampil('');
-        </script>
-
-        </body>
-        </html>
-        """.trimIndent()
+        container.addView(button)
+        btnLihatKemampuan = button
     }
 
-    override fun onDestroy() {
-        if(::webView.isInitialized){
-            webView.stopLoading()
-            webView.destroy()
+    fun showKemampuanButtonAfterFinish(payloadJson: String? = null) {
+        lastFinishedPayload = payloadJson
+        runOnUiThread {
+            btnLihatKemampuan?.visibility = View.VISIBLE
         }
-        super.onDestroy()
     }
 }
