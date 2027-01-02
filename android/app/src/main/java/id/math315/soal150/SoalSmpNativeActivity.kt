@@ -2,6 +2,7 @@
 package id.math315.soal150
 
 import android.os.CancellationSignal
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -927,11 +928,14 @@ fun SoalSmpNativeScreen(
                     val context = LocalContext.current
                     Button(
                         onClick = {
-                            android.widget.Toast.makeText(
-                                context,
-                                "Nilai: $nilai | Benar: $jumlahBenar/$totalSoal | Dijawab: $jumlahDijawab",
-                                android.widget.Toast.LENGTH_SHORT
-                            ).show()
+                            val intent = Intent(context, WeaknessReportActivity::class.java).apply {
+                                putExtra("extra_jenjang", "SMP")
+                                putExtra("extra_nilai", nilai)
+                                putExtra("extra_jumlah_benar", jumlahBenar)
+                                putExtra("extra_total_soal", totalSoal)
+                                putExtra("extra_jumlah_dijawab", jumlahDijawab)
+                            }
+                            context.startActivity(intent)
                         },
                         modifier = Modifier.fillMaxWidth(),
                         colors = ButtonDefaults.buttonColors(
