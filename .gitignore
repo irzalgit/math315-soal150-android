@@ -7,3 +7,5 @@ android/app/build/
 node_modules
 *.apk
 .DS_Store
+android/app/src/main/assets/public/data/soalsmp.js
+www/data/soalsmp.js
