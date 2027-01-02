@@ -15,6 +15,38 @@
       },
       "oauth_client": [
         {
+          "client_id": "9019551034-9er7ikd9tpb5cm17p43vl3o5q8191drs.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "id.math315.soal150",
+            "certificate_hash": "2fb168f7733547b640d14de97635e3b9992f5f17"
+          }
+        },
+        {
+          "client_id": "9019551034-l0ddodmvhf6n4mj1909ssq8jkbhhoc63.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "id.math315.soal150",
+            "certificate_hash": "b21335820f695e2851bf36561d33342cef0262c2"
+          }
+        },
+        {
+          "client_id": "9019551034-mc9ask4hbjbisf2hif6s2v0krajlthm8.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "id.math315.soal150",
+            "certificate_hash": "8da8810dc6cd8dec2d546328b36944fed55cac6b"
+          }
+        },
+        {
+          "client_id": "9019551034-of8nfj1vj0i7ud5iv966n553ctukvea1.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "id.math315.soal150",
+            "certificate_hash": "c45e8aa1bbdbb0298fa4b8f43860b3ff7ca8310f"
+          }
+        },
+        {
           "client_id": "9019551034-vtglmehhdeu0obhm52vk2r32hp8aluj1.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
